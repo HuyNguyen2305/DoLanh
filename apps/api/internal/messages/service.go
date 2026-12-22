@@ -263,21 +263,21 @@ type Said struct {
 	SentAt   time.Time `json:"sentAt"`
 }
 
-// Until returns what was said in a conversation up to a moment. It is for the moderation module,
+// Until returns the seller in a conversation and what was said up to a moment. It is for the moderation module,
 // which calls it only for a reported conversation.
-func (s *Service) Until(ctx context.Context, id pgtype.UUID, moment time.Time) ([]Said, error) {
+func (s *Service) Until(ctx context.Context, id pgtype.UUID, moment time.Time) (sellerID string, said []Said, err error) {
 	q := db.New(s.pool)
 	c, err := q.GetConversation(ctx, id)
 	if err != nil {
-		return nil, notFound(err)
+		return "", nil, notFound(err)
 	}
 	rows, err := q.ListMessagesUntil(ctx, db.ListMessagesUntilParams{ConversationID: id, SentAt: moment})
 	slices.Reverse(rows)
-	out := make([]Said, len(rows))
+	said = make([]Said, len(rows))
 	for i, m := range rows {
-		out[i] = Said{BySeller: m.SenderID == c.SellerID, Body: m.Body, SentAt: m.SentAt}
+		said[i] = Said{BySeller: m.SenderID == c.SellerID, Body: m.Body, SentAt: m.SentAt}
 	}
-	return out, err
+	return c.SellerID.String(), said, err
 }
 
 // Clean trims a text of up to 1000 characters and drops characters that cannot be shown. Line breaks stay.

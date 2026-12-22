@@ -80,7 +80,11 @@ test('a buyer blocks and reports a seller, and an admin reads, takes down and su
     );
   expect(await wide()).toBe(0);
   await admin.getByRole('radio', { name: vi.report.actions.dismiss.label }).check();
-  await admin.getByRole('radio', { name: vi.report.suspendOne('Cô Gian') }).check();
+  await admin
+    .getByRole('radio', {
+      name: vi.report.suspendOne('Cô Gian', sellerPhone, vi.report.role.seller),
+    })
+    .check();
   await admin.getByRole('button', { name: vi.report.decide }).click();
   await expect(admin.getByText(vi.report.whyNeeded)).toBeVisible();
   await admin.getByLabel(vi.report.why).fill('Đòi cọc trước khi xem');

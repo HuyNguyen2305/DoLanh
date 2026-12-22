@@ -273,7 +273,7 @@ export const vi = {
     complaints: 'Nội dung báo cáo',
     from: (reporter: string, subject: string) => `${reporter} báo về ${subject}`,
     people: 'Những người liên quan',
-    role: { seller: 'Người bán', buyer: 'Người mua' },
+    role: { seller: 'Người bán', buyer: 'Người mua', reporter: 'Người báo cáo' },
     total: (n: number) => (n > 0 ? `Từng bị báo cáo ${n} lần, tính cả lần này` : 'Chưa bị báo cáo'),
     alreadySuspended: (reason: string) => `Đang bị khóa giao dịch: ${reason}`,
     sellerSays: {
@@ -307,7 +307,8 @@ export const vi = {
     },
     suspend: 'Khóa giao dịch',
     suspendNobody: 'Không khóa ai',
-    suspendOne: (name: string) => `Khóa ${name}`,
+    suspendOne: (name: string, phone: string, role?: string) =>
+      `Khóa ${[role?.toLowerCase(), name].filter(Boolean).join(' ')}, ${phone}`,
     suspendHint: 'Mọi tin của họ bị gỡ, yêu cầu và lần giữ chưa ai xác nhận bị hủy.',
     why: 'Lý do',
     whyHint:

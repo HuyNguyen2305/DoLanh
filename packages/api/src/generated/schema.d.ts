@@ -732,7 +732,7 @@ export interface components {
             /** @description Only for a reported conversation, up to the moment of the last report */
             messages?: components["schemas"]["Said"][] | null;
             people: components["schemas"]["Party"][];
-            /** @description For a reported hold: which of the people sells */
+            /** @description Which of the people sells. Missing when a reported hold was deleted with its item */
             sellerId?: string;
         };
         CheckOutputBody: {

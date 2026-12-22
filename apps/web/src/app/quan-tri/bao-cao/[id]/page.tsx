@@ -25,6 +25,12 @@ export default async function CasePage({ params }: PageProps<'/quan-tri/bao-cao/
   if (!found) redirect('/quan-tri/bao-cao');
   const { about, complaints, people, listing, hold, messages } = found;
   const nameOf = (person: string) => people.find((p) => p.id === person)?.name ?? '';
+  // Two people can use the same name. Someone who reports a listing may not want to buy it.
+  const roleOf = (person: string) => {
+    if (found.sellerId === person) return vi.report.role.seller;
+    if (about === 'listing') return vi.report.role.reporter;
+    return found.sellerId && vi.report.role.buyer;
+  };
   return (
     <div className={`form-page page ${styles.case}`}>
       <nav className="breadcrumb" aria-label={vi.listing.path}>
@@ -55,8 +61,7 @@ export default async function CasePage({ params }: PageProps<'/quan-tri/bao-cao/
           {people.map((p) => (
             <li key={p.id}>
               <strong>{p.name}</strong>
-              {found.sellerId &&
-                `, ${vi.report.role[found.sellerId === p.id ? 'seller' : 'buyer']}`}
+              {roleOf(p.id) && `, ${roleOf(p.id)}`}
               <p>
                 <a href={`tel:${p.phone}`}>{localPhone(p.phone)}</a>
               </p>
@@ -121,7 +126,12 @@ export default async function CasePage({ params }: PageProps<'/quan-tri/bao-cao/
         <DecisionForm
           id={id}
           actions={actionsFor(found)}
-          people={people.filter((p) => !p.admin && !p.suspension)}
+          people={people
+            .filter((p) => !p.admin && !p.suspension)
+            .map((p) => ({
+              id: p.id,
+              label: vi.report.suspendOne(p.name, localPhone(p.phone), roleOf(p.id)),
+            }))}
         />
       </section>
     </div>

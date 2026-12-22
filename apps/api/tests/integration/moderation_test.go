@@ -111,14 +111,17 @@ func moderationTests(run func(string, func(client, string))) {
 	})
 
 	run("an admin reads a reported conversation up to the report, and that is written down", func(c client, phone string) {
-		_, _, listing := c.published(phone)
+		seller, itemID, listing := c.published(phone)
 		buyer, admin := c.buyer(one, phone), c.admin(phone)
 		chat := c.write(buyer, listing, "Trước khi báo")
 		c.report(204, buyer, "conversation", chat)
 		c.want(204, "POST", "/conversations/"+chat+"/messages", buyer, body{"body": "Sau khi báo"})
 		id := c.reported("conversation", chat)
+		// Both may use the same name, and the item may be gone, so the case itself says who sells.
+		c.want(204, "POST", "/listings/"+listing+"/withdraw", seller, nil)
+		c.want(204, "DELETE", "/items/"+itemID, seller, nil)
 		_, got, raw := c.call("GET", "/admin/reports/"+id, admin, nil)
-		if !strings.Contains(raw, "Trước khi báo") || strings.Contains(raw, "Sau khi báo") || len(got["people"].([]any)) != 2 {
+		if !strings.Contains(raw, "Trước khi báo") || strings.Contains(raw, "Sau khi báo") || len(got["people"].([]any)) != 2 || got["sellerId"] != c.me(seller) || got["listing"] != nil {
 			c.t.Fatalf("got %s", raw)
 		}
 		if n := c.audited("read_conversation", c.me(admin)); n != 1 {
@@ -141,7 +144,7 @@ func moderationTests(run func(string, func(client, string))) {
 		id := c.reported("listing", listing)
 		c.want(422, "POST", "/admin/reports/"+id+"/decision", admin, body{"action": "take_down"})
 		c.want(409, "POST", "/admin/reports/"+id+"/decision", admin, body{"action": "cancel_hold", "note": "x"})
-		if got := c.want(200, "GET", "/admin/reports/"+id, admin, nil); len(got["complaints"].([]any)) != 2 || got["listing"] == nil {
+		if got := c.want(200, "GET", "/admin/reports/"+id, admin, nil); len(got["complaints"].([]any)) != 2 || got["listing"] == nil || got["sellerId"] != c.me(seller) {
 			c.t.Fatalf("got %v", got)
 		}
 		got := inParallel(2, func() int {

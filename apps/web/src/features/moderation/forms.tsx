@@ -84,7 +84,7 @@ export function DecisionForm({
 }: {
   id: string;
   actions: Action[];
-  people: { id: string; name: string }[];
+  people: { id: string; label: string }[];
 }) {
   const [error, submit, pending] = useActionState(decide.bind(null, id), undefined);
   return (
@@ -103,7 +103,7 @@ export function DecisionForm({
             { value: '', label: vi.report.suspendNobody },
             ...people.map((p) => ({
               value: p.id,
-              label: vi.report.suspendOne(p.name),
+              label: p.label,
               hint: vi.report.suspendHint,
             })),
           ]}

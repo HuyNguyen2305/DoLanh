@@ -80,7 +80,7 @@ type Case struct {
 	People     []Party              `json:"people" nullable:"false"`
 	Listing    *listings.OwnListing `json:"listing,omitempty" doc:"Missing once the item was deleted"`
 	Hold       *handovers.Facts     `json:"hold,omitempty" doc:"Only for a reported hold"`
-	SellerID   string               `json:"sellerId,omitempty" doc:"For a reported hold: which of the people sells"`
+	SellerID   string               `json:"sellerId,omitempty" doc:"Which of the people sells. Missing when a reported hold was deleted with its item"`
 	Messages   []messages.Said      `json:"messages,omitempty" doc:"Only for a reported conversation, up to the moment of the last report"`
 }
 
@@ -229,6 +229,8 @@ func (s *Service) Open(ctx context.Context, admin accounts.User, id string) (Cas
 		}
 	}
 	switch first.About {
+	case aboutListing:
+		out.SellerID = first.SubjectID.String()
 	case aboutHold:
 		h, err := s.holds.Facts(ctx, first.TargetID)
 		if err != nil && !errors.Is(err, items.ErrNotFound) {
@@ -242,7 +244,7 @@ func (s *Service) Open(ctx context.Context, admin accounts.User, id string) (Cas
 		if err := audit(ctx, q, admin, "read_conversation", first.ID, pgtype.UUID{}, ""); err != nil {
 			return Case{}, err
 		}
-		if out.Messages, err = s.chats.Until(ctx, first.TargetID, last.CreatedAt); err != nil {
+		if out.SellerID, out.Messages, err = s.chats.Until(ctx, first.TargetID, last.CreatedAt); err != nil {
 			return Case{}, err
 		}
 	}

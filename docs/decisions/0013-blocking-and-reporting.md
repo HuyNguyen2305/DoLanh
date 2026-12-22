@@ -18,7 +18,7 @@
 
 ## What an admin can do
 
-One decision closes every open report about the same thing. The reason is written down, and read by the seller whose listing goes or by the suspended person.
+One decision closes every open report about the same thing. Admins see who sells, and both phone numbers, so they can call. The reason is written down, and read by the seller whose listing goes or by the suspended person.
 
 - **Close** the report and change nothing.
 - **Take the listing down.** Open requests and holds end. The seller can correct the item and send it in for review again.
@@ -27,4 +27,4 @@ One decision closes every open report about the same thing. The reason is writte
 
 **Changed rule:** once one side has confirmed a handover, the other side can no longer cancel. They report it instead. Before, they could cancel and put the item back on sale. The side that confirmed can still cancel, which is the way out of a mistake.
 
-**Left out for now:** telling the reporter the result, appeals, a page with old reports and the log, undoing a completed handover, and warning admins about new reports. An admin who is part of a case is not stopped from deciding it.
+**Left out for now:** telling the reporter the result, appeals, a page with old reports and the log, undoing a completed handover, and warning admins about new reports. An admin who is part of a case is not stopped from deciding it. A decision also closes reports about the same thing that arrived while the admin was reading.
