@@ -15,7 +15,7 @@
   "13": "mobile/CLAUDE.md",
   "14": "db/CLAUDE.md",
   "15": "packages/api/CLAUDE.md",
-  "16": "accounts/doc.go",
+  "16": "Result",
   "17": "handovers/doc.go",
   "18": "items/doc.go",
   "19": "listings/doc.go",
@@ -24,9 +24,7 @@
   "22": "compilerOptions",
   "23": "api/package.json",
   "24": "context.Context",
-  "25": "identity/doc.go",
   "26": "jobs/doc.go",
-  "27": "notify/doc.go",
   "28": "storage/doc.go",
   "29": "integration/doc.go",
   "30": "github.com/HuyNguyen2305/DoLanh/apps/api",
@@ -34,8 +32,5 @@
   "32": "Welcome.md",
   "33": "00002_create_sign_in.sql",
   "34": "notify.go",
-  "35": "config/doc.go",
-  "36": "database/doc.go",
-  "37": "httpserver/doc.go",
   "38": "accounts.sql"
 }

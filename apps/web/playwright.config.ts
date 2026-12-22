@@ -9,6 +9,7 @@ const env = {
   API_PORT: '8181',
   API_URL: 'http://localhost:8181',
   NOTIFY_PROVIDER: 'fake',
+  IDENTITY_PROVIDER: 'fake',
   DATABASE_URL: 'postgres://dolanh:dolanh@localhost:5433/dolanh?sslmode=disable',
 };
 

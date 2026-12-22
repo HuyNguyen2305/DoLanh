@@ -14,6 +14,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/config"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
 )
 
@@ -42,7 +43,7 @@ func run() error {
 	sender := notify.WithBackup(notify.Fake("zalo"), notify.Fake("sms"))
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           app.New(pool, sender),
+		Handler:           app.New(pool, sender, identity.Fake{}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	failed := make(chan error, 1)

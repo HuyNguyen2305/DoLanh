@@ -1,23 +1,9 @@
-import { randomInt } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { vi } from '../../src/messages/vi';
-import { apiLog } from '../../playwright.config';
-
-/** The fake sender writes codes to the API's log. */
-async function codeFor(phone: string): Promise<string> {
-  let code: string | undefined;
-  await expect(async () => {
-    const lines = (await readFile(apiLog, 'utf8')).split('\n').filter((l) => l.includes(phone));
-    code = lines.at(-1)?.match(/code=(\d{6})/)?.[1];
-    expect(code).toBeDefined();
-  }).toPass({ timeout: 5000 });
-  return code!;
-}
+import { codeFor, newPhone } from './helpers';
 
 test('a new user signs in, gives a name and signs out', async ({ page, context }) => {
-  // A new number each time, because codes are limited per phone.
-  const digits = `90${randomInt(10_000_000).toString().padStart(7, '0')}`;
+  const phone = newPhone();
   const phoneField = page.getByLabel(vi.signIn.phone, { exact: true });
   const codeField = page.getByLabel(vi.signIn.code);
   const submit = page.getByRole('button', { name: vi.signIn.submit, exact: true });
@@ -30,10 +16,10 @@ test('a new user signs in, gives a name and signs out', async ({ page, context }
   await expect(page.locator('#error')).toHaveText(vi.signIn.invalidPhone);
   await expect(phoneField).toHaveValue('12345');
 
-  await phoneField.fill(`0${digits}`);
+  await phoneField.fill(phone);
   await page.getByRole('button', { name: vi.signIn.sendCode }).click();
   await expect(codeField).toBeFocused();
-  const code = await codeFor(`+84${digits}`);
+  const code = await codeFor(phone);
 
   await page.getByRole('button', { name: vi.signIn.resend }).click();
   await expect(page.locator('#error')).toHaveText(vi.signIn.tooManyCodes);

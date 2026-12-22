@@ -18,10 +18,17 @@ export default async function HomePage() {
       {!healthy && <p className="status-down">{vi.systemDown}</p>}
       {healthy && !user && <Link href="/dang-nhap">{vi.signIn.title}</Link>}
       {user && (
-        <form action={signOut}>
+        <>
           <p>{vi.hello(user.displayName ?? user.phone)}</p>
-          <button>{vi.signOut}</button>
-        </form>
+          {user.verified ? (
+            <p className="status-ok">{vi.verify.badge}</p>
+          ) : (
+            <Link href="/xac-minh">{vi.verify.link}</Link>
+          )}
+          <form action={signOut}>
+            <button>{vi.signOut}</button>
+          </form>
+        </>
       )}
     </main>
   );

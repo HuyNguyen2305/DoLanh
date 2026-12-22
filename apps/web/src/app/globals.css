@@ -23,6 +23,10 @@ h1 {
   line-height: 1.2;
 }
 
+.status-ok {
+  color: #17663a;
+}
+
 .status-down {
   color: #a3261b;
 }

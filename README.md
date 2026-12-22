@@ -47,6 +47,8 @@ npm run dev
 
 Open http://localhost:2305 and sign in with any Vietnamese mobile number. Nothing is really sent: the code appears in the API's terminal, after `code=`.
 
+Seller verification is also a fake: it approves everyone except phone numbers ending in `0000`, so you can see both results.
+
 If your `.env` is older than `.env.example`, copy any missing lines across.
 
 ## Checks

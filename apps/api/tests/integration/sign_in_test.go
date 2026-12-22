@@ -18,6 +18,7 @@ import (
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
 )
 
@@ -86,6 +87,13 @@ func (c client) count(query string, args ...any) (n int) {
 	return n
 }
 
+// signIn returns a session token for the phone.
+func (c client) signIn(phone string) string {
+	c.t.Helper()
+	challenge, code := c.requestCode(phone)
+	return c.want(200, "POST", "/auth/sessions", "", body{"challenge": challenge, "code": code})["token"].(string)
+}
+
 // requestCode returns the challenge and the code that arrived.
 func (c client) requestCode(phone string) (challenge, code string) {
 	c.t.Helper()
@@ -142,7 +150,7 @@ func TestSignIn(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			in := &inbox{}
-			c := client{t, app.New(pool, in), pool, in}
+			c := client{t, app.New(pool, in, identity.Fake{}), pool, in}
 			f(c, fmt.Sprintf("+8490%07d", phones.Add(1)))
 		})
 	}
@@ -268,7 +276,7 @@ func TestSignIn(t *testing.T) {
 	run("backup channel delivers when the first fails", func(c client, phone string) {
 		zalo := &inbox{}
 		zalo.down.Store(true)
-		c.api = app.New(pool, notify.WithBackup(zalo, c.inbox))
+		c.api = app.New(pool, notify.WithBackup(zalo, c.inbox), nil)
 		challenge, code := c.requestCode(phone)
 		c.want(200, "POST", "/auth/sessions", "", body{"challenge": challenge, "code": code})
 	})
@@ -280,6 +288,8 @@ func TestSignIn(t *testing.T) {
 			t.Fatalf("got %d %s", status, raw)
 		}
 	})
+
+	verificationTests(run)
 
 	run("codes and tokens are not stored readable", func(c client, phone string) {
 		challenge, code := c.requestCode(phone)
@@ -300,7 +310,7 @@ func TestDatabaseErrorsStayPrivate(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	c := client{t, app.New(pool, &inbox{}), pool, nil}
+	c := client{t, app.New(pool, &inbox{}, nil), pool, nil}
 	status, _, raw := c.call("POST", "/auth/codes", "", body{"phone": "0901234567"})
 	if status != 500 || strings.Contains(raw, "login_codes") {
 		t.Fatalf("got %d %s", status, raw)

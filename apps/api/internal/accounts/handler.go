@@ -34,6 +34,8 @@ var needsSession = []map[string][]string{{"session": {}}}
 
 // Routes adds the account endpoints to the API.
 func (s *Service) Routes(api huma.API) {
+	s.routeVerification(api)
+
 	huma.Register(api, huma.Operation{
 		OperationID: "request-code",
 		Method:      http.MethodPost,
@@ -126,15 +128,55 @@ func (s *Service) Routes(api huma.API) {
 	})
 }
 
+type checkOutput struct {
+	Body struct {
+		Result string `json:"result" enum:"verified,refused"`
+	}
+}
+
+func (s *Service) routeVerification(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "verify-seller",
+		Method:      http.MethodPost,
+		Path:        "/me/identity-checks",
+		Summary:     "Check the signed-in user's identity so they can sell",
+		Security:    needsSession,
+		Errors: []int{
+			http.StatusUnauthorized, http.StatusConflict,
+			http.StatusTooManyRequests, http.StatusServiceUnavailable,
+		},
+	}, func(ctx context.Context, in *SessionInput) (*checkOutput, error) {
+		user, err := s.Authenticate(ctx, in.Token())
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		verified, err := s.VerifySeller(ctx, user)
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		out := &checkOutput{}
+		out.Body.Result = "refused"
+		if verified {
+			out.Body.Result = "verified"
+		}
+		return out, nil
+	})
+}
+
 // httpError maps the known problems. Huma would put the text of any other error in the response.
 func httpError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, ErrInvalidPhone), errors.Is(err, ErrInvalidName):
 		return huma.Error422UnprocessableEntity(err.Error())
-	case errors.Is(err, ErrTooManyCodes):
+	case errors.Is(err, ErrTooManyCodes), errors.Is(err, ErrTooManyChecks):
 		return huma.Error429TooManyRequests(err.Error())
 	case errors.Is(err, ErrWrongCode), errors.Is(err, ErrSignedOut):
 		return huma.Error401Unauthorized(err.Error())
+	case errors.Is(err, ErrCheckRunning):
+		return huma.Error409Conflict(err.Error())
+	case errors.Is(err, ErrCheckUnavailable):
+		slog.ErrorContext(ctx, "identity check failed", "error", err)
+		return huma.Error503ServiceUnavailable(ErrCheckUnavailable.Error())
 	case errors.Is(err, ErrSendFailed):
 		slog.ErrorContext(ctx, "sign-in code not sent", "error", err)
 		return huma.Error503ServiceUnavailable(ErrSendFailed.Error())

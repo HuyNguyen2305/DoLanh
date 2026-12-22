@@ -10,6 +10,16 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type IdentityCheck struct {
+	ID                pgtype.UUID
+	UserID            pgtype.UUID
+	Method            string
+	ProviderReference pgtype.Text
+	Result            string
+	CreatedAt         time.Time
+	FinishedAt        pgtype.Timestamptz
+}
+
 type LoginCode struct {
 	ChallengeHash []byte
 	CodeHash      []byte
@@ -33,4 +43,5 @@ type User struct {
 	DisplayName pgtype.Text
 	Role        string
 	CreatedAt   time.Time
+	VerifiedAt  pgtype.Timestamptz
 }

@@ -106,7 +106,7 @@ func (s store) setName(ctx context.Context, userID, name string) (User, error) {
 }
 
 func toUser(row db.User) User {
-	u := User{ID: row.ID.String(), Phone: row.Phone, Role: row.Role}
+	u := User{ID: row.ID.String(), Phone: row.Phone, Role: row.Role, Verified: row.VerifiedAt.Valid}
 	if row.DisplayName.Valid {
 		u.DisplayName = &row.DisplayName.String
 	}

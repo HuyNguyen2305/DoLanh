@@ -14,6 +14,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Go API, PostgreSQL, Next.js website, then an Expo app. See [the stack decision](decisions/0001-stack.md).
 - Personal data is hosted in Vietnam.
 - Sign-in is by phone. Codes go through Zalo, with SMS as the backup. Both are fakes until the real accounts exist. See [sign-in](decisions/0004-sign-in.md).
+- Sellers must pass one identity check before publishing. The service is a fake until one is chosen. See [seller verification](decisions/0005-seller-verification.md).
 
 ## Working style
 

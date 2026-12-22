@@ -8,12 +8,13 @@
 - 2026-12-22: first part of the foundation: Go API with a health check, PostgreSQL in Docker, the `users` table, unit and integration tests, and checks on every push.
 - 2026-12-22: second part of the foundation: Next.js website with a placeholder page, types generated from the API, Vitest and Playwright tests, and website checks on every push.
 - 2026-12-22: sign-in by phone with a code, sessions, display name and sign-out, in the API and on the website. The sender is still a fake.
+- 2026-12-22: seller verification with a fake identity service, in the API and on the website. The foundation and sign-in are merged into `main`.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: seller verification with a fake provider, then item records.
+3. Continue accounts and items: item records with purchase details, warranty, insurance and papers.
 
 ## Blocked or waiting
 

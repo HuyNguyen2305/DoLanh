@@ -88,6 +88,30 @@ export async function saveName(_prev: NameState, form: FormData): Promise<NameSt
   return { name, error: status === 422 ? vi.signIn.invalidName : vi.systemDown };
 }
 
+/** Returns what went wrong. Success shows the page again with the new state. */
+export async function verifySeller(): Promise<string> {
+  let result: string | undefined;
+  let status: number;
+  try {
+    const { data, response } = await apiClient(await getSessionToken()).POST(
+      '/me/identity-checks',
+      { signal: AbortSignal.timeout(20_000) },
+    );
+    result = data?.result;
+    status = response.status;
+  } catch (error) {
+    console.error('Identity check failed', error);
+    return vi.verify.unavailable;
+  }
+  if (result === 'verified') redirect('/xac-minh');
+  if (result === 'refused') return vi.verify.refused;
+  if (status === 401) redirect('/dang-nhap');
+  if (status === 409) return vi.verify.running;
+  if (status === 429) return vi.verify.tooMany;
+  console.error('Identity check failed', status);
+  return vi.verify.unavailable;
+}
+
 export async function signOut() {
   const token = await getSessionToken();
   // Forget the session on this device even if the API cannot be reached.

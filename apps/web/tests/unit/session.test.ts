@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-import { signIn, signOut } from '@/features/accounts/actions';
+import { signIn, signOut, verifySeller } from '@/features/accounts/actions';
 import { getUser } from '@/lib/session';
 import { vi as text } from '@/messages/vi';
 
@@ -102,6 +102,23 @@ test.each([
   );
   await expect(result).rejects.toThrow(`redirect ${target}`);
   expect(jar.get('session')).toBe('t');
+});
+
+test.each([
+  [200, { result: 'refused' }, text.verify.refused],
+  [409, {}, text.verify.running],
+  [429, {}, text.verify.tooMany],
+  [503, {}, text.verify.unavailable],
+])('a seller check explains status %i %o', async (status, body, error) => {
+  answer(status, body);
+  expect(await verifySeller()).toBe(error);
+});
+
+test('a seller check moves on when verified or signed out', async () => {
+  answer(200, { result: 'verified' });
+  await expect(verifySeller()).rejects.toThrow('redirect /xac-minh');
+  answer(401);
+  await expect(verifySeller()).rejects.toThrow('redirect /dang-nhap');
 });
 
 test('signing out clears this device even when the API is down', async () => {
