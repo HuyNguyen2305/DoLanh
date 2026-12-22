@@ -5,12 +5,12 @@
   "3": "sql",
   "4": ".golangci.yml",
   "5": "API (Go)",
-  "6": "Memory",
-  "7": "Progress",
-  "8": "scripts",
+  "6": "httpserver_test.go",
+  "7": "api",
+  "8": "db",
   "9": "Website (Next.js)",
   "10": ".prettierrc.json",
-  "11": "server/main.go",
+  "11": "api_test.go",
   "12": "worker/main.go",
   "13": "mobile/CLAUDE.md",
   "14": "db/CLAUDE.md",
@@ -31,5 +31,6 @@
   "29": "integration/doc.go",
   "30": "github.com/HuyNguyen2305/DoLanh/apps/api",
   "31": "Handoff (2026-12-22)",
-  "32": "Welcome.md"
+  "32": "Welcome.md",
+  "33": "00001_create_users.sql"
 }
