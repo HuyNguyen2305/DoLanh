@@ -88,7 +88,7 @@ func TestHealthFollowsDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	api := app.New(pool, nil)
+	api := app.New(pool, nil, nil, nil)
 
 	check := func(want int) {
 		t.Helper()

@@ -13,15 +13,3 @@ export function apiClient(token?: string) {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }
-
-/** Asks the API whether it and its database work. */
-export async function isApiHealthy(): Promise<boolean> {
-  const api = apiClient();
-  try {
-    const { data } = await api.GET('/health', { signal: AbortSignal.timeout(3000) });
-    return data?.status === 'ok';
-  } catch (error) {
-    console.error('API health check failed', error);
-    return false;
-  }
-}

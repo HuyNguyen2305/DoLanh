@@ -16,6 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
 )
 
@@ -35,6 +36,7 @@ type User struct {
 	Phone       string  `json:"phone" doc:"International format, such as +84901234567"`
 	DisplayName *string `json:"displayName" nullable:"true"`
 	Role        string  `json:"role" enum:"user,admin"`
+	Verified    bool    `json:"verified" doc:"Passed an identity check, so may publish"`
 }
 
 // Session is a new sign-in. Token is shown only once.
@@ -46,13 +48,14 @@ type Session struct {
 
 // Service holds the account rules.
 type Service struct {
-	store  store
-	sender notify.CodeSender
+	store    store
+	sender   notify.CodeSender
+	identity identity.Provider
 }
 
-// NewService connects the account rules to the database and the code sender.
-func NewService(pool *pgxpool.Pool, sender notify.CodeSender) *Service {
-	return &Service{store: store{pool}, sender: sender}
+// NewService connects the account rules to the database and the outside services.
+func NewService(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provider) *Service {
+	return &Service{store: store{pool}, sender: sender, identity: provider}
 }
 
 // RequestCode sends a sign-in code and returns the challenge to present with it.
@@ -113,6 +116,14 @@ func (s *Service) SetName(ctx context.Context, userID, name string) (User, error
 		return User{}, ErrInvalidName
 	}
 	return s.store.setName(ctx, userID, name)
+}
+
+// Contact is how to reach someone. Show the phone only to people who agreed to meet.
+type Contact struct{ Name, Phone string }
+
+// Contacts returns how to reach these users, by their id.
+func (s *Service) Contacts(ctx context.Context, ids []string) (map[string]Contact, error) {
+	return s.store.contacts(ctx, ids)
 }
 
 func hash(s string) []byte {

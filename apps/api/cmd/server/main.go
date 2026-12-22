@@ -14,7 +14,9 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/config"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/storage"
 )
 
 func main() {
@@ -38,11 +40,17 @@ func run() error {
 	}
 	defer pool.Close()
 
+	files, err := storage.OpenLocal(cfg.StorageDir)
+	if err != nil {
+		return fmt.Errorf("open file storage: %w", err)
+	}
+	defer func() { _ = files.Close() }()
+
 	// Zalo first, SMS if that fails. Both are fakes until the real accounts exist.
 	sender := notify.WithBackup(notify.Fake("zalo"), notify.Fake("sms"))
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           app.New(pool, sender),
+		Handler:           app.New(pool, sender, identity.Fake{}, files),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	failed := make(chan error, 1)

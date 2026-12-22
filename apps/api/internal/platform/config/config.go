@@ -11,18 +11,24 @@ import (
 type Config struct {
 	DatabaseURL string
 	Port        int
+	StorageDir  string
 }
 
 // Load reads the settings and reports every problem at once.
 func Load() (Config, error) {
 	var errs []error
-	c := Config{DatabaseURL: os.Getenv("DATABASE_URL")}
+	c := Config{DatabaseURL: os.Getenv("DATABASE_URL"), StorageDir: os.Getenv("STORAGE_DIR")}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL is required"))
 	}
-	// Real providers are added with their account. Refusing others keeps the fake, which logs codes, a clear choice.
-	if p := os.Getenv("NOTIFY_PROVIDER"); p != "fake" {
-		errs = append(errs, fmt.Errorf("NOTIFY_PROVIDER must be \"fake\", got %q", p))
+	if c.StorageDir == "" {
+		errs = append(errs, errors.New("STORAGE_DIR is required"))
+	}
+	// Real providers are added with their account. Refusing others keeps the fakes, which log codes and approve anyone, a clear choice.
+	for _, name := range []string{"NOTIFY_PROVIDER", "IDENTITY_PROVIDER"} {
+		if p := os.Getenv(name); p != "fake" {
+			errs = append(errs, fmt.Errorf("%s must be \"fake\", got %q", name, p))
+		}
 	}
 	port, err := strconv.Atoi(os.Getenv("API_PORT"))
 	if err != nil || port < 1 || port > 65535 {

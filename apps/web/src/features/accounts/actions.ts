@@ -1,7 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { apiClient } from '@/lib/api';
+import { safeNextPath, signInPath } from '@/lib/next-path';
 import { clearSession, getSessionToken, saveSession } from '@/lib/session';
 import { vi } from '@/messages/vi';
 
@@ -21,7 +23,9 @@ const timeout = () => AbortSignal.timeout(15_000);
 export async function signIn(prev: SignInState, form: FormData): Promise<SignInState> {
   const intent = form.get('intent');
   if (intent === 'change-phone') return { phone: prev.phone };
-  if (intent === 'verify' && prev.challenge) return verifyCode(prev, text(form, 'code'));
+  if (intent === 'verify' && prev.challenge) {
+    return verifyCode(prev, text(form, 'code'), safeNextPath(form.get('next')));
+  }
   if (intent === 'resend' && prev.challenge) {
     const next = await sendCode(prev.phone);
     // If no new code was sent, the old one still works.
@@ -48,7 +52,7 @@ async function sendCode(phone: string): Promise<SignInState> {
   return { phone, error: vi.signIn.sendFailed };
 }
 
-async function verifyCode(prev: SignInState, code: string): Promise<SignInState> {
+async function verifyCode(prev: SignInState, code: string, next: string): Promise<SignInState> {
   const failed = (error: string) => ({ ...prev, notice: undefined, error });
   let hasName: boolean;
   try {
@@ -67,11 +71,13 @@ async function verifyCode(prev: SignInState, code: string): Promise<SignInState>
     console.error('Sign-in failed', error);
     return failed(vi.systemDown);
   }
-  redirect(hasName ? '/' : '/dang-nhap');
+  // The sign-in page asks a new user for a name before it moves on.
+  redirect(hasName ? next : signInPath(next));
 }
 
 export async function saveName(_prev: NameState, form: FormData): Promise<NameState> {
   const name = text(form, 'name');
+  const next = safeNextPath(form.get('next'));
   let status: number;
   try {
     const { response } = await apiClient(await getSessionToken()).PATCH('/me', {
@@ -83,9 +89,39 @@ export async function saveName(_prev: NameState, form: FormData): Promise<NameSt
     console.error('Saving a name failed', error);
     return { name, error: vi.systemDown };
   }
-  if (status === 200) redirect('/');
-  if (status === 401) redirect('/dang-nhap');
+  if (status === 200) {
+    revalidatePath('/', 'layout'); // The header shows the name.
+    redirect(next);
+  }
+  if (status === 401) redirect(signInPath(next));
   return { name, error: status === 422 ? vi.signIn.invalidName : vi.systemDown };
+}
+
+/** Returns what went wrong. Success shows the page again with the new state. */
+export async function verifySeller(): Promise<string> {
+  let result: string | undefined;
+  let status: number;
+  try {
+    const { data, response } = await apiClient(await getSessionToken()).POST(
+      '/me/identity-checks',
+      { signal: AbortSignal.timeout(20_000) },
+    );
+    result = data?.result;
+    status = response.status;
+  } catch (error) {
+    console.error('Identity check failed', error);
+    return vi.verify.unavailable;
+  }
+  if (result === 'verified') {
+    revalidatePath('/', 'layout');
+    redirect('/xac-minh');
+  }
+  if (result === 'refused') return vi.verify.refused;
+  if (status === 401) redirect(signInPath('/xac-minh'));
+  if (status === 409) return vi.verify.running;
+  if (status === 429) return vi.verify.tooMany;
+  console.error('Identity check failed', status);
+  return vi.verify.unavailable;
 }
 
 export async function signOut() {

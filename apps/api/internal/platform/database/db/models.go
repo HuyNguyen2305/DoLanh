@@ -10,6 +10,107 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Conversation struct {
+	ID            pgtype.UUID
+	ListingID     pgtype.UUID
+	SellerID      pgtype.UUID
+	BuyerID       pgtype.UUID
+	ItemName      string
+	CreatedAt     time.Time
+	LastMessageAt time.Time
+	SellerRead    pgtype.UUID
+	BuyerRead     pgtype.UUID
+}
+
+type Coverage struct {
+	ItemID       pgtype.UUID
+	Kind         string
+	Provider     string
+	Number       pgtype.Text
+	StartsOn     pgtype.Date
+	EndsOn       pgtype.Date
+	Transferable bool
+}
+
+type Hold struct {
+	ID                pgtype.UUID
+	ListingID         pgtype.UUID
+	SellerID          pgtype.UUID
+	BuyerID           pgtype.UUID
+	Status            string
+	ItemName          string
+	Price             int64
+	PickupAt          time.Time
+	ExpiresAt         time.Time
+	Address           pgtype.Text
+	SellerConfirmedAt pgtype.Timestamptz
+	BuyerConfirmedAt  pgtype.Timestamptz
+	CreatedAt         time.Time
+	CompletedAt       pgtype.Timestamptz
+}
+
+type IdentityCheck struct {
+	ID                pgtype.UUID
+	UserID            pgtype.UUID
+	Method            string
+	ProviderReference pgtype.Text
+	Result            string
+	CreatedAt         time.Time
+	FinishedAt        pgtype.Timestamptz
+}
+
+type Item struct {
+	ID           pgtype.UUID
+	OwnerID      pgtype.UUID
+	Category     string
+	Name         string
+	Brand        pgtype.Text
+	Model        pgtype.Text
+	Size         pgtype.Text
+	Material     pgtype.Text
+	PurchasedOn  pgtype.Date
+	PurchaseTime pgtype.Time
+	PricePaid    int64
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	Listed       bool
+	HandedOverAt pgtype.Timestamptz
+}
+
+type ItemFile struct {
+	ID          pgtype.UUID
+	ItemID      pgtype.UUID
+	Kind        string
+	Name        string
+	ContentType string
+	Size        int32
+	StorageKey  string
+	CreatedAt   time.Time
+}
+
+type Listing struct {
+	ID             pgtype.UUID
+	ItemID         pgtype.UUID
+	SellerID       pgtype.UUID
+	Status         string
+	Price          int64
+	Condition      string
+	Flaws          pgtype.Text
+	Ward           string
+	City           string
+	MustGoBy       pgtype.Date
+	Item           []byte
+	Category       string
+	WarrantyEndsOn pgtype.Date
+	SearchText     string
+	CreatedAt      time.Time
+	PublishedAt    pgtype.Timestamptz
+	ReviewedBy     pgtype.UUID
+	ReviewedAt     pgtype.Timestamptz
+	ReviewNote     pgtype.Text
+	HeldUntil      pgtype.Timestamptz
+}
+
 type LoginCode struct {
 	ChallengeHash []byte
 	CodeHash      []byte
@@ -18,6 +119,24 @@ type LoginCode struct {
 	CreatedAt     time.Time
 	ExpiresAt     time.Time
 	UsedAt        pgtype.Timestamptz
+}
+
+type Message struct {
+	ID             pgtype.UUID
+	ConversationID pgtype.UUID
+	SenderID       pgtype.UUID
+	Body           string
+	SentAt         time.Time
+}
+
+type Notification struct {
+	ID        pgtype.UUID
+	UserID    pgtype.UUID
+	ListingID pgtype.UUID
+	Kind      string
+	ItemName  string
+	CreatedAt time.Time
+	ReadAt    pgtype.Timestamptz
 }
 
 type Session struct {
@@ -33,4 +152,5 @@ type User struct {
 	DisplayName pgtype.Text
 	Role        string
 	CreatedAt   time.Time
+	VerifiedAt  pgtype.Timestamptz
 }

@@ -49,3 +49,29 @@ DELETE FROM sessions WHERE token_hash = $1;
 
 -- name: DeleteExpiredSessions :exec
 DELETE FROM sessions WHERE expires_at <= now();
+
+-- name: LockUser :one
+SELECT * FROM users WHERE id = $1 FOR UPDATE;
+
+-- Checks that ended in an error do not count, because an outage is not the user's fault.
+-- A pending check older than a minute was interrupted and no longer blocks a new one.
+-- name: CountIdentityChecks :one
+SELECT
+    count(*) FILTER (WHERE result = 'pending' AND created_at > now() - interval '1 minute') AS running,
+    count(*) FILTER (WHERE result <> 'error' AND created_at > now() - interval '1 day') AS last_day
+FROM identity_checks
+WHERE user_id = $1;
+
+-- name: CreateIdentityCheck :one
+INSERT INTO identity_checks (user_id, method) VALUES ($1, $2) RETURNING id;
+
+-- name: FinishIdentityCheck :exec
+UPDATE identity_checks
+SET result = $2, provider_reference = $3, finished_at = now()
+WHERE id = $1;
+
+-- name: MarkUserVerified :exec
+UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL;
+
+-- name: ListContacts :many
+SELECT id, display_name, phone FROM users WHERE id = ANY (sqlc.arg(ids)::uuid[]);

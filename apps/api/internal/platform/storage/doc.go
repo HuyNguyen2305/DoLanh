@@ -1,2 +1,2 @@
-// Package storage issues upload and download links for public and private files.
+// Package storage keeps uploaded files. Everything in it is private: only the API reads it.
 package storage

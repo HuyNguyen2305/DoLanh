@@ -8,14 +8,16 @@ vi.mock('next/headers', () => ({
     delete: (name: string) => jar.delete(name),
   }),
 }));
+vi.mock('next/cache', () => ({ revalidatePath: () => {} }));
 vi.mock('next/navigation', () => ({
   redirect: (to: string) => {
     throw new Error(`redirect ${to}`);
   },
 }));
 
-import { signIn, signOut } from '@/features/accounts/actions';
-import { getUser } from '@/lib/session';
+import { signIn, signOut, verifySeller } from '@/features/accounts/actions';
+import { apiClient } from '@/lib/api';
+import { getUser, getViewer } from '@/lib/session';
 import { vi as text } from '@/messages/vi';
 
 function answer(status: number, body: unknown = {}) {
@@ -44,6 +46,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+test('a missing API_URL is an error, not an outage', () => {
+  vi.stubEnv('API_URL', '');
+  expect(() => apiClient()).toThrow('API_URL');
+});
+
 test('without a session no request is made', async () => {
   const fetch = answer(200);
   expect(await getUser()).toBeNull();
@@ -63,6 +70,7 @@ test('an ended session means signed out, but an API failure does not', async () 
   expect(await getUser()).toBeNull();
   answer(500);
   await expect(getUser()).rejects.toThrow('500');
+  expect(await getViewer()).toBeUndefined();
 });
 
 test.each([
@@ -92,16 +100,33 @@ test('a wrong code can be tried again', async () => {
 });
 
 test.each([
-  [null, '/dang-nhap'],
-  ['Hoa', '/'],
+  [null, '/dang-nhap?tiep=%2Fdo%2Fsofa'],
+  ['Hoa', '/do/sofa'],
 ])('a right code saves the session (name %s)', async (displayName, target) => {
   answer(200, { token: 't', expiresAt: '2030-01-01T00:00:00Z', user: { displayName } });
   const result = signIn(
     { phone: '0901', challenge: 'c1' },
-    form({ intent: 'verify', code: '123 456' }),
+    form({ intent: 'verify', code: '123 456', next: '/do/sofa' }),
   );
   await expect(result).rejects.toThrow(`redirect ${target}`);
   expect(jar.get('session')).toBe('t');
+});
+
+test.each([
+  [200, { result: 'refused' }, text.verify.refused],
+  [409, {}, text.verify.running],
+  [429, {}, text.verify.tooMany],
+  [503, {}, text.verify.unavailable],
+])('a seller check explains status %i %o', async (status, body, error) => {
+  answer(status, body);
+  expect(await verifySeller()).toBe(error);
+});
+
+test('a seller check moves on when verified or signed out', async () => {
+  answer(200, { result: 'verified' });
+  await expect(verifySeller()).rejects.toThrow('redirect /xac-minh');
+  answer(401);
+  await expect(verifySeller()).rejects.toThrow('redirect /dang-nhap?tiep=%2Fxac-minh');
 });
 
 test('signing out clears this device even when the API is down', async () => {

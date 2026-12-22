@@ -10,7 +10,11 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Both stop Next.js writing an AGENTS.md. Our CLAUDE.md files hold those rules.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Files go through a server action. The API's limit is 10 MB, plus room for the form around it.
+    serverActions: { bodySizeLimit: '11mb' },
+  },
 };
 
 export default config;

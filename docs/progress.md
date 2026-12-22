@@ -8,17 +8,27 @@
 - 2026-12-22: first part of the foundation: Go API with a health check, PostgreSQL in Docker, the `users` table, unit and integration tests, and checks on every push.
 - 2026-12-22: second part of the foundation: Next.js website with a placeholder page, types generated from the API, Vitest and Playwright tests, and website checks on every push.
 - 2026-12-22: sign-in by phone with a code, sessions, display name and sign-out, in the API and on the website. The sender is still a fake.
+- 2026-12-22: seller verification with a fake identity service, in the API and on the website. The foundation and sign-in are merged into `main`.
+- 2026-12-22: public website for guests: browse, search, filter, item page, saved items, sharing, and sign-in only when reserving or selling. The items are samples.
+- 2026-12-22: redesigned the website with a full header and footer, a logo, an introduction and "how it works".
+- 2026-12-22: item cards of one size, and new filter menus that apply a choice at once.
+- 2026-12-22: item records: purchase, warranty and insurance, in the API and on the website under "Đồ của tôi".
+- 2026-12-22: photos and papers for items, kept on the local disk for now.
+- 2026-12-22: listings: sell an item, review by an admin, search in the database, and real items in the shop instead of samples.
+- 2026-12-22: reserving: ask for a pickup time, accept and share the address, confirm the handover, and the item moves to its new owner.
+- 2026-12-22: notifications on the website, and item records that are locked after a handover.
+- 2026-12-22: messages between buyers and sellers, and papers that an accepted buyer can read before confirming.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
-2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: seller verification with a fake provider, then item records.
+2. Check demand: ask 5 to 10 landlords whether they would use this.
+3. Reporting and blocking, with an admin page for reports and disputes. This must come before real users. After that, news by Zalo or SMS, which needs the accounts below.
 
 ## Blocked or waiting
 
-- First city
 - Company and registration
 - Identity-check provider
 - Zalo and SMS accounts for sign-in codes. Before connecting them, add limits per visitor and a daily total.
+- File hosting in Vietnam, before anyone else uses the site
 - How the app earns money

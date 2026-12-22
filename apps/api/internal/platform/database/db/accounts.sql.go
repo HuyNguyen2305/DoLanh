@@ -12,6 +12,28 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countIdentityChecks = `-- name: CountIdentityChecks :one
+SELECT
+    count(*) FILTER (WHERE result = 'pending' AND created_at > now() - interval '1 minute') AS running,
+    count(*) FILTER (WHERE result <> 'error' AND created_at > now() - interval '1 day') AS last_day
+FROM identity_checks
+WHERE user_id = $1
+`
+
+type CountIdentityChecksRow struct {
+	Running int64
+	LastDay int64
+}
+
+// Checks that ended in an error do not count, because an outage is not the user's fault.
+// A pending check older than a minute was interrupted and no longer blocks a new one.
+func (q *Queries) CountIdentityChecks(ctx context.Context, userID pgtype.UUID) (CountIdentityChecksRow, error) {
+	row := q.db.QueryRow(ctx, countIdentityChecks, userID)
+	var i CountIdentityChecksRow
+	err := row.Scan(&i.Running, &i.LastDay)
+	return i, err
+}
+
 const countLoginCodes = `-- name: CountLoginCodes :one
 SELECT
     count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS last_minute,
@@ -32,6 +54,22 @@ func (q *Queries) CountLoginCodes(ctx context.Context, phone string) (CountLogin
 	var i CountLoginCodesRow
 	err := row.Scan(&i.LastMinute, &i.LastHour, &i.LastDay)
 	return i, err
+}
+
+const createIdentityCheck = `-- name: CreateIdentityCheck :one
+INSERT INTO identity_checks (user_id, method) VALUES ($1, $2) RETURNING id
+`
+
+type CreateIdentityCheckParams struct {
+	UserID pgtype.UUID
+	Method string
+}
+
+func (q *Queries) CreateIdentityCheck(ctx context.Context, arg CreateIdentityCheckParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, createIdentityCheck, arg.UserID, arg.Method)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const createLoginCode = `-- name: CreateLoginCode :exec
@@ -98,7 +136,7 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 const findOrCreateUser = `-- name: FindOrCreateUser :one
 INSERT INTO users (phone) VALUES ($1)
 ON CONFLICT (phone) DO UPDATE SET phone = excluded.phone
-RETURNING id, phone, display_name, role, created_at
+RETURNING id, phone, display_name, role, created_at, verified_at
 `
 
 func (q *Queries) FindOrCreateUser(ctx context.Context, phone string) (User, error) {
@@ -110,12 +148,30 @@ func (q *Queries) FindOrCreateUser(ctx context.Context, phone string) (User, err
 		&i.DisplayName,
 		&i.Role,
 		&i.CreatedAt,
+		&i.VerifiedAt,
 	)
 	return i, err
 }
 
+const finishIdentityCheck = `-- name: FinishIdentityCheck :exec
+UPDATE identity_checks
+SET result = $2, provider_reference = $3, finished_at = now()
+WHERE id = $1
+`
+
+type FinishIdentityCheckParams struct {
+	ID                pgtype.UUID
+	Result            string
+	ProviderReference pgtype.Text
+}
+
+func (q *Queries) FinishIdentityCheck(ctx context.Context, arg FinishIdentityCheckParams) error {
+	_, err := q.db.Exec(ctx, finishIdentityCheck, arg.ID, arg.Result, arg.ProviderReference)
+	return err
+}
+
 const getSessionUser = `-- name: GetSessionUser :one
-SELECT users.id, users.phone, users.display_name, users.role, users.created_at FROM sessions
+SELECT users.id, users.phone, users.display_name, users.role, users.created_at, users.verified_at FROM sessions
 JOIN users ON users.id = sessions.user_id
 WHERE sessions.token_hash = $1 AND sessions.expires_at > now()
 `
@@ -129,8 +185,39 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (User, e
 		&i.DisplayName,
 		&i.Role,
 		&i.CreatedAt,
+		&i.VerifiedAt,
 	)
 	return i, err
+}
+
+const listContacts = `-- name: ListContacts :many
+SELECT id, display_name, phone FROM users WHERE id = ANY ($1::uuid[])
+`
+
+type ListContactsRow struct {
+	ID          pgtype.UUID
+	DisplayName pgtype.Text
+	Phone       string
+}
+
+func (q *Queries) ListContacts(ctx context.Context, ids []pgtype.UUID) ([]ListContactsRow, error) {
+	rows, err := q.db.Query(ctx, listContacts, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListContactsRow
+	for rows.Next() {
+		var i ListContactsRow
+		if err := rows.Scan(&i.ID, &i.DisplayName, &i.Phone); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const lockPhone = `-- name: LockPhone :exec
@@ -142,8 +229,35 @@ func (q *Queries) LockPhone(ctx context.Context, phone string) error {
 	return err
 }
 
+const lockUser = `-- name: LockUser :one
+SELECT id, phone, display_name, role, created_at, verified_at FROM users WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) LockUser(ctx context.Context, id pgtype.UUID) (User, error) {
+	row := q.db.QueryRow(ctx, lockUser, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Phone,
+		&i.DisplayName,
+		&i.Role,
+		&i.CreatedAt,
+		&i.VerifiedAt,
+	)
+	return i, err
+}
+
+const markUserVerified = `-- name: MarkUserVerified :exec
+UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL
+`
+
+func (q *Queries) MarkUserVerified(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, markUserVerified, id)
+	return err
+}
+
 const setDisplayName = `-- name: SetDisplayName :one
-UPDATE users SET display_name = $2 WHERE id = $1 RETURNING id, phone, display_name, role, created_at
+UPDATE users SET display_name = $2 WHERE id = $1 RETURNING id, phone, display_name, role, created_at, verified_at
 `
 
 type SetDisplayNameParams struct {
@@ -160,6 +274,7 @@ func (q *Queries) SetDisplayName(ctx context.Context, arg SetDisplayNameParams) 
 		&i.DisplayName,
 		&i.Role,
 		&i.CreatedAt,
+		&i.VerifiedAt,
 	)
 	return i, err
 }
