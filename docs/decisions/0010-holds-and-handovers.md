@@ -1,6 +1,6 @@
 # 0010: Holds and handovers
 
-**Date:** 2026-12-22. **Status:** accepted. Messages and notifications come later.
+**Date:** 2026-12-22. **Status:** accepted. Messages come later. Notifications are in [0011](0011-notifications-and-locked-records.md).
 
 **Decision:** a buyer asks to hold an item for a pickup time, the seller accepts one buyer, and when both confirm the handover the item and its record move to the buyer.
 
@@ -25,4 +25,4 @@ stateDiagram-v2
 - **Payment** stays between the two people, at the pickup.
 - **Limit:** 10 open requests per buyer.
 
-**Not solved yet:** two people who disagree about a handover need an admin tool, and nobody is notified. The account page counts what is waiting.
+**Not solved yet:** two people who disagree about a handover need an admin tool. The buyer sees the uploaded papers only after both confirm, so they check the real ones at the pickup.

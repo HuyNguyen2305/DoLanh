@@ -49,11 +49,13 @@ UPDATE items SET listed = $2 WHERE id = $1;
 -- name: GetPhoto :one
 SELECT * FROM item_files WHERE id = $1 AND item_id = $2 AND kind = 'photo';
 
+-- Papers from before a handover do not count, or they could fill the new owner's places.
 -- name: CountFiles :one
 SELECT
     count(*) FILTER (WHERE kind = 'photo') AS photos,
-    count(*) FILTER (WHERE kind <> 'photo') AS papers
-FROM item_files WHERE item_id = $1;
+    count(*) FILTER (WHERE kind <> 'photo' AND (handed_over_at IS NULL OR item_files.created_at > handed_over_at)) AS papers
+FROM item_files JOIN items ON items.id = item_id
+WHERE item_id = $1;
 
 -- name: CreateFile :one
 INSERT INTO item_files (item_id, kind, name, content_type, size, storage_key)

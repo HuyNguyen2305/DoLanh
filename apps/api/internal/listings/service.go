@@ -31,7 +31,6 @@ const (
 	inReview    = "in_review"
 	published   = "published"
 	rejected    = "rejected"
-	sold        = "sold"
 	maxNoteRune = 500
 )
 
@@ -211,8 +210,8 @@ func (s *Service) Photo(ctx context.Context, viewer *accounts.User, id, photoID 
 		return nil, false, err
 	}
 	public = l.status == published
-	// After a sale the photos belong to the buyer.
-	mayLook := public || viewer != nil && (viewer.Role == "admin" || viewer.ID == l.sellerID && l.status != sold)
+	// The seller only while it waits: later the item, and its photos, may belong to someone else.
+	mayLook := public || viewer != nil && (viewer.Role == "admin" || viewer.ID == l.sellerID && l.status == inReview)
 	if !mayLook || !slices.Contains(l.Item.Photos, photoID) {
 		return nil, false, items.ErrNotFound
 	}

@@ -14,8 +14,9 @@ import (
 const countFiles = `-- name: CountFiles :one
 SELECT
     count(*) FILTER (WHERE kind = 'photo') AS photos,
-    count(*) FILTER (WHERE kind <> 'photo') AS papers
-FROM item_files WHERE item_id = $1
+    count(*) FILTER (WHERE kind <> 'photo' AND (handed_over_at IS NULL OR item_files.created_at > handed_over_at)) AS papers
+FROM item_files JOIN items ON items.id = item_id
+WHERE item_id = $1
 `
 
 type CountFilesRow struct {
@@ -23,6 +24,7 @@ type CountFilesRow struct {
 	Papers int64
 }
 
+// Papers from before a handover do not count, or they could fill the new owner's places.
 func (q *Queries) CountFiles(ctx context.Context, itemID pgtype.UUID) (CountFilesRow, error) {
 	row := q.db.QueryRow(ctx, countFiles, itemID)
 	var i CountFilesRow

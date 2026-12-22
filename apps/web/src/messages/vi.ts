@@ -247,7 +247,7 @@ export const vi = {
     confirm: { buyer: 'Tôi đã nhận món đồ', seller: 'Tôi đã giao món đồ' },
     confirmWarning: {
       buyer:
-        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi. Từ đó thông tin mua và giấy tờ gốc không sửa được nữa, nên hãy kiểm tra trước.',
+        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi. Từ đó thông tin mua và giấy tờ gốc không sửa được nữa, nên hãy kiểm tra giấy tờ khi gặp người bán.',
       seller:
         'Khi cả hai bên xác nhận, món đồ cùng ảnh, hóa đơn và giấy tờ bạn đã tải lên chuyển hẳn cho người mua. Bạn sẽ không còn xem được. Việc này không hoàn tác được.',
     },

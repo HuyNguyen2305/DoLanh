@@ -52,7 +52,14 @@ func handoverTests(run func(string, func(client, string))) {
 	const one, two = "+84355", "+84344"
 
 	run("a request, a hold, a handover, and the item is the buyer's", func(c client, phone string) {
-		seller, itemID, listing := c.published(phone)
+		seller, itemID, earlier := c.published(phone)
+		c.want(204, "POST", "/listings/"+earlier+"/withdraw", seller, nil)
+		for range 11 { // With the one it has, as many papers as an owner may add.
+			c.upload(201, itemID, "receipt", "b.pdf", seller, pdf)
+		}
+		c.upload(409, itemID, "receipt", "c.pdf", seller, pdf)
+		listing := c.want(201, "POST", "/listings", seller, draft(itemID))["id"].(string)
+		c.exec("UPDATE listings SET status = 'published', published_at = now() WHERE id = $1", listing)
 		buyer := c.buyer(one, phone)
 		id := c.request(buyer, listing)
 		private := []string{address, phone, one + phone[len(phone)-6:]}
@@ -109,6 +116,7 @@ func handoverTests(run func(string, func(client, string))) {
 		}
 		c.want(404, "GET", "/items/"+itemID, seller, nil)
 		c.want(404, "GET", photo, seller, nil)
+		c.want(404, "GET", strings.Replace(photo, listing, earlier, 1), seller, nil)
 		for _, f := range item["files"].([]any) {
 			path := "/items/" + itemID + "/files/" + f.(map[string]any)["id"].(string)
 			if rec := c.download(path, buyer); rec.Code != 200 {

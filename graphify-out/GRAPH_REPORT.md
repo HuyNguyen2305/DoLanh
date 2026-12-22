@@ -1,17 +1,17 @@
 # Graph Report - DoLanh  (2026-12-22)
 
 ## Corpus Check
-- 210 files · ~63,790 words
+- 210 files · ~63,968 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .css 6, (none) 3, .example 1)
 
 ## Summary
-- 1217 nodes · 3399 edges · 79 communities (49 shown, 30 thin omitted)
+- 1221 nodes · 3412 edges · 75 communities (43 shown, 32 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 200 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `80f038b3`
+- Built from commit: `6f15aca3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - Đồ Lành
 - sql
 - .golangci.yml
-- [id]/page.tsx
+- listings.ts
 - helpers.ts
 - api
 - db
@@ -31,8 +31,8 @@
 - mobile/CLAUDE.md
 - db/CLAUDE.md
 - packages/api/CLAUDE.md
-- do/[id]/page.tsx
-- do-cua-toi/[id]/page.tsx
+- accounts/service.go
+- items/store.go
 - New
 - compilerOptions
 - api/package.json
@@ -41,21 +41,21 @@
 - Service
 - Queries
 - github.com/HuyNguyen2305/DoLanh/apps/api
-- items/store.go
+- app.go
 - 00002_create_sign_in.sql
-- items/service.go
-- GetFileParams
+- listings/service.go
+- Queries
 - site-header.tsx
 - Result
 - Handoff (2026-12-22)
-- da-luu/page.tsx
+- photo_test.go
 - Đồ Lành
 - Memory
 - 0001-stack.md
 - Progress
 - 0009-listings.md
-- helpers.ts
-- file-sections.tsx
+- listOutput
+- vi.ts
 - DBTX
 - selling/actions.ts
 - Service
@@ -63,20 +63,14 @@
 - apiClient
 - github.com/jackc/pgx/v5/pgtype.UUID
 - CodeSender
-- signInPath
-- api.ts
+- getUser
+- listOutput
 - User
 - dat-giu/page.tsx
 - Service
 - .Routes
-- CreateHoldParams
-- ListCoveragesParams
-- ListItemsParams
-- 0011: Notifications and locked records
 - 0002-api-libraries.md
-- architecture.md
 - seed.sql
-- read-form.ts
 - 0006-public-website.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -106,15 +100,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (79 total, 30 thin omitted)
+## Communities (75 total, 32 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.07
 Nodes (39): devDependencies, eslint@^10.17.0, eslint-config-prettier@^10.2.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, globals@^17.15.1, @next/eslint-plugin-next@^16.5.3, prettier@^3.10.3 (+31 more)
 
 ### Community 1 - "index.md"
-Cohesion: 0.29
-Nodes (4): 0005: Seller verification, 0007: Item records, Đồ Lành notes, Rules to agree
+Cohesion: 0.20
+Nodes (7): Architecture, 0004: Sign-in by phone, 0005: Seller verification, 0007: Item records, 0008: Photos and papers, Đồ Lành notes, Rules to agree
 
 ### Community 2 - "Đồ Lành"
 Cohesion: 0.25
@@ -128,13 +122,13 @@ Nodes (13): go, out, overrides, package, sql_package, db_type, go_type, sql (+5 
 Cohesion: 0.29
 Nodes (6): formatters, enable, linters, default, enable, version
 
-### Community 5 - "[id]/page.tsx"
-Cohesion: 0.15
-Nodes (23): generateMetadata(), HomePage(), CategoryLinks(), FilterBar(), FilterMenu(), ApiListing, apiSorts, Filters (+15 more)
+### Community 5 - "listings.ts"
+Cohesion: 0.07
+Nodes (69): metadata, SavedPage(), ListedPanel(), metadata, MyItemsPage(), generateMetadata(), ListingPage(), HomePage() (+61 more)
 
 ### Community 6 - "helpers.ts"
-Cohesion: 0.07
-Nodes (32): dependencies, @dolanh/api@0.0.0, @fontsource/be-vietnam-pro@^5.3.1, lucide-react@^1.95.0, next@^16.5.3, openapi-fetch@^0.17.0, react@^19.3.1, react-dom@^19.3.1 (+24 more)
+Cohesion: 0.05
+Nodes (49): config, envFile, dependencies, @dolanh/api@0.0.0, @fontsource/be-vietnam-pro@^5.3.1, lucide-react@^1.95.0, next@^16.5.3, openapi-fetch@^0.17.0 (+41 more)
 
 ### Community 7 - "api"
 Cohesion: 0.08
@@ -145,24 +139,20 @@ Cohesion: 0.11
 Nodes (17): environment, healthcheck, image, ports, volumes, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER (+9 more)
 
 ### Community 9 - "apiClient"
-Cohesion: 0.15
-Nodes (20): Rules, metadata, SignInPage(), metadata, NameState, saveName(), sendCode(), signIn() (+12 more)
+Cohesion: 0.17
+Nodes (17): metadata, SignInPage(), NameState, saveName(), sendCode(), signIn(), SignInState, signOut() (+9 more)
 
 ### Community 11 - "client"
-Cohesion: 0.07
-Nodes (45): main(), run(), TestSetNameRejectsBadNames(), cleanFileName(), cleanPhoto(), phonePhoto(), TestCleanFileName(), TestCleanPhotoRefusesBadFiles() (+37 more)
+Cohesion: 0.08
+Nodes (44): main(), run(), TestSetNameRejectsBadNames(), cleanFileName(), cleanPhoto(), phonePhoto(), TestCleanFileName(), TestCleanPhotoRefusesBadFiles() (+36 more)
 
-### Community 16 - "do/[id]/page.tsx"
-Cohesion: 0.22
-Nodes (13): ListingPage(), ListingGrid(), icons, Photo(), SaveButton(), ShareButton(), Dates, Timeline() (+5 more)
-
-### Community 18 - "do-cua-toi/[id]/page.tsx"
-Cohesion: 0.17
-Nodes (24): ListedPanel(), metadata, metadata, MyItemsPage(), metadata, ReviewPage(), ItemRecord(), timelineDates() (+16 more)
+### Community 16 - "accounts/service.go"
+Cohesion: 0.09
+Nodes (7): checkOutput, codeOutput, userOutput, healthOutput, contentOutput, itemOutput, listOutput
 
 ### Community 19 - "New"
 Cohesion: 0.12
-Nodes (13): Contact, store, toUser(), patterns(), plain(), TestPlainAndPatterns(), toDate(), toListing() (+5 more)
+Nodes (13): store, toUser(), patterns(), plain(), TestPlainAndPatterns(), toDate(), toListing(), toListings() (+5 more)
 
 ### Community 22 - "compilerOptions"
 Cohesion: 0.11
@@ -173,40 +163,40 @@ Cohesion: 0.22
 Nodes (9): devDependencies, openapi-typescript@^7.13.0, name, private, scripts, generate, types, version (+1 more)
 
 ### Community 24 - "context.Context"
-Cohesion: 0.04
-Nodes (18): Session, Queries, ConfirmHoldParams, CountFilesRow, CountIdentityChecksRow, CountLoginCodesRow, CreateIdentityCheckParams, CreateLoginCodeParams (+10 more)
+Cohesion: 0.06
+Nodes (12): Session, Queries, AddNotificationParams, ConfirmHoldParams, CountIdentityChecksRow, CountLoginCodesRow, CreateLoginCodeParams, EndHoldParams (+4 more)
 
 ### Community 25 - "Service"
-Cohesion: 0.20
-Nodes (5): operation(), toUUID(), Offer, Hold, Service
+Cohesion: 0.24
+Nodes (4): operation(), toUUID(), Hold, Service
 
 ### Community 27 - "Service"
-Cohesion: 0.20
-Nodes (13): main(), Service, NewService(), New(), NewService(), NewService(), NewService(), Kind (+5 more)
+Cohesion: 0.22
+Nodes (13): Contact, main(), Service, NewService(), New(), NewService(), NewService(), NewService() (+5 more)
 
 ### Community 28 - "Queries"
 Cohesion: 0.16
 Nodes (5): Queries, HoldListingParams, SearchListingsRow, SetHeldUntilParams, WithdrawListingParams
 
-### Community 31 - "items/store.go"
-Cohesion: 0.05
-Nodes (21): checkOutput, codeOutput, userOutput, exifOrientation(), orientation(), FuzzOrientation(), Load(), TestLoad() (+13 more)
+### Community 31 - "app.go"
+Cohesion: 0.09
+Nodes (3): Load(), TestLoad(), Config
 
 ### Community 33 - "00002_create_sign_in.sql"
 Cohesion: 0.10
 Nodes (25): users, login_codes, login_codes_phone_idx, sessions, sessions_user_id_idx, identity_checks, identity_checks_user_id_idx, coverages (+17 more)
 
-### Community 34 - "items/service.go"
-Cohesion: 0.17
-Nodes (14): checkPickup(), TestCheckPickup(), CheckPrice(), clean(), cleanCoverage(), CleanText(), ParseDate(), TestCleanFillsInAndTrims() (+6 more)
+### Community 34 - "listings/service.go"
+Cohesion: 0.10
+Nodes (19): checkPickup(), TestCheckPickup(), CheckPrice(), clean(), cleanCoverage(), CleanText(), ParseDate(), TestCleanFillsInAndTrims() (+11 more)
 
-### Community 35 - "GetFileParams"
-Cohesion: 0.29
-Nodes (3): GetFileParams, GetPhotoParams, ListFilesParams
+### Community 35 - "Queries"
+Cohesion: 0.07
+Nodes (11): CountFilesRow, DeleteFileParams, DeleteItemParams, GetFileParams, GetPhotoParams, ListCoveragesParams, ListFilesParams, ListItemsParams (+3 more)
 
 ### Community 36 - "site-header.tsx"
-Cohesion: 0.15
-Nodes (17): metadata, RootLayout(), viewport, SiteFooter(), AccountNav(), SiteHeader(), HeaderSearch(), SearchField() (+9 more)
+Cohesion: 0.14
+Nodes (18): Rules, Website (Next.js), metadata, RootLayout(), viewport, SiteFooter(), AccountNav(), SiteHeader() (+10 more)
 
 ### Community 37 - "Result"
 Cohesion: 0.23
@@ -216,9 +206,9 @@ Nodes (6): Person, Result, answer(), outage(), Fake, checker
 Cohesion: 0.25
 Nodes (8): Build order, Decisions, Handoff (2026-12-22), Idea, Legal points to confirm with a lawyer, Still open, Where we are, Working style
 
-### Community 40 - "da-luu/page.tsx"
-Cohesion: 0.29
-Nodes (7): metadata, SavedPage(), toggleSaved(), getListings(), getSavedIds(), toggleSavedId(), jar
+### Community 40 - "photo_test.go"
+Cohesion: 0.14
+Nodes (7): exifOrientation(), orientation(), FuzzOrientation(), ownOutput, page, photoOutput, waitingOutput
 
 ### Community 41 - "Đồ Lành"
 Cohesion: 0.29
@@ -233,96 +223,76 @@ Cohesion: 0.50
 Nodes (4): Blocked or waiting, Done, Next, Progress
 
 ### Community 45 - "0009-listings.md"
-Cohesion: 0.33
-Nodes (3): Data model, 0009: Listings, 0010: Holds and handovers
+Cohesion: 0.20
+Nodes (6): Data model, 0009: Listings, 0010: Holds and handovers, 0011: Notifications and locked records, Locked records, Notifications
 
-### Community 46 - "helpers.ts"
-Cohesion: 0.12
-Nodes (18): config, envFile, apiLog, env, vi, database, inContainer(), prepare() (+10 more)
-
-### Community 47 - "file-sections.tsx"
-Cohesion: 0.23
-Nodes (13): DeleteFile(), fileHref(), FileKind, ItemFile, maxFileBytes, paperKinds, PaperSection(), PhotoSection() (+5 more)
+### Community 47 - "vi.ts"
+Cohesion: 0.14
+Nodes (29): metadata, MyItemPage(), metadata, NewItemPage(), addFile(), deleteFile(), deleteItem(), ItemState (+21 more)
 
 ### Community 49 - "selling/actions.ts"
-Cohesion: 0.18
-Nodes (15): Field(), Props, ItemState, CoverageFields(), Errors, Field(), ItemForm(), conditions (+7 more)
+Cohesion: 0.19
+Nodes (12): Details, readDong(), readForm(), conditions, reviewListing(), SellState, signal(), submitListing() (+4 more)
 
 ### Community 51 - "Service"
-Cohesion: 0.16
-Nodes (9): httpError(), HTTPError(), operation(), Item, Service, publicItem(), Details, PublicCoverage (+1 more)
+Cohesion: 0.24
+Nodes (4): operation(), Item, Service, Details
 
 ### Community 52 - "lockUnlisted"
 Cohesion: 0.11
-Nodes (16): createCoverages(), lockUnlisted(), notFound(), readItems(), toCoverage(), toDate(), toFile(), toItem() (+8 more)
+Nodes (18): createCoverages(), isLocked(), lockUnlisted(), notFound(), readItems(), toCoverage(), toDate(), toFile() (+10 more)
 
 ### Community 53 - "apiClient"
-Cohesion: 0.19
-Nodes (17): GET(), GET(), GET(), addFile(), deleteFile(), deleteItem(), saveItem(), signal() (+9 more)
+Cohesion: 0.14
+Nodes (23): GET(), GET(), metadata, NotificationsPage(), GET(), markRead(), MarkRead(), getNotifications() (+15 more)
 
 ### Community 54 - "github.com/jackc/pgx/v5/pgtype.UUID"
 Cohesion: 0.09
-Nodes (24): isLocked(), Coverage, Hold, Item, ItemFile, Listing, AcceptHoldParams, AddNotificationParams (+16 more)
+Nodes (26): Coverage, Hold, Item, Listing, AcceptHoldParams, CreateCoverageParams, CreateFileParams, CreateHoldParams (+18 more)
 
 ### Community 55 - "CodeSender"
 Cohesion: 0.24
 Nodes (5): CodeSender, sendWithin(), inbox, Fake, withBackup
 
-### Community 56 - "signInPath"
-Cohesion: 0.17
-Nodes (18): SellPage(), inDays(), metadata, SellItemPage(), MyItemPage(), metadata, NewItemPage(), metadata (+10 more)
-
-### Community 57 - "api.ts"
-Cohesion: 0.23
-Nodes (8): Website (Next.js), Notification, User, components, $defs, operations, paths, webhooks
+### Community 56 - "getUser"
+Cohesion: 0.22
+Nodes (11): SellPage(), inDays(), metadata, SellItemPage(), metadata, VerifyPage(), verifySeller(), VerifyForm() (+3 more)
 
 ### Community 58 - "User"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (10): API (Go), Files in a module, Tests, Which module owns what, SessionInput, httpError(), normalizePhone(), TestNormalizePhone() (+2 more)
 
 ### Community 59 - "dat-giu/page.tsx"
-Cohesion: 0.16
-Nodes (25): Accepted(), HoldsPage(), metadata, Requested(), AccountPage(), acceptHold(), change(), requestHold() (+17 more)
+Cohesion: 0.13
+Nodes (28): Accepted(), HoldsPage(), metadata, Requested(), AccountPage(), metadata, Field(), Props (+20 more)
 
 ### Community 60 - "Service"
-Cohesion: 0.17
-Nodes (8): User, httpError(), operation(), Service, own(), Listing, OwnListing, Search
+Cohesion: 0.13
+Nodes (11): User, httpError(), HTTPError(), httpError(), operation(), Offer, own(), Listing (+3 more)
 
 ### Community 61 - ".Routes"
 Cohesion: 0.28
 Nodes (3): operation(), toUUID(), Notification
 
-### Community 65 - "0011: Notifications and locked records"
-Cohesion: 0.67
-Nodes (3): 0011: Notifications and locked records, Locked records, Notifications
-
-### Community 68 - "architecture.md"
-Cohesion: 0.33
-Nodes (3): Architecture, 0004: Sign-in by phone, 0008: Photos and papers
-
-### Community 75 - "read-form.ts"
-Cohesion: 0.42
-Nodes (6): Details, getItem(), getItems(), signal(), readDong(), readForm()
-
 ## Knowledge Gaps
 - **1 isolated node(s):** `github.com/HuyNguyen2305/DoLanh/apps/api`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 299 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 302 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Files` connect `Service` to `architecture.md`, `client`, `Service`, `context.Context`, `items/store.go`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `Files` connect `Service` to `index.md`, `client`, `Service`, `context.Context`, `app.go`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **What connects `github.com/HuyNguyen2305/DoLanh/apps/api` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06585365853658537 - nodes in this community are weakly interconnected._
-- **Why does `0008: Photos and papers` connect `architecture.md` to `Service`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `0008: Photos and papers` connect `index.md` to `Service`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `sql` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
-- **Why does `Provider` connect `Service` to `index.md`, `Result`, `items/store.go`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
-- **Should `helpers.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07308377896613191 - nodes in this community are weakly interconnected._
+- **Why does `vi` connect `vi.ts` to `site-header.tsx`, `listings.ts`, `helpers.ts`, `apiClient`, `selling/actions.ts`, `apiClient`, `getUser`, `dat-giu/page.tsx`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Should `listings.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.0662739322533137 - nodes in this community are weakly interconnected._
