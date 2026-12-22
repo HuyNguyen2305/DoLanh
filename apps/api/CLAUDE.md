@@ -1,0 +1,34 @@
+# API (Go)
+
+One Go module with two programs. Planned libraries: chi, Huma, pgx, sqlc, goose and River.
+
+## Files in a module
+
+Each `internal/<module>` starts with only `doc.go`. Add these as they are needed:
+
+- `handler.go` - HTTP input and output. No business rules.
+- `service.go` - business rules, and the functions other modules may call.
+- `store.go` - database access through sqlc code.
+- `jobs.go` - background jobs the worker runs.
+- `*_test.go` - unit tests beside the code they test.
+
+A request goes handler -> service -> store. Never skip a step or go backwards.
+
+## Which module owns what
+
+| Module | Tables | Uses |
+| --- | --- | --- |
+| accounts | users, identity_checks | platform/identity, platform/notify |
+| items | items, coverages, documents | accounts, platform/storage |
+| listings | properties, batches, listings, photos | accounts, items, moderation, platform/storage |
+| messages | conversations, messages | accounts, listings, platform/notify |
+| handovers | holds, handovers | accounts, items, listings, messages |
+| moderation | reports, audit_log | accounts |
+
+Go does not allow import circles. If a new link would create one, define a small interface in the module that needs it.
+
+## Tests
+
+- Unit tests use fakes for identity, notify and storage.
+- `tests/integration` uses a real PostgreSQL through testcontainers-go. Docker must be running.
+- Test these first: two buyers holding one item, unverified sellers publishing, access to private files, and incomplete handovers.

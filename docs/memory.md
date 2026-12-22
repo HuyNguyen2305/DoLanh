@@ -1,0 +1,26 @@
+# Memory
+
+Decisions and facts that stay true. Keep it short, and put daily progress in [progress](progress.md).
+
+## Product
+
+- Name: Đồ Lành. In code: `dolanh`.
+- Sellers are landlords with furniture that a new tenant or buyer does not want.
+- An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
+- The first version covers one city, with listings, messages and payment in person.
+
+## Technical
+
+- Go API, PostgreSQL, Next.js website, then an Expo app. See [the stack decision](decisions/0001-stack.md).
+- Personal data is hosted in Vietnam.
+
+## Working style
+
+- No code review. Unit and integration tests carry that weight.
+- ESLint and Prettier for TypeScript. gofmt and golangci-lint for Go.
+
+## Legal, to confirm with a lawyer
+
+- The platform needs a company and an approved registration before opening.
+- Sellers must be verified electronically from 1 January 2027.
+- An individual seller's name and home address must be published.

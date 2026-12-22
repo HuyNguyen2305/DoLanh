@@ -1,0 +1,7 @@
+# Database
+
+- `migrations` - goose SQL files. Never edit one that has already run elsewhere; add a new one.
+- `queries` - sqlc SQL files, one per API module, such as `listings.sql`.
+- `sqlc.yaml` - turns both into Go code in `apps/api/internal/platform/database/db`.
+
+The table list and listing states are in `docs/data-model.md`.

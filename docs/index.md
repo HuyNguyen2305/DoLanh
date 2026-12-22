@@ -1,0 +1,11 @@
+# Đồ Lành notes
+
+- [memory](memory.md) - decisions and facts that stay true
+- [progress](progress.md) - done, next and blocked
+- [handoff](handoff.md) - what was discussed before building started
+- [architecture](architecture.md) - how the parts work together
+- [data model](data-model.md) - tables and listing states
+- [rules](rules.md) - the working rules to agree before building
+- [decisions](decisions/0001-stack.md) - why the big choices were made
+
+The full plan, with sources: https://claude.ai/artifact/LnyrBWAFFkfHRYENENm6nM
