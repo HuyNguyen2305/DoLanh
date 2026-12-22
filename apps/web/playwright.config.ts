@@ -10,6 +10,7 @@ const env = {
   API_URL: 'http://localhost:8181',
   NOTIFY_PROVIDER: 'fake',
   IDENTITY_PROVIDER: 'fake',
+  STORAGE_DIR: path.join(import.meta.dirname, '.next/e2e-files'),
   DATABASE_URL: 'postgres://dolanh:dolanh@localhost:5433/dolanh?sslmode=disable',
 };
 

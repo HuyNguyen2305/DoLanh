@@ -4,6 +4,19 @@ import { vi } from '../../src/messages/vi';
 import { newPhone, signIn } from './helpers';
 
 const { fields, wrong } = vi.items;
+const pdf = {
+  name: 'phiếu.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from('%PDF-1.7\nexample'),
+};
+const png = {
+  name: 'anh.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+};
 
 test('my items need a signed-in user', async ({ page }) => {
   for (const path of ['/do-cua-toi', '/do-cua-toi/them', '/do-cua-toi/x']) {
@@ -35,7 +48,8 @@ test('an owner records an item, corrects it and deletes it', async ({ page }) =>
   await page.getByLabel(fields.pricePaid).fill('9.500.000');
   await page.getByRole('button', { name: vi.items.save }).click();
 
-  await expect(page).toHaveURL('/do-cua-toi');
+  await expect(page.getByText(vi.files.next)).toBeVisible();
+  await page.getByRole('link', { name: vi.items.title }).first().click();
   await expect(page.getByText(/Mua lúc 14:30 14\/03\/2026, 9\.500\.000/)).toBeVisible();
   await expect(page.getByText(/^Bảo hành còn/)).toBeVisible();
 
@@ -54,6 +68,37 @@ test('an owner records an item, corrects it and deletes it', async ({ page }) =>
   await expect(page.getByText(vi.items.empty)).toBeVisible();
 });
 
+test('photos and papers are added, shown and deleted', async ({ page }) => {
+  await signIn(page, newPhone(), 'Cô Hạnh', signInPath('/do-cua-toi/them'));
+  await page.getByRole('radio', { name: vi.categories.sofa }).check();
+  await page.getByLabel(fields.name).fill('Sofa ảnh');
+  await page.getByLabel(fields.purchasedOn).fill('2026-01-01');
+  await page.getByLabel(fields.pricePaid).fill('450.000');
+  await page.getByRole('button', { name: vi.items.save }).click();
+
+  // The bad file is explained, and the good ones around it still arrive.
+  const text = { name: 'ghi-chu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('hello') };
+  const large = { name: 'to.png', mimeType: 'image/png', buffer: Buffer.alloc(11 * 1024 * 1024) };
+  await page.getByLabel(vi.files.addPhotos).setInputFiles([png, text, large, png]);
+  await expect(page.getByText(`${text.name}: ${vi.files.wrongPhoto}`)).toBeVisible();
+  await expect(page.getByText(`${large.name}: ${vi.files.tooLarge}`)).toBeVisible();
+  const photo = page.getByRole('img', { name: vi.files.photoOf(2, 'Sofa ảnh') });
+  await expect(photo).toHaveJSProperty('naturalWidth', 1);
+
+  await page.getByRole('radio', { name: vi.files.kinds.warranty }).check();
+  await page.getByLabel(vi.files.addPaper(vi.files.kinds.warranty)).setInputFiles(pdf);
+  await expect(page.getByRole('link', { name: pdf.name })).toBeVisible();
+
+  const remove = page.getByRole('button', { name: `${vi.files.delete} ${pdf.name}`, exact: true });
+  await remove.click();
+  await expect(page.getByRole('link', { name: pdf.name })).toBeVisible(); // One press is not enough.
+  await page.getByRole('button', { name: `${vi.files.deleteSure} ${pdf.name}` }).click();
+  await expect(page.getByRole('link', { name: pdf.name })).toHaveCount(0);
+
+  await page.goto('/do-cua-toi');
+  await expect(page.getByRole('main').locator('img')).toHaveJSProperty('naturalWidth', 1);
+});
+
 test("someone else's item looks like it does not exist", async ({ page, browser }) => {
   await signIn(page, newPhone(), 'Anh Bình', signInPath('/do-cua-toi/them'));
   await page.getByRole('radio', { name: vi.categories.den }).check();
@@ -61,12 +106,17 @@ test("someone else's item looks like it does not exist", async ({ page, browser 
   await page.getByLabel(fields.purchasedOn).fill('2026-01-01');
   await page.getByLabel(fields.pricePaid).fill('450.000');
   await page.getByRole('button', { name: vi.items.save }).click();
-  const address = await page.getByRole('link', { name: 'Đèn riêng' }).getAttribute('href');
+  await expect(page.getByText(vi.files.next)).toBeVisible();
+  await page.locator('input[type=file]').last().setInputFiles(pdf);
+  const paper = page.getByRole('link', { name: pdf.name });
+  const addresses = [page.url(), new URL((await paper.getAttribute('href'))!, page.url()).href];
 
   const context = await browser.newContext();
   const stranger = await context.newPage();
   await signIn(stranger, newPhone(), 'Người lạ');
-  await stranger.goto(new URL(address!, page.url()).href);
+  expect((await page.request.get(addresses[1])).status()).toBe(200);
+  expect((await stranger.request.get(addresses[1])).status()).toBe(404);
+  await stranger.goto(addresses[0]);
   await expect(stranger.getByRole('heading', { name: vi.notFound.title })).toBeVisible();
   await expect(stranger.getByText('Đèn riêng')).toHaveCount(0);
   await context.close();

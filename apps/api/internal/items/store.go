@@ -2,6 +2,7 @@ package items
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -37,6 +38,10 @@ func (s store) list(ctx context.Context, ownerID, id string) ([]Item, error) {
 		if err != nil {
 			return err
 		}
+		files, err := q.ListFiles(ctx, db.ListFilesParams{OwnerID: owner, ID: only})
+		if err != nil {
+			return err
+		}
 		position := map[pgtype.UUID]int{}
 		for i, row := range rows {
 			position[row.ID] = i
@@ -49,6 +54,10 @@ func (s store) list(ctx context.Context, ownerID, id string) ([]Item, error) {
 			} else {
 				item.Insurance = toCoverage(c)
 			}
+		}
+		for _, f := range files {
+			item := &items[position[f.ItemID]]
+			item.Files = append(item.Files, toFile(f))
 		}
 		return nil
 	})
@@ -109,13 +118,84 @@ func (s store) update(ctx context.Context, ownerID, itemID string, d Details) er
 	})
 }
 
-func (s store) delete(ctx context.Context, ownerID, itemID string) error {
+// delete returns the storage keys of the files the item had.
+func (s store) delete(ctx context.Context, ownerID, itemID string) (keys []string, err error) {
 	owner, id, err := toUUIDs(ownerID, itemID)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	n, err := db.New(s.pool).DeleteItem(ctx, db.DeleteItemParams{ID: id, OwnerID: owner})
-	if err == nil && n == 0 {
+	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		// The lock keeps an upload from adding a file that nobody would then delete.
+		if _, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner}); err != nil {
+			return notFound(err)
+		}
+		if keys, err = q.DeleteItemFiles(ctx, id); err != nil {
+			return err
+		}
+		_, err := q.DeleteItem(ctx, db.DeleteItemParams{ID: id, OwnerID: owner})
+		return err
+	})
+	return keys, err
+}
+
+func (s store) addFile(ctx context.Context, ownerID, itemID string, f File) (string, error) {
+	owner, item, err := toUUIDs(ownerID, itemID)
+	if err != nil {
+		return "", err
+	}
+	var id pgtype.UUID
+	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		// One upload per item at a time, or parallel ones would all pass the count.
+		if _, err := q.LockItem(ctx, db.LockItemParams{ID: item, OwnerID: owner}); err != nil {
+			return notFound(err)
+		}
+		n, err := q.CountFiles(ctx, item)
+		if err != nil {
+			return err
+		}
+		if f.Kind == kindPhoto && n.Photos >= maxPhotos || f.Kind != kindPhoto && n.Papers >= maxPapers {
+			return ErrTooManyFiles
+		}
+		id, err = q.CreateFile(ctx, db.CreateFileParams{
+			ItemID: item, Kind: f.Kind, Name: f.Name, ContentType: f.ContentType, Size: f.Size, StorageKey: f.key,
+		})
+		return err
+	})
+	return id.String(), err
+}
+
+func (s store) file(ctx context.Context, ownerID, itemID, fileID string) (File, error) {
+	owner, item, err := toUUIDs(ownerID, itemID)
+	if err != nil {
+		return File{}, err
+	}
+	id, err := toUUID(fileID)
+	if err != nil {
+		return File{}, err
+	}
+	row, err := db.New(s.pool).GetFile(ctx, db.GetFileParams{ID: id, ID_2: item, OwnerID: owner})
+	return toFile(row), notFound(err)
+}
+
+// deleteFile returns the storage key the file had.
+func (s store) deleteFile(ctx context.Context, ownerID, itemID, fileID string) (string, error) {
+	owner, item, err := toUUIDs(ownerID, itemID)
+	if err != nil {
+		return "", err
+	}
+	id, err := toUUID(fileID)
+	if err != nil {
+		return "", err
+	}
+	key, err := db.New(s.pool).DeleteFile(ctx, db.DeleteFileParams{ID: id, ID_2: item, OwnerID: owner})
+	return key, notFound(err)
+}
+
+// notFound explains a missing row and passes on any other error.
+func notFound(err error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound
 	}
 	return err
@@ -138,7 +218,7 @@ func createCoverages(ctx context.Context, q *db.Queries, itemID pgtype.UUID, d D
 }
 
 func toItem(row db.Item) Item {
-	item := Item{ID: row.ID.String(), Details: Details{
+	item := Item{ID: row.ID.String(), Files: []File{}, Details: Details{
 		Category: row.Category, Name: row.Name, Brand: row.Brand.String, Model: row.Model.String,
 		Size: row.Size.String, Material: row.Material.String,
 		PurchasedOn: row.PurchasedOn.Time.Format(time.DateOnly), PricePaid: row.PricePaid,
@@ -147,6 +227,13 @@ func toItem(row db.Item) Item {
 		item.PurchaseTime = time.UnixMicro(row.PurchaseTime.Microseconds).UTC().Format(timeOnly)
 	}
 	return item
+}
+
+func toFile(row db.ItemFile) File {
+	return File{
+		ID: row.ID.String(), Kind: row.Kind, Name: row.Name,
+		ContentType: row.ContentType, Size: row.Size, key: row.StorageKey,
+	}
 }
 
 func toCoverage(row db.Coverage) *Coverage {

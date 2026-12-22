@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/accounts"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/storage"
 )
 
 // Problems a caller can explain. Anything else is an internal error.
@@ -62,17 +63,20 @@ type Coverage struct {
 type Item struct {
 	ID string `json:"id" format:"uuid"`
 	Details
+	Files []File `json:"files" nullable:"false" doc:"Oldest first"`
 }
 
 // Service holds the item rules.
 type Service struct {
 	store    store
 	accounts *accounts.Service
+	files    storage.Files
+	drawing  chan struct{} // One place for each photo being drawn.
 }
 
-// NewService connects the item rules to the database and the accounts.
-func NewService(pool *pgxpool.Pool, accounts *accounts.Service) *Service {
-	return &Service{store: store{pool}, accounts: accounts}
+// NewService connects the item rules to the database, the accounts and the file storage.
+func NewService(pool *pgxpool.Pool, accounts *accounts.Service, files storage.Files) *Service {
+	return &Service{store: store{pool}, accounts: accounts, files: files, drawing: make(chan struct{}, 2)}
 }
 
 // List returns everything the user owns, newest first.
@@ -99,7 +103,7 @@ func (s *Service) Create(ctx context.Context, ownerID string, d Details) (Item, 
 		return Item{}, err
 	}
 	id, err := s.store.create(ctx, ownerID, d)
-	return Item{ID: id, Details: d}, err
+	return Item{ID: id, Details: d, Files: []File{}}, err
 }
 
 // Update replaces all details of an item.
@@ -108,12 +112,19 @@ func (s *Service) Update(ctx context.Context, ownerID, id string, d Details) (It
 	if err != nil {
 		return Item{}, err
 	}
-	return Item{ID: id, Details: d}, s.store.update(ctx, ownerID, id, d)
+	if err := s.store.update(ctx, ownerID, id, d); err != nil {
+		return Item{}, err
+	}
+	return s.Get(ctx, ownerID, id)
 }
 
-// Delete removes an item and its record.
+// Delete removes an item, its record and its files.
 func (s *Service) Delete(ctx context.Context, ownerID, id string) error {
-	return s.store.delete(ctx, ownerID, id)
+	keys, err := s.store.delete(ctx, ownerID, id)
+	if err == nil {
+		s.removeFiles(ctx, keys...)
+	}
+	return err
 }
 
 // clean trims the details and checks them.

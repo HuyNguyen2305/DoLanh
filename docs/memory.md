@@ -8,7 +8,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Sellers are landlords with furniture that a new tenant or buyer does not want.
 - An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
 - The first version covers one city, with listings, messages and payment in person.
-- The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Whether guests can message sellers is still open.
+- The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Messaging a seller also needs an account.
 - The website design was approved on 2026-12-22. New pages should match it.
 
 ## Technical
@@ -18,6 +18,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Sign-in is by phone. Codes go through Zalo, with SMS as the backup. Both are fakes until the real accounts exist. See [sign-in](decisions/0004-sign-in.md).
 - Sellers must pass one identity check before publishing. The service is a fake until one is chosen. See [seller verification](decisions/0005-seller-verification.md).
 - Anyone signed in can record items, and only the owner sees them. See [item records](decisions/0007-item-records.md).
+- Photos lose their hidden location when uploaded. Papers are private. Files are on the local disk until a host is chosen. See [photos and papers](decisions/0008-photos-and-papers.md).
 
 ## Working style
 

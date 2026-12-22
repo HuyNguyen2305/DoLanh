@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { fileHref } from '@/features/items/file-rules';
 import { getItems, timelineDates } from '@/features/items/items';
 import styles from '@/features/items/items.module.css';
+import { Photo } from '@/features/listings/photo';
 import { Timeline } from '@/features/listings/timeline';
 import { formatDate, formatDong } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
@@ -26,16 +28,25 @@ export default async function MyItemsPage() {
         <ul className={styles.list}>
           {items.map((item) => {
             const dates = timelineDates(item);
+            const photo = item.files.find((file) => file.kind === 'photo');
             return (
               <li key={item.id}>
-                <h2>
-                  <Link href={`/do-cua-toi/${item.id}`}>{item.name}</Link>
-                </h2>
-                <p>
-                  {vi.items.bought(formatDate(dates.purchasedAt), item.purchaseTime)},{' '}
-                  {formatDong(item.pricePaid)}
-                </p>
-                <Timeline listing={dates} now={new Date()} />
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- private, so it must not pass through the shared image cache
+                  <img src={fileHref(item.id, photo.id)} alt="" />
+                ) : (
+                  <Photo category={item.category} />
+                )}
+                <div>
+                  <h2>
+                    <Link href={`/do-cua-toi/${item.id}`}>{item.name}</Link>
+                  </h2>
+                  <p>
+                    {vi.items.bought(formatDate(dates.purchasedAt), item.purchaseTime)},{' '}
+                    {formatDong(item.pricePaid)}
+                  </p>
+                  <Timeline listing={dates} now={new Date()} />
+                </div>
               </li>
             );
           })}

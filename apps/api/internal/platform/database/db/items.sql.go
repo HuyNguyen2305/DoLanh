@@ -11,6 +11,25 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countFiles = `-- name: CountFiles :one
+SELECT
+    count(*) FILTER (WHERE kind = 'photo') AS photos,
+    count(*) FILTER (WHERE kind <> 'photo') AS papers
+FROM item_files WHERE item_id = $1
+`
+
+type CountFilesRow struct {
+	Photos int64
+	Papers int64
+}
+
+func (q *Queries) CountFiles(ctx context.Context, itemID pgtype.UUID) (CountFilesRow, error) {
+	row := q.db.QueryRow(ctx, countFiles, itemID)
+	var i CountFilesRow
+	err := row.Scan(&i.Photos, &i.Papers)
+	return i, err
+}
+
 const countItems = `-- name: CountItems :one
 SELECT count(*) FROM items WHERE owner_id = $1
 `
@@ -48,6 +67,35 @@ func (q *Queries) CreateCoverage(ctx context.Context, arg CreateCoverageParams) 
 		arg.Transferable,
 	)
 	return err
+}
+
+const createFile = `-- name: CreateFile :one
+INSERT INTO item_files (item_id, kind, name, content_type, size, storage_key)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id
+`
+
+type CreateFileParams struct {
+	ItemID      pgtype.UUID
+	Kind        string
+	Name        string
+	ContentType string
+	Size        int32
+	StorageKey  string
+}
+
+func (q *Queries) CreateFile(ctx context.Context, arg CreateFileParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, createFile,
+		arg.ItemID,
+		arg.Kind,
+		arg.Name,
+		arg.ContentType,
+		arg.Size,
+		arg.StorageKey,
+	)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const createItem = `-- name: CreateItem :one
@@ -96,6 +144,25 @@ func (q *Queries) DeleteCoverages(ctx context.Context, itemID pgtype.UUID) error
 	return err
 }
 
+const deleteFile = `-- name: DeleteFile :one
+DELETE FROM item_files USING items
+WHERE item_files.id = $1 AND items.id = $2 AND items.owner_id = $3 AND items.id = item_files.item_id
+RETURNING item_files.storage_key
+`
+
+type DeleteFileParams struct {
+	ID      pgtype.UUID
+	ID_2    pgtype.UUID
+	OwnerID pgtype.UUID
+}
+
+func (q *Queries) DeleteFile(ctx context.Context, arg DeleteFileParams) (string, error) {
+	row := q.db.QueryRow(ctx, deleteFile, arg.ID, arg.ID_2, arg.OwnerID)
+	var storage_key string
+	err := row.Scan(&storage_key)
+	return storage_key, err
+}
+
 const deleteItem = `-- name: DeleteItem :execrows
 DELETE FROM items WHERE id = $1 AND owner_id = $2
 `
@@ -111,6 +178,58 @@ func (q *Queries) DeleteItem(ctx context.Context, arg DeleteItemParams) (int64, 
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const deleteItemFiles = `-- name: DeleteItemFiles :many
+DELETE FROM item_files WHERE item_id = $1 RETURNING storage_key
+`
+
+func (q *Queries) DeleteItemFiles(ctx context.Context, itemID pgtype.UUID) ([]string, error) {
+	rows, err := q.db.Query(ctx, deleteItemFiles, itemID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var storage_key string
+		if err := rows.Scan(&storage_key); err != nil {
+			return nil, err
+		}
+		items = append(items, storage_key)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getFile = `-- name: GetFile :one
+SELECT item_files.id, item_files.item_id, item_files.kind, item_files.name, item_files.content_type, item_files.size, item_files.storage_key, item_files.created_at FROM item_files
+JOIN items ON items.id = item_files.item_id
+WHERE item_files.id = $1 AND items.id = $2 AND items.owner_id = $3
+`
+
+type GetFileParams struct {
+	ID      pgtype.UUID
+	ID_2    pgtype.UUID
+	OwnerID pgtype.UUID
+}
+
+func (q *Queries) GetFile(ctx context.Context, arg GetFileParams) (ItemFile, error) {
+	row := q.db.QueryRow(ctx, getFile, arg.ID, arg.ID_2, arg.OwnerID)
+	var i ItemFile
+	err := row.Scan(
+		&i.ID,
+		&i.ItemID,
+		&i.Kind,
+		&i.Name,
+		&i.ContentType,
+		&i.Size,
+		&i.StorageKey,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const listCoverages = `-- name: ListCoverages :many
@@ -141,6 +260,47 @@ func (q *Queries) ListCoverages(ctx context.Context, arg ListCoveragesParams) ([
 			&i.StartsOn,
 			&i.EndsOn,
 			&i.Transferable,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFiles = `-- name: ListFiles :many
+SELECT item_files.id, item_files.item_id, item_files.kind, item_files.name, item_files.content_type, item_files.size, item_files.storage_key, item_files.created_at FROM item_files
+JOIN items ON items.id = item_files.item_id
+WHERE items.owner_id = $1 AND ($2::uuid IS NULL OR items.id = $2)
+ORDER BY item_files.created_at, item_files.id
+`
+
+type ListFilesParams struct {
+	OwnerID pgtype.UUID
+	ID      pgtype.UUID
+}
+
+func (q *Queries) ListFiles(ctx context.Context, arg ListFilesParams) ([]ItemFile, error) {
+	rows, err := q.db.Query(ctx, listFiles, arg.OwnerID, arg.ID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ItemFile
+	for rows.Next() {
+		var i ItemFile
+		if err := rows.Scan(
+			&i.ID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Name,
+			&i.ContentType,
+			&i.Size,
+			&i.StorageKey,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -196,6 +356,23 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockItem = `-- name: LockItem :one
+SELECT id FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE
+`
+
+type LockItemParams struct {
+	ID      pgtype.UUID
+	OwnerID pgtype.UUID
+}
+
+// Holds the item still while its files change. Returns nothing if it is not the owner's.
+func (q *Queries) LockItem(ctx context.Context, arg LockItemParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, lockItem, arg.ID, arg.OwnerID)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const updateItem = `-- name: UpdateItem :execrows

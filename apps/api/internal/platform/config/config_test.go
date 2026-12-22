@@ -12,7 +12,7 @@ func TestLoad(t *testing.T) {
 	}{
 		{"valid", "postgres://x", "8081", "fake", nil},
 		{"highest port", "postgres://x", "65535", "fake", nil},
-		{"missing everything", "", "", "", []string{"DATABASE_URL", "API_PORT", "NOTIFY_PROVIDER", "IDENTITY_PROVIDER"}},
+		{"missing everything", "", "", "", []string{"DATABASE_URL", "STORAGE_DIR", "API_PORT", "NOTIFY_PROVIDER", "IDENTITY_PROVIDER"}},
 		{"port is not a number", "postgres://x", "abc", "fake", []string{"API_PORT"}},
 		{"port is zero", "postgres://x", "0", "fake", []string{"API_PORT"}},
 		{"port is too high", "postgres://x", "65536", "fake", []string{"API_PORT"}},
@@ -21,6 +21,7 @@ func TestLoad(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("DATABASE_URL", tt.url)
+			t.Setenv("STORAGE_DIR", tt.url) // Missing together with the database.
 			t.Setenv("API_PORT", tt.port)
 			t.Setenv("NOTIFY_PROVIDER", tt.provider)
 			t.Setenv("IDENTITY_PROVIDER", tt.provider)
@@ -29,7 +30,7 @@ func TestLoad(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if c.DatabaseURL != tt.url || c.Port == 0 {
+				if c.DatabaseURL != tt.url || c.StorageDir != tt.url || c.Port == 0 {
 					t.Fatalf("unexpected config: %+v", c)
 				}
 				return

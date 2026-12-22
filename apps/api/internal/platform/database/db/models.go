@@ -46,6 +46,17 @@ type Item struct {
 	UpdatedAt    time.Time
 }
 
+type ItemFile struct {
+	ID          pgtype.UUID
+	ItemID      pgtype.UUID
+	Kind        string
+	Name        string
+	ContentType string
+	Size        int32
+	StorageKey  string
+	CreatedAt   time.Time
+}
+
 type LoginCode struct {
 	ChallengeHash []byte
 	CodeHash      []byte

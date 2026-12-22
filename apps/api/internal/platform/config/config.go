@@ -11,14 +11,18 @@ import (
 type Config struct {
 	DatabaseURL string
 	Port        int
+	StorageDir  string
 }
 
 // Load reads the settings and reports every problem at once.
 func Load() (Config, error) {
 	var errs []error
-	c := Config{DatabaseURL: os.Getenv("DATABASE_URL")}
+	c := Config{DatabaseURL: os.Getenv("DATABASE_URL"), StorageDir: os.Getenv("STORAGE_DIR")}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL is required"))
+	}
+	if c.StorageDir == "" {
+		errs = append(errs, errors.New("STORAGE_DIR is required"))
 	}
 	// Real providers are added with their account. Refusing others keeps the fakes, which log codes and approve anyone, a clear choice.
 	for _, name := range []string{"NOTIFY_PROVIDER", "IDENTITY_PROVIDER"} {

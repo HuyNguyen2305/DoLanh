@@ -15,7 +15,7 @@ flowchart TD
 ```
 
 - **Modules:** each one owns its tables. Others use its public functions.
-- **Files:** the browser uploads straight to storage with a short-lived link. Item photos are public; receipts and policies are private.
+- **Files:** uploads pass through the API, which removes hidden details such as the location from photos. Receipts and policies are private. See [photos and papers](decisions/0008-photos-and-papers.md).
 - **Chat:** a message is saved first, then sent over Server-Sent Events.
 - **Sign-in codes:** sent by the API itself, not the worker, so a readable code is never stored. See [sign-in](decisions/0004-sign-in.md).
 - **Outside services:** identity and notifications sit behind interfaces, so development and tests use fakes.

@@ -11,10 +11,11 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/storage"
 )
 
 // New builds the whole API.
-func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provider) http.Handler {
+func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provider, files storage.Files) http.Handler {
 	users := accounts.NewService(pool, sender, provider)
-	return httpserver.New(pool.Ping, users.Routes, items.NewService(pool, users).Routes)
+	return httpserver.New(pool.Ping, users.Routes, items.NewService(pool, users, files).Routes)
 }

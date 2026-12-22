@@ -8,8 +8,22 @@
 
 .list li {
   position: relative;
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+  align-items: start;
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--line);
+}
+
+.list img,
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--tile);
+  border-radius: 0.5rem;
 }
 
 .list h2 {
@@ -102,7 +116,7 @@
   margin-top: 0.75rem;
 }
 
-.form .choices label {
+.choices label {
   position: relative;
   display: flex;
   align-items: center;
@@ -125,7 +139,7 @@
   opacity: 0;
 }
 
-.form .choices label:has(:checked) {
+.choices label:has(:checked) {
   font-weight: 600;
   color: #fff;
   background: var(--brand);
@@ -180,4 +194,128 @@
 
 .delete button:hover {
   background: #7f1d14;
+}
+
+/* Photos and papers */
+.files {
+  margin-top: 2.5rem;
+}
+
+.files h2 {
+  font-size: 1.25rem;
+}
+
+.files > p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.photos,
+.papers {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.papers {
+  border-top: 1px solid var(--line);
+}
+
+.papers li {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.papers li > div {
+  min-width: 0;
+}
+
+.papers strong {
+  display: block;
+  font-weight: 600;
+}
+
+.papers a {
+  overflow-wrap: anywhere;
+}
+
+.deleteFile {
+  flex: none;
+}
+
+.deleteFile button {
+  margin: 0;
+  padding: 0 0.5rem;
+  color: var(--danger);
+  background: none;
+  border-color: transparent;
+}
+
+.deleteFile button[type='submit'] {
+  color: #fff;
+  background: var(--danger);
+}
+
+.kinds {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.upload {
+  position: relative;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 1rem 0 0;
+  padding: 0 1.25rem;
+  color: var(--brand);
+  cursor: pointer;
+  border: 1px solid var(--brand);
+  border-radius: 0.5rem;
+}
+
+.upload input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.upload:has(:focus-visible) {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.upload[data-pending='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upload:hover {
+    background: var(--field);
+  }
+
+  .deleteFile button[type='button']:hover {
+    background: var(--tile);
+  }
 }

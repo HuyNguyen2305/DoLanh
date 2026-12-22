@@ -44,7 +44,7 @@ const countChecks = `SELECT count(*) FROM identity_checks JOIN users ON users.id
 func verificationTests(run func(string, func(client, string))) {
 	use := func(c *client, check func(context.Context) (identity.Result, error)) *checker {
 		p := &checker{check: check}
-		c.api = app.New(c.pool, c.inbox, p)
+		c.api = app.New(c.pool, c.inbox, p, nil)
 		return p
 	}
 

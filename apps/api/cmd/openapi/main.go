@@ -13,7 +13,7 @@ import (
 func main() {
 	rec := httptest.NewRecorder()
 	// Reading the description runs no handler, so no database or outside service is needed.
-	app.New(nil, nil, nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
+	app.New(nil, nil, nil, nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
 	if rec.Code != http.StatusOK {
 		log.Fatalf("openapi: status %d", rec.Code)
 	}

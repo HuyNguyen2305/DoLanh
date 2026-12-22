@@ -32,3 +32,37 @@ DELETE FROM coverages WHERE item_id = $1;
 -- name: CreateCoverage :exec
 INSERT INTO coverages (item_id, kind, provider, number, starts_on, ends_on, transferable)
 VALUES ($1, $2, $3, $4, $5, $6, $7);
+
+-- name: ListFiles :many
+SELECT item_files.* FROM item_files
+JOIN items ON items.id = item_files.item_id
+WHERE items.owner_id = $1 AND (sqlc.narg(id)::uuid IS NULL OR items.id = sqlc.narg(id))
+ORDER BY item_files.created_at, item_files.id;
+
+-- Holds the item still while its files change. Returns nothing if it is not the owner's.
+-- name: LockItem :one
+SELECT id FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE;
+
+-- name: CountFiles :one
+SELECT
+    count(*) FILTER (WHERE kind = 'photo') AS photos,
+    count(*) FILTER (WHERE kind <> 'photo') AS papers
+FROM item_files WHERE item_id = $1;
+
+-- name: CreateFile :one
+INSERT INTO item_files (item_id, kind, name, content_type, size, storage_key)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id;
+
+-- name: GetFile :one
+SELECT item_files.* FROM item_files
+JOIN items ON items.id = item_files.item_id
+WHERE item_files.id = $1 AND items.id = $2 AND items.owner_id = $3;
+
+-- name: DeleteFile :one
+DELETE FROM item_files USING items
+WHERE item_files.id = $1 AND items.id = $2 AND items.owner_id = $3 AND items.id = item_files.item_id
+RETURNING item_files.storage_key;
+
+-- name: DeleteItemFiles :many
+DELETE FROM item_files WHERE item_id = $1 RETURNING storage_key;

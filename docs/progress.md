@@ -13,12 +13,13 @@
 - 2026-12-22: redesigned the website with a full header and footer, a logo, an introduction and "how it works".
 - 2026-12-22: item cards of one size, and new filter menus that apply a choice at once.
 - 2026-12-22: item records: purchase, warranty and insurance, in the API and on the website under "Đồ của tôi".
+- 2026-12-22: photos and papers for items, kept on the local disk for now.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: photos and papers for item records, which need file storage. Then listings, which replace the sample items on the website.
+3. Continue accounts and items: listings, which replace the sample items on the website.
 
 ## Blocked or waiting
 
@@ -26,4 +27,5 @@
 - Company and registration
 - Identity-check provider
 - Zalo and SMS accounts for sign-in codes. Before connecting them, add limits per visitor and a daily total.
+- File hosting in Vietnam, before anyone else uses the site
 - How the app earns money
