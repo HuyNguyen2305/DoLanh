@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { VerifyForm } from '@/features/accounts/verify-form';
+import { signInPath } from '@/lib/next-path';
 import { getUser } from '@/lib/session';
 import { vi } from '@/messages/vi';
 
-export const metadata: Metadata = { title: `${vi.verify.title} - ${vi.name}` };
+export const metadata: Metadata = { title: vi.verify.title };
 
 export default async function VerifyPage() {
   const user = await getUser();
-  if (!user?.displayName) redirect('/dang-nhap');
+  if (!user?.displayName) redirect(signInPath('/xac-minh'));
 
   return (
-    <main>
+    <div className="narrow page">
       <h1>{vi.verify.title}</h1>
       {user.verified ? (
         <p className="status-ok">{vi.verify.done}</p>
@@ -25,6 +26,6 @@ export default async function VerifyPage() {
         </>
       )}
       <Link href="/">{vi.backHome}</Link>
-    </main>
+    </div>
   );
 }

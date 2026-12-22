@@ -4,10 +4,11 @@ import { useActionState } from 'react';
 import { vi } from '@/messages/vi';
 import { saveName } from './actions';
 
-export function NameForm() {
+export function NameForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(saveName, { name: '' });
   return (
     <form action={action}>
+      <input type="hidden" name="next" value={next} />
       <label htmlFor="name">{vi.signIn.name}</label>
       <input
         id="name"

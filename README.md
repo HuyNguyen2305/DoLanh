@@ -2,7 +2,7 @@
 
 A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
 
-**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. There are no listings yet.
+**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. The website shows sample items until real listings exist.
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |

@@ -1,0 +1,30 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { signOut } from '@/features/accounts/actions';
+import { signInPath } from '@/lib/next-path';
+import { getUser } from '@/lib/session';
+import { vi } from '@/messages/vi';
+
+export const metadata: Metadata = { title: vi.nav.account };
+
+export default async function AccountPage() {
+  const user = await getUser();
+  if (!user?.displayName) redirect(signInPath('/tai-khoan'));
+  return (
+    <div className="narrow page">
+      <h1>{vi.hello(user.displayName)}</h1>
+      <p>{user.phone}</p>
+      {user.verified ? (
+        <p className="status-ok">{vi.verify.badge}</p>
+      ) : (
+        <p>
+          <Link href="/xac-minh">{vi.verify.link}</Link>
+        </p>
+      )}
+      <form action={signOut}>
+        <button>{vi.signOut}</button>
+      </form>
+    </div>
+  );
+}

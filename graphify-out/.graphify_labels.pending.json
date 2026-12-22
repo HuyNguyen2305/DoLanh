@@ -4,7 +4,7 @@
   "2": "Đồ Lành",
   "3": "sql",
   "4": ".golangci.yml",
-  "5": "API (Go)",
+  "5": "[id]/page.tsx",
   "6": "web/package.json",
   "7": "api",
   "8": "db",
@@ -15,7 +15,6 @@
   "13": "mobile/CLAUDE.md",
   "14": "db/CLAUDE.md",
   "15": "packages/api/CLAUDE.md",
-  "16": "Result",
   "17": "handovers/doc.go",
   "18": "items/doc.go",
   "19": "listings/doc.go",
@@ -31,6 +30,5 @@
   "31": "service.go",
   "32": "Welcome.md",
   "33": "00002_create_sign_in.sql",
-  "34": "notify.go",
   "38": "accounts.sql"
 }

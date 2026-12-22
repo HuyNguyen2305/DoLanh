@@ -9,12 +9,13 @@
 - 2026-12-22: second part of the foundation: Next.js website with a placeholder page, types generated from the API, Vitest and Playwright tests, and website checks on every push.
 - 2026-12-22: sign-in by phone with a code, sessions, display name and sign-out, in the API and on the website. The sender is still a fake.
 - 2026-12-22: seller verification with a fake identity service, in the API and on the website. The foundation and sign-in are merged into `main`.
+- 2026-12-22: public website for guests: browse, search, filter, item page, saved items, sharing, and sign-in only when reserving or selling. The items are samples.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: item records with purchase details, warranty, insurance and papers.
+3. Continue accounts and items: item records with purchase details, warranty, insurance and papers. Then replace the sample items on the website.
 
 ## Blocked or waiting
 

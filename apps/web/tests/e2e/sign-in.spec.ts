@@ -32,13 +32,16 @@ test('a new user signs in, gives a name and signs out', async ({ page, context }
   await submit.click();
   await page.getByLabel(vi.signIn.name).fill('Chị Hoa');
   await page.getByRole('button', { name: vi.signIn.saveName }).click();
-  await expect(page.getByText(vi.hello('Chị Hoa'))).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await page.getByRole('link', { name: 'Chị Hoa' }).click();
+  await expect(page.getByRole('heading', { name: vi.hello('Chị Hoa') })).toBeVisible();
 
   const cookie = (await context.cookies()).find((c) => c.name === 'session');
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax' });
 
   await page.goto('/dang-nhap');
-  await expect(page.getByText(vi.hello('Chị Hoa'))).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await page.goto('/tai-khoan');
   await page.getByRole('button', { name: vi.signOut }).click();
   await expect(page.getByRole('link', { name: vi.signIn.title })).toBeVisible();
   expect((await context.cookies()).find((c) => c.name === 'session')).toBeUndefined();

@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signInPath } from '../../src/lib/next-path';
 import { vi } from '../../src/messages/vi';
 import { newPhone, signIn } from './helpers';
 
 test('verification needs a signed-in user', async ({ page }) => {
   await page.goto('/xac-minh');
-  await expect(page).toHaveURL('/dang-nhap');
+  await expect(page).toHaveURL(signInPath('/xac-minh'));
 });
 
 test('a seller gets verified', async ({ page }) => {
@@ -12,7 +13,7 @@ test('a seller gets verified', async ({ page }) => {
   await page.getByRole('link', { name: vi.verify.link }).click();
   await page.getByRole('button', { name: vi.verify.start }).click();
   await expect(page.getByText(vi.verify.done)).toBeVisible();
-  await page.getByRole('link', { name: vi.backHome }).click();
+  await page.goto('/tai-khoan');
   await expect(page.getByText(vi.verify.badge)).toBeVisible();
   await expect(page.getByRole('link', { name: vi.verify.link })).toHaveCount(0);
 });

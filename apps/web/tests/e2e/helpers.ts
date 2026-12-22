@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
+import { signInPath } from '../../src/lib/next-path';
 import { vi } from '../../src/messages/vi';
 import { apiLog } from '../../playwright.config';
 
@@ -23,13 +24,19 @@ export async function codeFor(phone: string): Promise<string> {
   return code!;
 }
 
-export async function signIn(page: Page, phone: string, name: string) {
-  await page.goto('/dang-nhap');
+/** Signs in a new user, by default ending on their account page. */
+export async function signIn(
+  page: Page,
+  phone: string,
+  name: string,
+  from = signInPath('/tai-khoan'),
+) {
+  await page.goto(from);
   await page.getByLabel(vi.signIn.phone, { exact: true }).fill(phone);
   await page.getByRole('button', { name: vi.signIn.sendCode }).click();
   await page.getByLabel(vi.signIn.code).fill(await codeFor(phone));
   await page.getByRole('button', { name: vi.signIn.submit, exact: true }).click();
   await page.getByLabel(vi.signIn.name).fill(name);
   await page.getByRole('button', { name: vi.signIn.saveName }).click();
-  await expect(page.getByText(vi.hello(name))).toBeVisible();
+  await expect(page.getByRole('link', { name })).toBeVisible();
 }

@@ -1,35 +1,42 @@
 import Link from 'next/link';
-import { connection } from 'next/server';
-import { signOut } from '@/features/accounts/actions';
-import { isApiHealthy } from '@/lib/api';
-import { getUser } from '@/lib/session';
+import { ListingGrid } from '@/features/listings/listing-grid';
+import { filtersHref, findListings, parseFilters } from '@/features/listings/listings';
+import { SampleNotice } from '@/features/listings/sample-notice';
+import { getSavedIds } from '@/features/listings/saved';
+import { CategoryLinks, SearchForm } from '@/features/listings/search-form';
 import { vi } from '@/messages/vi';
 
-export default async function HomePage() {
-  await connection(); // Check on every visit, never once at build time.
-  const healthy = await isApiHealthy();
-  const user = healthy ? await getUser() : null;
+export default async function HomePage({ searchParams }: PageProps<'/'>) {
+  const filters = parseFilters(await searchParams);
+  const [listings, savedIds] = await Promise.all([findListings(filters), getSavedIds()]);
 
   return (
-    <main>
-      <h1>{vi.name}</h1>
-      <p>{vi.description}</p>
-      <p>{vi.comingSoon}</p>
-      {!healthy && <p className="status-down">{vi.systemDown}</p>}
-      {healthy && !user && <Link href="/dang-nhap">{vi.signIn.title}</Link>}
-      {user && (
-        <>
-          <p>{vi.hello(user.displayName ?? user.phone)}</p>
-          {user.verified ? (
-            <p className="status-ok">{vi.verify.badge}</p>
-          ) : (
-            <Link href="/xac-minh">{vi.verify.link}</Link>
+    <>
+      <section className="band">
+        <div className="wrap">
+          <h1>{vi.home.title}</h1>
+          <p>{vi.home.text}</p>
+          <SearchForm filters={filters} />
+        </div>
+      </section>
+      <div className="wrap">
+        <CategoryLinks filters={filters} />
+        <SampleNotice />
+        <p role="status">
+          {vi.search.count(listings.length)}
+          {filtersHref(filters) !== '/' && (
+            <>
+              {' '}
+              <Link href="/">{vi.search.clear}</Link>
+            </>
           )}
-          <form action={signOut}>
-            <button>{vi.signOut}</button>
-          </form>
-        </>
-      )}
-    </main>
+        </p>
+        {listings.length > 0 ? (
+          <ListingGrid listings={listings} savedIds={savedIds} />
+        ) : (
+          <p>{vi.search.empty}</p>
+        )}
+      </div>
+    </>
   );
 }

@@ -1,10 +1,70 @@
 import { expect, test } from '@playwright/test';
 import { vi } from '../../src/messages/vi';
+import { newPhone, signIn } from './helpers';
 
-test('home page is in Vietnamese and offers sign-in when the system works', async ({ page }) => {
+test('a guest searches, opens, saves and finds an item again', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByRole('heading', { level: 1, name: vi.name })).toBeVisible();
-  await expect(page.getByRole('link', { name: vi.signIn.title })).toBeVisible();
-  await expect(page.getByText(vi.systemDown)).toHaveCount(0);
+  await expect(page.getByText(vi.listing.sample)).toBeVisible();
+
+  await page.getByLabel(vi.search.label).fill('tu lanh');
+  await page.getByRole('button', { name: vi.search.submit, exact: true }).click();
+  await expect(page.getByText(vi.search.count(1))).toBeVisible();
+  await page.getByRole('link', { name: 'Tủ lạnh inverter 236 lít' }).click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tủ lạnh inverter 236 lít');
+  await expect(page.getByRole('heading', { name: vi.listing.record })).toBeVisible();
+  const save = page.getByRole('button', { name: vi.listing.save, exact: true });
+  await save.click();
+  await expect(page.getByRole('button', { name: vi.listing.saved })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('link', { name: vi.nav.saved(1) }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(vi.saved.title);
+  await page
+    .getByRole('button', { name: vi.listing.saveNamed('Tủ lạnh inverter 236 lít') })
+    .click();
+  await expect(page.getByText(vi.saved.empty)).toBeVisible();
+});
+
+test('filters narrow the list and can be cleared', async ({ page }) => {
+  await page.goto('/?gia=5000000');
+  await page.getByRole('link', { name: vi.categories.sofa, exact: true }).click();
+  await expect(page).toHaveURL('/?loai=sofa&gia=5000000');
+  await expect(page.getByText(vi.search.empty)).toBeVisible();
+  await page.getByRole('link', { name: vi.search.clear }).click();
+  await expect(page.getByText(vi.search.count(8))).toBeVisible();
+  await expect(page.getByLabel(vi.search.price)).toHaveValue('');
+});
+
+test('reserving asks for sign-in and returns to the same item', async ({ page }) => {
+  await page.goto('/do/sofa-vai-3-cho');
+  await page.getByRole('link', { name: vi.listing.reserve }).click();
+  await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
+  await signIn(page, newPhone(), 'Chị Mai', page.url());
+  await expect(page).toHaveURL('/do/sofa-vai-3-cho?giu=1');
+  await expect(page.getByText(vi.listing.reserveSample)).toBeVisible();
+});
+
+test('selling leads through sign-in and verification', async ({ page }) => {
+  await page.goto('/dang-ban');
+  await signIn(page, newPhone(), 'Anh Sơn', page.url());
+  await page.getByRole('button', { name: vi.verify.start }).click();
+  await expect(page.getByText(vi.verify.done)).toBeVisible();
+  await page.getByRole('link', { name: vi.nav.sell }).click();
+  await expect(page.getByText(vi.sellSoon)).toBeVisible();
+});
+
+test('an unknown item is a proper "not found"', async ({ page }) => {
+  const response = await page.goto('/do/khong-co');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: vi.notFound.title })).toBeVisible();
+});
+
+test('nothing sticks out sideways', async ({ page }) => {
+  for (const path of ['/', '/do/ban-an-4-ghe', '/da-luu', '/dang-nhap']) {
+    await page.goto(path);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(extra, path).toBeLessThanOrEqual(0);
+  }
 });

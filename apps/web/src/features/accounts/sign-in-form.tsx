@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { vi } from '@/messages/vi';
 import { signIn } from './actions';
 
-export function SignInForm() {
+export function SignInForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(signIn, { phone: '' });
   const error = state.error && (
     <p id="error" role="alert" className="status-down">
@@ -37,6 +37,7 @@ export function SignInForm() {
 
   return (
     <form action={action} key="code">
+      <input type="hidden" name="next" value={next} />
       <p id="sent-to">{vi.signIn.codeSentTo(state.phone)}</p>
       <label htmlFor="code">{vi.signIn.code}</label>
       <input
