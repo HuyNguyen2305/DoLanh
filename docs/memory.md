@@ -8,6 +8,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Sellers are landlords with furniture that a new tenant or buyer does not want.
 - An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
 - The first version covers one city, with listings, messages and payment in person.
+- The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Whether guests can message sellers is still open.
 
 ## Technical
 

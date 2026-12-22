@@ -1,7 +1,7 @@
 # Graph Report - DoLanh  (2026-12-22)
 
 ## Corpus Check
-- 96 files · ~17,610 words
+- 96 files · ~17,637 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .example 1, .css 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `98a8ab22`
+- Built from commit: `279418fd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
