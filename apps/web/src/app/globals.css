@@ -276,6 +276,11 @@ main {
 }
 
 @media (width < 48rem) {
+  /* The tab bar must not cover what the page scrolls to. */
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
   .site-header > .wrap {
     gap: 1rem;
     min-height: 4rem;

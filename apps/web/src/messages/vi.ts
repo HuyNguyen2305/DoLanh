@@ -257,7 +257,7 @@ export const vi = {
     address: 'Địa chỉ lấy đồ',
     addressNeeded: 'Hãy nhập địa chỉ, tối đa 200 ký tự.',
     acceptNote:
-      'Cho đến khi xong, chỉ người mua này thấy địa chỉ và xem được hóa đơn, giấy tờ bạn đã tải lên. Giấy tờ có thể ghi tên hoặc địa chỉ của bạn. Hai bên thấy số điện thoại của nhau.',
+      'Cho đến khi xong, chỉ người mua này thấy địa chỉ và xem được hóa đơn, giấy tờ bạn đã tải lên. Giấy tờ có thể ghi tên hoặc địa chỉ của bạn hay của chủ trước. Hai bên thấy số điện thoại của nhau.',
     papersNote: 'Bạn xem được trong lúc giữ món đồ. Hãy so với giấy tờ thật khi đến lấy.',
     noPapers: 'Người bán chưa tải lên giấy tờ nào.',
     accept: 'Đồng ý giữ',

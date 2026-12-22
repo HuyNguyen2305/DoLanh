@@ -1,6 +1,6 @@
 # Website (Next.js)
 
-Everyone can browse, search, save and share without an account. Only posting and reserving ask for sign-in, and `signInPath` in `src/lib/next-path.ts` brings people back to where they were.
+Everyone can browse, search, save and share without an account. Only posting, reserving and writing to a seller ask for sign-in, and `signInPath` in `src/lib/next-path.ts` brings people back to where they were.
 
 The site is still being tested: before launch, remove the `sample-strip` line from `src/app/site-header.tsx` and `robots` from `src/app/layout.tsx`. Browser tests make their own database, `dolanh_e2e`, filled from `db/seed.sql`.
 

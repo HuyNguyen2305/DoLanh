@@ -49,6 +49,23 @@ test('a buyer and a seller write to each other without reloading', async ({
   await expect(field).toHaveValue('Vậy chiều nay');
   await expect(buyer.getByRole('link', { name: vi.news.title, exact: true })).toBeVisible();
 
+  // The chat opens at its end, with the button in view and not behind the phone's tab bar.
+  for (let i = 0; i < 8; i++) {
+    sql(`INSERT INTO messages (conversation_id, sender_id, body)
+      SELECT id, seller_id, 'Dòng ${i}' FROM conversations WHERE item_name = '${name}'`);
+  }
+  await buyer.reload();
+  const send = buyer.getByRole('button', { name: vi.chat.send });
+  await expect
+    .poll(() =>
+      send.evaluate((button) => {
+        const { left, top, bottom, width } = button.getBoundingClientRect();
+        const seen = (y: number) => button.contains(document.elementFromPoint(left + width / 2, y));
+        return seen(top + 2) && seen(bottom - 2);
+      }),
+    )
+    .toBe(true);
+
   // Asking again opens the same conversation. A stranger cannot open it.
   const chat = buyer.url();
   await buyer.goto(`/?q=${encodeURIComponent(name)}`);

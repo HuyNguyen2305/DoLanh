@@ -1,6 +1,6 @@
 # 0009: Listings
 
-**Date:** 2026-12-22. **Status:** accepted. Reserving, messages and seller notifications come later.
+**Date:** 2026-12-22. **Status:** accepted. Continued in [0010](0010-holds-and-handovers.md), [0011](0011-notifications-and-locked-records.md) and [0012](0012-messages-and-papers-during-a-hold.md).
 
 **Decision:** a verified seller submits one of their items, an admin approves or rejects it, and only then does it appear in the shop. Ho Chi Minh City is the first city.
 

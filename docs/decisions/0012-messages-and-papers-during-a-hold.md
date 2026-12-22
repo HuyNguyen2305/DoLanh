@@ -13,6 +13,7 @@
 - **When the listing is taken down or sold** the conversation goes on. When the seller deletes the item, both can still read it but not write, so a seller cannot erase what was said.
 - **News:** a message adds one notification for each listing. It goes away once every conversation about that listing is read.
 - **Updates:** an open conversation asks for news every 5 seconds while it is on screen. Server-Sent Events, the first plan, can replace this when many people chat at the same time.
+- **Known limits:** a page shows the latest 200 messages. A price change makes a new listing, so writing again about the same item starts a second conversation.
 - **Safety:** every message form says not to pay before seeing the item.
 
 **Left out for now:** blocking, reporting, pictures, sellers writing first, and a way for admins to read a reported conversation.
@@ -22,5 +23,5 @@
 **Decision:** while a hold is accepted, the buyer can open the receipts and other papers of that item, but not change them. Before, they saw them only after both had confirmed, when the record was already locked.
 
 - Access ends when the hold is cancelled, runs out or is completed. After completion the papers are the buyer's.
-- The seller is told before accepting, because papers can show their name or address.
+- The seller is told before accepting, because papers can show their name or address, or those of an earlier owner.
 - A paper the buyer downloaded meanwhile stays with them. We cannot take that back.
