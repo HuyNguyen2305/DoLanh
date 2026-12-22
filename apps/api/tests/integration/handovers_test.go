@@ -202,6 +202,47 @@ func handoverTests(run func(string, func(client, string))) {
 		c.want(204, "POST", "/holds/"+b+"/accept", seller, body{"address": address})
 	})
 
+	run("only the accepted buyer reads the papers, and only meanwhile", func(c client, phone string) {
+		seller, itemID, listing := c.published(phone)
+		first, second := c.buyer(one, phone), c.buyer(two, phone)
+		a, b := c.request(first, listing), c.request(second, listing)
+		var photo, paper string
+		for _, f := range c.want(200, "GET", "/items/"+itemID, seller, nil)["files"].([]any) {
+			f := f.(map[string]any)
+			if f["kind"] == "photo" {
+				photo = f["id"].(string)
+			} else {
+				paper = f["id"].(string)
+			}
+		}
+		read := func(hold, file, who string, want int) {
+			c.t.Helper()
+			rec := c.download("/holds/"+hold+"/papers/"+file, who)
+			if rec.Code != want {
+				c.t.Fatalf("got %d, want %d", rec.Code, want)
+			}
+			if want == 200 && (rec.Header().Get("Cache-Control") != "private, no-store" || !strings.HasPrefix(rec.Header().Get("Content-Disposition"), "attachment")) {
+				c.t.Fatalf("got %v", rec.Header())
+			}
+		}
+		read(a, paper, first, 404)
+		if h, _ := c.hold(first, a); h["papers"] != nil {
+			c.t.Fatal("papers before acceptance")
+		}
+		c.want(204, "POST", "/holds/"+a+"/accept", seller, body{"address": address})
+		if h, _ := c.hold(first, a); h["papers"].([]any)[0].(map[string]any)["id"] != paper {
+			c.t.Fatalf("got %v", h)
+		}
+		read(a, paper, first, 200)
+		read(a, photo, first, 404)
+		read(a, paper, second, 404)
+		read(b, paper, second, 404)
+		read(a, paper, seller, 404)
+		read(a, paper, "", 401)
+		c.exec("UPDATE holds SET expires_at = now() WHERE id = $1", a)
+		read(a, paper, first, 404)
+	})
+
 	run("who can ask, and for when", func(c client, phone string) {
 		seller, _, listing := c.published(phone)
 		path := "/listings/" + listing + "/holds"

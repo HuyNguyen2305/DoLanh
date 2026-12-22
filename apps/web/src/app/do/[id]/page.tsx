@@ -1,4 +1,4 @@
-import { MapPin, ShieldCheck } from 'lucide-react';
+import { MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -71,17 +71,30 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
             <p role={down ? 'alert' : undefined} className={styles.notice}>
               {listing.held ? vi.listing.heldNote : vi.systemDown}
             </p>
-          ) : reserving ? (
-            <RequestForm
-              listingId={listing.id}
-              firstDay={todayInVietnam()}
-              lastDay={todayInVietnam(listing.mustGoBy)}
-            />
           ) : (
-            <Link href={reservePath} className="button" prefetch={false}>
-              {vi.listing.reserve}
-            </Link>
+            reserving && (
+              <RequestForm
+                listingId={listing.id}
+                firstDay={todayInVietnam()}
+                lastDay={todayInVietnam(listing.mustGoBy)}
+              />
+            )
           )}
+          <div className="secondary">
+            {!listing.held && !down && !reserving && (
+              <Link href={reservePath} className="button" prefetch={false}>
+                {vi.listing.reserve}
+              </Link>
+            )}
+            <Link
+              href={`/tin-nhan/ve/${listing.id}`}
+              className="button button-plain"
+              prefetch={false}
+            >
+              <MessageCircle aria-hidden size={20} />
+              {vi.chat.start}
+            </Link>
+          </div>
           <div className={styles.actions}>
             <SaveButton listing={listing} saved={saved} label />
             <ShareButton title={listing.title} />

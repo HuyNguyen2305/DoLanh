@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { vi } from '../../src/messages/vi';
 import { sql } from './database.mjs';
-import { newPhone, sellerWithItem, signIn } from './helpers';
+import { newPhone, png, sellerWithItem, signIn } from './helpers';
 
 const address = '12 Đường Thử, căn 3.04';
 const inDays = (n: number) =>
@@ -14,6 +14,14 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
   test.setTimeout(60_000);
   const name = `Đèn giữ ${info.project.name}`;
   await sellerWithItem(seller, name);
+  await seller.waitForURL(/\/ban$/);
+  const form = seller.url();
+  await seller.goBack();
+  await seller
+    .getByLabel(vi.files.addPaper(vi.files.kinds.receipt))
+    .setInputFiles({ ...png, name: 'hoa-don.png' });
+  await expect(seller.getByRole('link', { name: 'hoa-don.png' })).toBeVisible();
+  await seller.goto(form);
   await seller.getByLabel(vi.sell.price).fill('3.000.000');
   await seller.getByRole('radio', { name: vi.conditions.tot, exact: true }).check();
   await seller.getByLabel(vi.sell.ward).fill('Phường Thử Nghiệm');
@@ -53,6 +61,9 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
 
   await buyer.reload();
   await expect(buyer.getByText(address)).toBeVisible();
+  const paper = await buyer.getByRole('link', { name: 'hoa-don.png' }).getAttribute('href');
+  expect((await buyer.request.get(paper!)).status()).toBe(200);
+  expect((await seller.request.get(paper!)).status()).toBe(404);
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(`/?q=${encodeURIComponent(name)}`);
   await expect(guest.getByText(vi.listing.held)).toBeVisible();
@@ -103,7 +114,7 @@ test('the header fits every width with a long name and unread news', async ({ pa
 });
 
 test('guests are asked to sign in before seeing holds or news', async ({ page }) => {
-  for (const path of ['/dat-giu', '/thong-bao']) {
+  for (const path of ['/dat-giu', '/thong-bao', '/tin-nhan']) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
   }

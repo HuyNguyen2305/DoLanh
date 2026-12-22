@@ -35,6 +35,21 @@ func (q *Queries) AddNotification(ctx context.Context, arg AddNotificationParams
 	return err
 }
 
+const clearNotification = `-- name: ClearNotification :exec
+UPDATE notifications SET read_at = now() WHERE user_id = $1 AND listing_id = $2 AND kind = $3 AND read_at IS NULL
+`
+
+type ClearNotificationParams struct {
+	UserID    pgtype.UUID
+	ListingID pgtype.UUID
+	Kind      string
+}
+
+func (q *Queries) ClearNotification(ctx context.Context, arg ClearNotificationParams) error {
+	_, err := q.db.Exec(ctx, clearNotification, arg.UserID, arg.ListingID, arg.Kind)
+	return err
+}
+
 const countUnread = `-- name: CountUnread :one
 SELECT count(*) FROM notifications WHERE user_id = $1 AND read_at IS NULL
 `

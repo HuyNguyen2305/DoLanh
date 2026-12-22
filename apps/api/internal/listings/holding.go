@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
@@ -78,4 +79,22 @@ func (s *Service) Available(ctx context.Context, listingIDs []string) (map[strin
 		free[id.String()] = true
 	}
 	return free, err
+}
+
+// Papers returns the papers of the item in a listing. The caller decides who may see them.
+func (s *Service) Papers(ctx context.Context, id string) ([]items.File, error) {
+	l, err := s.store.get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return s.items.Papers(ctx, l.itemID)
+}
+
+// ReadPaper returns one of those papers.
+func (s *Service) ReadPaper(ctx context.Context, id, fileID string) (items.File, []byte, error) {
+	l, err := s.store.get(ctx, id)
+	if err != nil {
+		return items.File{}, nil, err
+	}
+	return s.items.ReadPaper(ctx, l.itemID, fileID)
 }

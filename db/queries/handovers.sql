@@ -37,3 +37,6 @@ WHERE id = sqlc.arg(id);
 
 -- name: CompleteHold :exec
 UPDATE holds SET status = 'completed', address = NULL, completed_at = now() WHERE id = $1;
+
+-- name: GetAcceptedListing :one
+SELECT listing_id FROM holds WHERE id = $1 AND buyer_id = $2 AND status = 'accepted';

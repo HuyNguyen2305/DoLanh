@@ -25,12 +25,13 @@ const (
 	HoldCancelled   Kind = "hold_cancelled"
 	HoldConfirmed   Kind = "hold_confirmed"
 	HoldCompleted   Kind = "hold_completed"
+	MessageReceived Kind = "message_received"
 )
 
 // Notification is one piece of news.
 type Notification struct {
 	ID        string    `json:"id" format:"uuid"`
-	Kind      string    `json:"kind" enum:"listing_approved,listing_rejected,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed"`
+	Kind      string    `json:"kind" enum:"listing_approved,listing_rejected,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed,message_received"`
 	ItemName  string    `json:"itemName"`
 	CreatedAt time.Time `json:"createdAt"`
 	Read      bool      `json:"read"`
@@ -51,6 +52,13 @@ func NewService(pool *pgxpool.Pool, accounts *accounts.Service) *Service {
 func (s *Service) Add(ctx context.Context, tx pgx.Tx, userID, listingID pgtype.UUID, kind Kind, itemName string) error {
 	return db.New(tx).AddNotification(ctx, db.AddNotificationParams{
 		UserID: userID, ListingID: listingID, Kind: string(kind), ItemName: itemName,
+	})
+}
+
+// Clear marks one kind of news about a listing as seen, because the person saw it elsewhere.
+func (s *Service) Clear(ctx context.Context, tx pgx.Tx, userID, listingID pgtype.UUID, kind Kind) error {
+	return db.New(tx).ClearNotification(ctx, db.ClearNotificationParams{
+		UserID: userID, ListingID: listingID, Kind: string(kind),
 	})
 }
 

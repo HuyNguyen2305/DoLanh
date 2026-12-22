@@ -122,7 +122,8 @@ export const vi = {
     addPhotos: 'Thêm ảnh',
     photoOf: (n: number, name: string) => `Ảnh ${n} của ${name}`,
     papers: 'Giấy tờ',
-    papersHint: 'Chỉ bạn xem được. Nhận ảnh hoặc PDF, tối đa 12 tệp.',
+    papersHint:
+      'Chỉ bạn xem được, và người mua mà bạn đồng ý giữ món đồ cho. Nhận ảnh hoặc PDF, tối đa 12 tệp.',
     kind: 'Loại giấy tờ',
     kinds: {
       photo: 'Ảnh',
@@ -192,6 +193,22 @@ export const vi = {
       sold: '',
     },
   },
+  chat: {
+    title: 'Tin nhắn',
+    start: 'Nhắn người bán',
+    empty: 'Chưa có tin nhắn nào. Mở một món đồ và bấm “Nhắn người bán” để hỏi thêm.',
+    about: {
+      buyer: (item: string) => `Bạn hỏi mua: ${item}`,
+      seller: (item: string) => `Hỏi mua đồ của bạn: ${item}`,
+    },
+    you: 'Bạn',
+    message: 'Tin nhắn của bạn',
+    send: 'Gửi',
+    safety: 'Đừng chuyển tiền hay đặt cọc trước khi xem món đồ tận nơi.',
+    wrongLength: 'Tin nhắn cần có từ 1 đến 1.000 ký tự.',
+    tooMany: 'Bạn đã gửi quá nhiều tin nhắn. Hãy thử lại sau.',
+    closed: 'Món đồ đã bị xóa nên không nhắn tiếp được. Bạn vẫn đọc được tin cũ.',
+  },
   news: {
     title: 'Thông báo',
     link: (n: number) => (n > 0 ? `Thông báo (${n})` : 'Thông báo'),
@@ -208,6 +225,7 @@ export const vi = {
       hold_confirmed: (item: string) =>
         `Người kia đã xác nhận giao nhận “${item}”. Hãy xác nhận nếu đúng.`,
       hold_completed: (item: string) => `Đã giao nhận xong “${item}”.`,
+      message_received: (item: string) => `Bạn có tin nhắn mới về “${item}”.`,
     },
   },
   hold: {
@@ -239,7 +257,9 @@ export const vi = {
     address: 'Địa chỉ lấy đồ',
     addressNeeded: 'Hãy nhập địa chỉ, tối đa 200 ký tự.',
     acceptNote:
-      'Chỉ người mua này thấy địa chỉ, và hai bên thấy số điện thoại của nhau cho đến khi xong.',
+      'Cho đến khi xong, chỉ người mua này thấy địa chỉ và xem được hóa đơn, giấy tờ bạn đã tải lên. Giấy tờ có thể ghi tên hoặc địa chỉ của bạn. Hai bên thấy số điện thoại của nhau.',
+    papersNote: 'Bạn xem được trong lúc giữ món đồ. Hãy so với giấy tờ thật khi đến lấy.',
+    noPapers: 'Người bán chưa tải lên giấy tờ nào.',
     accept: 'Đồng ý giữ',
     decline: 'Từ chối',
     phoneOf: (name: string) => `Số điện thoại của ${name}`,
@@ -247,7 +267,7 @@ export const vi = {
     confirm: { buyer: 'Tôi đã nhận món đồ', seller: 'Tôi đã giao món đồ' },
     confirmWarning: {
       buyer:
-        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi. Từ đó thông tin mua và giấy tờ gốc không sửa được nữa, nên hãy kiểm tra giấy tờ khi gặp người bán.',
+        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi. Từ đó thông tin mua và giấy tờ gốc không sửa được nữa, nên hãy so giấy tờ thật với bản trên trang này trước.',
       seller:
         'Khi cả hai bên xác nhận, món đồ cùng ảnh, hóa đơn và giấy tờ bạn đã tải lên chuyển hẳn cho người mua. Bạn sẽ không còn xem được. Việc này không hoàn tác được.',
     },

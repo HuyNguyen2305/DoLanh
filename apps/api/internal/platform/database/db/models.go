@@ -10,6 +10,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Conversation struct {
+	ID            pgtype.UUID
+	ListingID     pgtype.UUID
+	SellerID      pgtype.UUID
+	BuyerID       pgtype.UUID
+	ItemName      string
+	CreatedAt     time.Time
+	LastMessageAt time.Time
+	SellerRead    pgtype.UUID
+	BuyerRead     pgtype.UUID
+}
+
 type Coverage struct {
 	ItemID       pgtype.UUID
 	Kind         string
@@ -107,6 +119,14 @@ type LoginCode struct {
 	CreatedAt     time.Time
 	ExpiresAt     time.Time
 	UsedAt        pgtype.Timestamptz
+}
+
+type Message struct {
+	ID             pgtype.UUID
+	ConversationID pgtype.UUID
+	SenderID       pgtype.UUID
+	Body           string
+	SentAt         time.Time
 }
 
 type Notification struct {

@@ -135,6 +135,22 @@ func (q *Queries) ExpireHolds(ctx context.Context, userID pgtype.UUID) error {
 	return err
 }
 
+const getAcceptedListing = `-- name: GetAcceptedListing :one
+SELECT listing_id FROM holds WHERE id = $1 AND buyer_id = $2 AND status = 'accepted'
+`
+
+type GetAcceptedListingParams struct {
+	ID      pgtype.UUID
+	BuyerID pgtype.UUID
+}
+
+func (q *Queries) GetAcceptedListing(ctx context.Context, arg GetAcceptedListingParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, getAcceptedListing, arg.ID, arg.BuyerID)
+	var listing_id pgtype.UUID
+	err := row.Scan(&listing_id)
+	return listing_id, err
+}
+
 const listHolds = `-- name: ListHolds :many
 SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds WHERE buyer_id = $1 OR seller_id = $1
 ORDER BY id DESC LIMIT 100

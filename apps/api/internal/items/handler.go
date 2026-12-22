@@ -123,12 +123,28 @@ type FilePath struct {
 	FileID string `path:"fileId" format:"uuid"`
 }
 
-type contentOutput struct {
+// ContentOutput sends a private file to the browser.
+type ContentOutput struct {
 	ContentType  string `header:"Content-Type"`
 	Disposition  string `header:"Content-Disposition"`
 	CacheControl string `header:"Cache-Control"`
 	NoSniff      string `header:"X-Content-Type-Options"`
 	Body         []byte
+}
+
+// NewContent prepares a file so that nothing keeps it or runs it.
+func NewContent(file File, data []byte) *ContentOutput {
+	show := "inline"
+	if !strings.HasPrefix(file.ContentType, "image/") {
+		show = "attachment" // A PDF can hold scripts, so it does not open inside our site.
+	}
+	return &ContentOutput{
+		ContentType:  file.ContentType,
+		Disposition:  mime.FormatMediaType(show, map[string]string{"filename": file.Name}),
+		CacheControl: "private, no-store",
+		NoSniff:      "nosniff",
+		Body:         data,
+	}
 }
 
 func (s *Service) routeFiles(api huma.API) {
@@ -155,7 +171,7 @@ func (s *Service) routeFiles(api huma.API) {
 	})
 
 	huma.Register(api, operation("get-file", http.MethodGet, "/items/{id}/files/{fileId}", "Read a file of my item", http.StatusNotFound),
-		func(ctx context.Context, in *FilePath) (*contentOutput, error) {
+		func(ctx context.Context, in *FilePath) (*ContentOutput, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
 				return nil, HTTPError(ctx, err)
@@ -164,17 +180,7 @@ func (s *Service) routeFiles(api huma.API) {
 			if err != nil {
 				return nil, HTTPError(ctx, err)
 			}
-			show := "inline"
-			if !strings.HasPrefix(file.ContentType, "image/") {
-				show = "attachment" // A PDF can hold scripts, so it does not open inside our site.
-			}
-			return &contentOutput{
-				ContentType:  file.ContentType,
-				Disposition:  mime.FormatMediaType(show, map[string]string{"filename": file.Name}),
-				CacheControl: "private, no-store",
-				NoSniff:      "nosniff",
-				Body:         data,
-			}, nil
+			return NewContent(file, data), nil
 		})
 
 	huma.Register(api, operation("delete-file", http.MethodDelete, "/items/{id}/files/{fileId}", "Delete a file of my item", http.StatusNotFound, http.StatusConflict),

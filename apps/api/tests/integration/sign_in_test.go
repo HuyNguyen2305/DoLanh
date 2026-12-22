@@ -301,6 +301,7 @@ func TestSignIn(t *testing.T) {
 	listingTests(run)
 	handoverTests(run)
 	notificationTests(run)
+	messageTests(run)
 
 	run("codes and tokens are not stored readable", func(c client, phone string) {
 		challenge, code := c.requestCode(phone)

@@ -234,6 +234,31 @@ func (q *Queries) GetFile(ctx context.Context, arg GetFileParams) (ItemFile, err
 	return i, err
 }
 
+const getPaper = `-- name: GetPaper :one
+SELECT id, item_id, kind, name, content_type, size, storage_key, created_at FROM item_files WHERE id = $1 AND item_id = $2 AND kind <> 'photo'
+`
+
+type GetPaperParams struct {
+	ID     pgtype.UUID
+	ItemID pgtype.UUID
+}
+
+func (q *Queries) GetPaper(ctx context.Context, arg GetPaperParams) (ItemFile, error) {
+	row := q.db.QueryRow(ctx, getPaper, arg.ID, arg.ItemID)
+	var i ItemFile
+	err := row.Scan(
+		&i.ID,
+		&i.ItemID,
+		&i.Kind,
+		&i.Name,
+		&i.ContentType,
+		&i.Size,
+		&i.StorageKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getPhoto = `-- name: GetPhoto :one
 SELECT id, item_id, kind, name, content_type, size, storage_key, created_at FROM item_files WHERE id = $1 AND item_id = $2 AND kind = 'photo'
 `
@@ -376,6 +401,39 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 			&i.UpdatedAt,
 			&i.Listed,
 			&i.HandedOverAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPapers = `-- name: ListPapers :many
+SELECT id, item_id, kind, name, content_type, size, storage_key, created_at FROM item_files WHERE item_id = $1 AND kind <> 'photo' ORDER BY created_at, id
+`
+
+func (q *Queries) ListPapers(ctx context.Context, itemID pgtype.UUID) ([]ItemFile, error) {
+	rows, err := q.db.Query(ctx, listPapers, itemID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ItemFile
+	for rows.Next() {
+		var i ItemFile
+		if err := rows.Scan(
+			&i.ID,
+			&i.ItemID,
+			&i.Kind,
+			&i.Name,
+			&i.ContentType,
+			&i.Size,
+			&i.StorageKey,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}

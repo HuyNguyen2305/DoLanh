@@ -77,3 +77,9 @@ DELETE FROM item_files WHERE item_id = $1 RETURNING storage_key;
 
 -- name: TransferItem :exec
 UPDATE items SET owner_id = $2, listed = false, handed_over_at = now(), updated_at = now() WHERE id = $1;
+
+-- name: ListPapers :many
+SELECT * FROM item_files WHERE item_id = $1 AND kind <> 'photo' ORDER BY created_at, id;
+
+-- name: GetPaper :one
+SELECT * FROM item_files WHERE id = $1 AND item_id = $2 AND kind <> 'photo';

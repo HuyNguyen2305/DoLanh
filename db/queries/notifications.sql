@@ -12,3 +12,6 @@ SELECT count(*) FROM notifications WHERE user_id = $1 AND read_at IS NULL;
 
 -- name: ReadNotifications :exec
 UPDATE notifications SET read_at = now() WHERE user_id = $1 AND id <= sqlc.arg(up_to) AND read_at IS NULL;
+
+-- name: ClearNotification :exec
+UPDATE notifications SET read_at = now() WHERE user_id = $1 AND listing_id = $2 AND kind = $3 AND read_at IS NULL;

@@ -33,6 +33,15 @@
   overflow-wrap: anywhere;
 }
 
+.papers {
+  margin: 0.375rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.papers a {
+  overflow-wrap: anywhere;
+}
+
 .step {
   margin-top: 0.75rem;
 }

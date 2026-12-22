@@ -76,6 +76,19 @@ func (s *Service) Routes(api huma.API) {
 			return nil, nil
 		})
 
+	huma.Register(api, operation("get-hold-paper", http.MethodGet, "/holds/{id}/papers/{fileId}", "Read a paper of the item I hold", http.StatusNotFound),
+		func(ctx context.Context, in *items.FilePath) (*items.ContentOutput, error) {
+			user, err := s.accounts.Authenticate(ctx, in.Token())
+			if err != nil {
+				return nil, httpError(ctx, err)
+			}
+			file, data, err := s.ReadPaper(ctx, user.ID, in.ID, in.FileID)
+			if err != nil {
+				return nil, httpError(ctx, err)
+			}
+			return items.NewContent(file, data), nil
+		})
+
 	for _, step := range []struct {
 		name, summary string
 		do            func(ctx context.Context, userID, id string) error

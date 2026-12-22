@@ -57,3 +57,31 @@ func (s *Service) ReadPhoto(ctx context.Context, itemID, photoID string) ([]byte
 	}
 	return s.files.Get(ctx, row.StorageKey)
 }
+
+// Papers returns the papers of an item without asking who wants them. The caller decides who may see them.
+func (s *Service) Papers(ctx context.Context, itemID string) ([]File, error) {
+	item, err := toUUID(itemID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := db.New(s.store.pool).ListPapers(ctx, item)
+	out := make([]File, len(rows))
+	for i, row := range rows {
+		out[i] = toFile(row)
+	}
+	return out, err
+}
+
+// ReadPaper is like ReadPhoto, for a paper.
+func (s *Service) ReadPaper(ctx context.Context, itemID, fileID string) (File, []byte, error) {
+	item, file, err := toUUIDs(itemID, fileID)
+	if err != nil {
+		return File{}, nil, err
+	}
+	row, err := db.New(s.store.pool).GetPaper(ctx, db.GetPaperParams{ID: file, ItemID: item})
+	if err != nil {
+		return File{}, nil, notFound(err)
+	}
+	data, err := s.files.Get(ctx, row.StorageKey)
+	return toFile(row), data, err
+}

@@ -34,6 +34,9 @@ export default async function AccountPage() {
       <p>
         <Link href="/dat-giu">{vi.hold.link(waiting)}</Link>
       </p>
+      <p>
+        <Link href="/tin-nhan">{vi.chat.title}</Link>
+      </p>
       {user.role === 'admin' && (
         <p>
           <Link href="/quan-tri">{vi.review.title}</Link>

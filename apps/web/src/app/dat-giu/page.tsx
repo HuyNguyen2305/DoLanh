@@ -43,6 +43,11 @@ export default async function HoldsPage() {
               {formatDong(hold.price)}. {vi.hold.with[hold.role](hold.otherName)}.
             </p>
             <p>{vi.hold.pickup(formatDateTime(hold.pickupAt))}</p>
+            {hold.role === 'buyer' && isPublic(hold) && (
+              <p>
+                <Link href={`/tin-nhan/ve/${hold.listingId}`}>{vi.chat.start}</Link>
+              </p>
+            )}
             {hold.status === 'accepted' ? <Accepted hold={hold} /> : <Requested hold={hold} />}
           </li>
         ))}
@@ -97,6 +102,28 @@ function Accepted({ hold }: { hold: Hold }) {
           <a href={`tel:${hold.otherPhone}`}>{localPhone(hold.otherPhone ?? '')}</a>
         </dd>
       </dl>
+      {hold.role === 'buyer' && (
+        <>
+          <h3>{vi.files.papers}</h3>
+          {hold.papers ? (
+            <>
+              <p>{vi.hold.papersNote}</p>
+              <ul className={styles.papers}>
+                {hold.papers.map((paper) => (
+                  <li key={paper.id}>
+                    {vi.files.kinds[paper.kind]}:{' '}
+                    <a href={`/dat-giu/${hold.id}/giay-to/${paper.id}`} target="_blank">
+                      {paper.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>{vi.hold.noPapers}</p>
+          )}
+        </>
+      )}
       {hold.otherConfirmed && <p className="status-ok">{vi.hold.otherConfirmed(hold.otherName)}</p>}
       {hold.iConfirmed ? (
         <p>{vi.hold.iConfirmed(hold.otherName)}</p>

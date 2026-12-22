@@ -22,6 +22,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - An admin approves every listing before it appears, and a listed item cannot change. See [listings](decisions/0009-listings.md).
 - A hold lasts until 24 hours after the pickup time. When both confirm the handover, the item and its papers become the buyer's. See [holds and handovers](decisions/0010-holds-and-handovers.md).
 - After a handover the item's details and older papers are locked. News is shown on the website first, then by Zalo or SMS. See [notifications and locked records](decisions/0011-notifications-and-locked-records.md).
+- Only the buyer can start a conversation, and an accepted buyer can read the item's papers. See [messages and papers](decisions/0012-messages-and-papers-during-a-hold.md).
 
 ## Working style
 

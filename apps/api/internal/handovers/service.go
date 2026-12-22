@@ -46,11 +46,19 @@ type Hold struct {
 	ExpiresAt time.Time `json:"expiresAt"`
 	OtherName string    `json:"otherName"`
 	// Shared only while the hold is accepted.
-	OtherPhone     string `json:"otherPhone,omitempty" doc:"Only while the hold is accepted"`
-	Address        string `json:"address,omitempty" doc:"Only while the hold is accepted"`
-	Available      bool   `json:"available" doc:"For a request: the listing can be held now"`
-	IConfirmed     bool   `json:"iConfirmed"`
-	OtherConfirmed bool   `json:"otherConfirmed"`
+	OtherPhone     string  `json:"otherPhone,omitempty" doc:"Only while the hold is accepted"`
+	Address        string  `json:"address,omitempty" doc:"Only while the hold is accepted"`
+	Available      bool    `json:"available" doc:"For a request: the listing can be held now"`
+	IConfirmed     bool    `json:"iConfirmed"`
+	OtherConfirmed bool    `json:"otherConfirmed"`
+	Papers         []Paper `json:"papers,omitempty" doc:"Only for the buyer, while the hold is accepted"`
+}
+
+// Paper is a receipt, policy or similar the buyer may compare with the real one.
+type Paper struct {
+	ID   string `json:"id" format:"uuid"`
+	Kind string `json:"kind" enum:"receipt,warranty,insurance,manual,other"`
+	Name string `json:"name"`
 }
 
 // Service holds the rules for holding and handing over.
@@ -207,6 +215,30 @@ func (s *Service) Confirm(ctx context.Context, userID, id string) error {
 	})
 }
 
+// ReadPaper returns a paper of the item to the buyer whose hold is accepted, and to nobody else.
+func (s *Service) ReadPaper(ctx context.Context, buyerID, id, fileID string) (items.File, []byte, error) {
+	buyer, err := toUUID(buyerID)
+	if err != nil {
+		return items.File{}, nil, err
+	}
+	hold, err := toUUID(id)
+	if err != nil {
+		return items.File{}, nil, err
+	}
+	q := db.New(s.pool)
+	if err := q.ExpireHolds(ctx, buyer); err != nil {
+		return items.File{}, nil, err
+	}
+	listing, err := q.GetAcceptedListing(ctx, db.GetAcceptedListingParams{ID: hold, BuyerID: buyer})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return items.File{}, nil, items.ErrNotFound
+	}
+	if err != nil {
+		return items.File{}, nil, err
+	}
+	return s.listings.ReadPaper(ctx, listing.String(), fileID)
+}
+
 // tellOther tells the seller what the buyer did, or the other way round.
 func (s *Service) tellOther(ctx context.Context, tx pgx.Tx, h db.Hold, bySeller bool, kind notifications.Kind) error {
 	to := h.SellerID
@@ -309,6 +341,16 @@ func (s *Service) view(ctx context.Context, userID string, rows []db.Hold) ([]Ho
 		}
 		if h.Status == accepted {
 			out[i].OtherPhone, out[i].Address = other.Phone, h.Address.String
+			if out[i].Role == "seller" {
+				continue // Their own papers are on the item's page.
+			}
+			papers, err := s.listings.Papers(ctx, places[i])
+			if err != nil {
+				return nil, err
+			}
+			for _, p := range papers {
+				out[i].Papers = append(out[i].Papers, Paper{ID: p.ID, Kind: p.Kind, Name: p.Name})
+			}
 		}
 	}
 	return out, nil

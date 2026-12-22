@@ -28,7 +28,7 @@ An endpoint for signed-in users embeds `accounts.SessionInput` and calls `accoun
 | items | items, coverages, item_files | accounts, platform/storage |
 | listings | listings | accounts, items, notifications |
 | notifications | notifications | accounts, items (only its error helper) |
-| messages | conversations, messages | accounts, listings, platform/notify |
+| messages | conversations, messages | accounts, items (only its errors), listings, notifications |
 | handovers | holds | accounts, items, listings, notifications |
 | moderation | reports, audit_log | accounts |
 
