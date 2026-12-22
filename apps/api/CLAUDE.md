@@ -2,6 +2,8 @@
 
 One Go module with two programs. Planned libraries: chi, Huma, pgx, sqlc, goose and River.
 
+`cmd/openapi` is a small tool, not a third program: it prints the API description for `npm run generate`. After changing a request or response type, run that command.
+
 ## Files in a module
 
 Each `internal/<module>` starts with only `doc.go`. Add these as they are needed:

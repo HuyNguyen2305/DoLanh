@@ -1,0 +1,32 @@
+/* Placeholder look. The real design comes with the listings stage. */
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #1f2421;
+  background: #fff;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+.status-ok {
+  color: #17663a;
+}
+
+.status-down {
+  color: #a3261b;
+}

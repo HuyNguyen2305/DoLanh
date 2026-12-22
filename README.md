@@ -2,7 +2,7 @@
 
 A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
 
-**Status:** the API foundation runs, with a database and a health check. There are no features yet.
+**Status:** the foundation runs: API, database and a placeholder website. There are no features yet.
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |
@@ -36,4 +36,27 @@ go -C apps/api run ./cmd/server
 
 Open http://localhost:8081/health to check it, or http://localhost:8081/docs for the API reference. `Ctrl+C` stops the API and `docker compose stop` stops the database. The data is kept.
 
-Run the tests with `go -C apps/api test ./...`. Docker must be running.
+## Run the website
+
+Keep the API running and open a second terminal in the project folder:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The page says whether the website can reach the API and database.
+
+If your `.env` is older than `.env.example`, copy any missing lines across.
+
+## Checks
+
+| Command                     | What it checks                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `go -C apps/api test ./...` | API unit and integration tests. Docker must be running.                                                                   |
+| `npm test`                  | Website unit tests                                                                                                        |
+| `npm run test:e2e`          | The built website in Chrome, with the real API and database. Run `docker compose up -d --wait` and `npm run build` first. |
+| `npm run lint`              | TypeScript code quality                                                                                                   |
+| `npm run format:check`      | Formatting                                                                                                                |
+
+After changing the API's requests or responses, run `npm run generate` to update the website's types.
