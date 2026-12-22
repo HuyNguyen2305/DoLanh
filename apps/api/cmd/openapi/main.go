@@ -7,13 +7,13 @@ import (
 	"net/http/httptest"
 	"os"
 
-	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 )
 
 func main() {
 	rec := httptest.NewRecorder()
-	// Reading the description never calls ping, so no database is needed.
-	httpserver.New(nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
+	// Reading the description runs no handler, so no database or sender is needed.
+	app.New(nil, nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
 	if rec.Code != http.StatusOK {
 		log.Fatalf("openapi: status %d", rec.Code)
 	}

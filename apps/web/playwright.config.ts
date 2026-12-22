@@ -1,13 +1,18 @@
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+
+/** Where the API under test writes its log, including the fake sign-in codes. */
+export const apiLog = path.join(import.meta.dirname, '.next/e2e-api.log');
 
 // Own ports, so tests never talk to servers left running by hand.
 const env = {
   API_PORT: '8181',
   API_URL: 'http://localhost:8181',
+  NOTIFY_PROVIDER: 'fake',
   DATABASE_URL: 'postgres://dolanh:dolanh@localhost:5433/dolanh?sslmode=disable',
 };
 
-// Needs the database (docker compose up -d --wait) and a finished build (npm run build).
+// Needs the database (docker compose up -d --wait, then goose up) and a finished build (npm run build).
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
@@ -18,7 +23,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'go -C ../api run ./cmd/server',
+      command: `go -C ../api run ./cmd/server > "${apiLog}" 2>&1`,
       url: 'http://localhost:8181/health',
       env,
       timeout: 120_000,

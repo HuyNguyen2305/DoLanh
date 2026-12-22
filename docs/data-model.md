@@ -5,6 +5,8 @@ An item keeps its record for life. A listing is one attempt to pass it on.
 | Table                       | Holds                                                                                   | Module     |
 | --------------------------- | --------------------------------------------------------------------------------------- | ---------- |
 | `users`                     | phone, display name, role                                                               | accounts   |
+| `login_codes`               | hashed sign-in code, phone, attempts, expires at                                        | accounts   |
+| `sessions`                  | hashed token, user, expires at                                                          | accounts   |
 | `identity_checks`           | method, provider reference, result, verified at                                         | accounts   |
 | `items`                     | owner, category, brand, model, size, material, purchase date, purchase time, price paid | items      |
 | `coverages`                 | warranty or insurance: provider, number, start, end, transferable                       | items      |

@@ -20,6 +20,11 @@ jobs:
           version: v2.14.0
           working-directory: apps/api
       - run: go test -race ./...
+      - uses: sqlc-dev/setup-sqlc@v5
+        with:
+          sqlc-version: 1.31.1
+      - name: Generated database code is up to date
+        run: sqlc diff -f ../../db/sqlc.yaml
 
   web:
     runs-on: ubuntu-latest
@@ -42,4 +47,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: docker compose up -d --wait
+      - name: Run the database migrations
+        run: go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 -dir db/migrations postgres "postgres://dolanh:dolanh@localhost:5433/dolanh?sslmode=disable" up
       - run: npm run test:e2e

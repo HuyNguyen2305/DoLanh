@@ -11,9 +11,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/config"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database"
-	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
 )
 
 func main() {
@@ -37,9 +38,11 @@ func run() error {
 	}
 	defer pool.Close()
 
+	// Zalo first, SMS if that fails. Both are fakes until the real accounts exist.
+	sender := notify.WithBackup(notify.Fake("zalo"), notify.Fake("sms"))
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           httpserver.New(pool.Ping),
+		Handler:           app.New(pool, sender),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	failed := make(chan error, 1)

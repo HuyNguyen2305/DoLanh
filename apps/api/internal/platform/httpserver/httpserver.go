@@ -18,11 +18,16 @@ type healthOutput struct {
 	}
 }
 
-// New builds the API. ping reports whether the database can be reached.
-func New(ping func(context.Context) error) http.Handler {
+// New builds the API with a health check and the routes of each module.
+// ping reports whether the database can be reached.
+func New(ping func(context.Context) error, modules ...func(huma.API)) http.Handler {
 	router := chi.NewRouter()
 	router.Use(middleware.Recoverer)
-	api := humachi.New(router, huma.DefaultConfig("Đồ Lành API", "0.1.0"))
+	config := huma.DefaultConfig("Đồ Lành API", "0.1.0")
+	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+		"session": {Type: "http", Scheme: "bearer"},
+	}
+	api := humachi.New(router, config)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-health",
@@ -42,5 +47,8 @@ func New(ping func(context.Context) error) http.Handler {
 		out.Body.Status = "ok"
 		return out, nil
 	})
+	for _, register := range modules {
+		register(api)
+	}
 	return router
 }

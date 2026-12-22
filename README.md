@@ -2,7 +2,7 @@
 
 A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
 
-**Status:** the foundation runs: API, database and a placeholder website. There are no features yet.
+**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. There are no listings yet.
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |
@@ -45,18 +45,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The page says whether the website can reach the API and database.
+Open http://localhost:3000 and sign in with any Vietnamese mobile number. Nothing is really sent: the code appears in the API's terminal, after `code=`.
 
 If your `.env` is older than `.env.example`, copy any missing lines across.
 
 ## Checks
 
-| Command                     | What it checks                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `go -C apps/api test ./...` | API unit and integration tests. Docker must be running.                                                                   |
-| `npm test`                  | Website unit tests                                                                                                        |
-| `npm run test:e2e`          | The built website in Chrome, with the real API and database. Run `docker compose up -d --wait` and `npm run build` first. |
-| `npm run lint`              | TypeScript code quality                                                                                                   |
-| `npm run format:check`      | Formatting                                                                                                                |
+| Command                     | What it checks                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `go -C apps/api test ./...` | API unit and integration tests. Docker must be running.                                                                               |
+| `npm test`                  | Website unit tests                                                                                                                    |
+| `npm run test:e2e`          | The built website in Chrome, with the real API and database. Run `docker compose up -d --wait`, `goose up` and `npm run build` first. |
+| `npm run lint`              | TypeScript code quality                                                                                                               |
+| `npm run format:check`      | Formatting                                                                                                                            |
 
 After changing the API's requests or responses, run `npm run generate` to update the website's types.

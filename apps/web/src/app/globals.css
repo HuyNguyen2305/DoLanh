@@ -23,10 +23,69 @@ h1 {
   line-height: 1.2;
 }
 
-.status-ok {
+.status-down {
+  color: #a3261b;
+}
+
+label {
+  display: block;
+  margin: 1.5rem 0 0.375rem;
+  font-weight: 600;
+}
+
+input,
+button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  font: inherit;
+  border-radius: 0.5rem;
+}
+
+input {
+  width: 100%;
+  padding: 0 0.75rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #6b736e;
+}
+
+input[aria-invalid='true'] {
+  border-color: #a3261b;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  background: #17663a;
+  border: 1px solid #17663a;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid #17663a;
+  outline-offset: 2px;
+}
+
+a {
+  display: inline-block;
+  padding: 0.6rem 0;
   color: #17663a;
 }
 
-.status-down {
-  color: #a3261b;
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.secondary button {
+  color: #17663a;
+  background: #fff;
 }

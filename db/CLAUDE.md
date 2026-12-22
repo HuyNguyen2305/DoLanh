@@ -4,4 +4,6 @@
 - `queries` - sqlc SQL files, one per API module, such as `listings.sql`.
 - `sqlc.yaml` - turns both into Go code in `apps/api/internal/platform/database/db`.
 
+After changing a migration or query, run `sqlc generate -f db/sqlc.yaml` in the project root and commit the result.
+
 The table list and listing states are in `docs/data-model.md`.

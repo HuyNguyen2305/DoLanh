@@ -12,8 +12,8 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/app"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database"
-	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -33,6 +33,15 @@ func startDatabase(t *testing.T) string {
 	return url
 }
 
+func newMigrations(t *testing.T, db *sql.DB) *goose.Provider {
+	t.Helper()
+	migrations, err := goose.NewProvider(goose.DialectPostgres, db, os.DirFS("../../../../db/migrations"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return migrations
+}
+
 func TestMigrations(t *testing.T) {
 	t.Parallel()
 	db, err := sql.Open("pgx", startDatabase(t))
@@ -40,12 +49,13 @@ func TestMigrations(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	migrations, err := goose.NewProvider(goose.DialectPostgres, db, os.DirFS("../../../../db/migrations"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	migrations := newMigrations(t, db)
 	// Up, down and up again proves every migration can be undone.
 	if _, err := migrations.Up(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	// A user without a name must not block going back to when names were required.
+	if _, err := db.ExecContext(t.Context(), "INSERT INTO users (phone) VALUES ('+84900000009')"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := migrations.DownTo(t.Context(), 0); err != nil {
@@ -78,7 +88,7 @@ func TestHealthFollowsDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	api := httpserver.New(pool.Ping)
+	api := app.New(pool, nil)
 
 	check := func(want int) {
 		t.Helper()

@@ -7,20 +7,22 @@ import (
 
 func TestLoad(t *testing.T) {
 	tests := []struct {
-		name, url, port string
-		wantErrs        []string
+		name, url, port, notify string
+		wantErrs                []string
 	}{
-		{"valid", "postgres://x", "8081", nil},
-		{"highest port", "postgres://x", "65535", nil},
-		{"missing everything", "", "", []string{"DATABASE_URL", "API_PORT"}},
-		{"port is not a number", "postgres://x", "abc", []string{"API_PORT"}},
-		{"port is zero", "postgres://x", "0", []string{"API_PORT"}},
-		{"port is too high", "postgres://x", "65536", []string{"API_PORT"}},
+		{"valid", "postgres://x", "8081", "fake", nil},
+		{"highest port", "postgres://x", "65535", "fake", nil},
+		{"missing everything", "", "", "", []string{"DATABASE_URL", "API_PORT", "NOTIFY_PROVIDER"}},
+		{"port is not a number", "postgres://x", "abc", "fake", []string{"API_PORT"}},
+		{"port is zero", "postgres://x", "0", "fake", []string{"API_PORT"}},
+		{"port is too high", "postgres://x", "65536", "fake", []string{"API_PORT"}},
+		{"unknown sender", "postgres://x", "8081", "zalo", []string{"NOTIFY_PROVIDER"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("DATABASE_URL", tt.url)
 			t.Setenv("API_PORT", tt.port)
+			t.Setenv("NOTIFY_PROVIDER", tt.notify)
 			c, err := Load()
 			if len(tt.wantErrs) == 0 {
 				if err != nil {
