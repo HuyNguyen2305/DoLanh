@@ -14,6 +14,7 @@ export function SiteFooter() {
       title: vi.footer.sell,
       links: [
         { href: '/dang-ban', label: vi.nav.sell },
+        { href: '/do-cua-toi', label: vi.items.title },
         { href: '/xac-minh', label: vi.verify.title },
       ],
     },

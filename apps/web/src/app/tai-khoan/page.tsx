@@ -22,6 +22,9 @@ export default async function AccountPage() {
           <Link href="/xac-minh">{vi.verify.link}</Link>
         </p>
       )}
+      <p>
+        <Link href="/do-cua-toi">{vi.items.title}</Link>
+      </p>
       <form action={signOut}>
         <button>{vi.signOut}</button>
       </form>

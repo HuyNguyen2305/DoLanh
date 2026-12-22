@@ -10,6 +10,16 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Coverage struct {
+	ItemID       pgtype.UUID
+	Kind         string
+	Provider     string
+	Number       pgtype.Text
+	StartsOn     pgtype.Date
+	EndsOn       pgtype.Date
+	Transferable bool
+}
+
 type IdentityCheck struct {
 	ID                pgtype.UUID
 	UserID            pgtype.UUID
@@ -18,6 +28,22 @@ type IdentityCheck struct {
 	Result            string
 	CreatedAt         time.Time
 	FinishedAt        pgtype.Timestamptz
+}
+
+type Item struct {
+	ID           pgtype.UUID
+	OwnerID      pgtype.UUID
+	Category     string
+	Name         string
+	Brand        pgtype.Text
+	Model        pgtype.Text
+	Size         pgtype.Text
+	Material     pgtype.Text
+	PurchasedOn  pgtype.Date
+	PurchaseTime pgtype.Time
+	PricePaid    int64
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 type LoginCode struct {

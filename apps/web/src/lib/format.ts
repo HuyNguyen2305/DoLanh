@@ -26,3 +26,7 @@ export function monthsBetween(from: Date, to: Date): number {
   const months = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
   return Math.max(0, b.getUTCDate() < a.getUTCDate() ? months - 1 : months);
 }
+
+/** Today's date in Vietnam, such as 2026-03-14. */
+export const todayInVietnam = (now = new Date()) =>
+  new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);

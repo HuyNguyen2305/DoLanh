@@ -12,12 +12,13 @@
 - 2026-12-22: public website for guests: browse, search, filter, item page, saved items, sharing, and sign-in only when reserving or selling. The items are samples.
 - 2026-12-22: redesigned the website with a full header and footer, a logo, an introduction and "how it works".
 - 2026-12-22: item cards of one size, and new filter menus that apply a choice at once.
+- 2026-12-22: item records: purchase, warranty and insurance, in the API and on the website under "Đồ của tôi".
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: item records with purchase details, warranty, insurance and papers. Then replace the sample items on the website.
+3. Continue accounts and items: photos and papers for item records, which need file storage. Then listings, which replace the sample items on the website.
 
 ## Blocked or waiting
 

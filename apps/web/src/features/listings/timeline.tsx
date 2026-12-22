@@ -3,14 +3,16 @@ import { vi } from '@/messages/vi';
 import styles from './listings.module.css';
 import type { Listing } from './types';
 
-export function warrantyText(listing: Listing, now: Date): string {
+type Dates = Pick<Listing, 'purchasedAt' | 'warranty'>;
+
+export function warrantyText(listing: Dates, now: Date): string {
   if (!listing.warranty) return vi.listing.noWarranty;
   if (listing.warranty.endsAt <= now) return vi.listing.warrantyOver;
   return vi.listing.warrantyLeft(monthsBetween(now, listing.warranty.endsAt));
 }
 
 /** From the day it was bought, through today, to the end of the warranty. */
-export function Timeline({ listing, now, full }: { listing: Listing; now: Date; full?: boolean }) {
+export function Timeline({ listing, now, full }: { listing: Dates; now: Date; full?: boolean }) {
   const { purchasedAt, warranty } = listing;
   const covered = !!warranty && warranty.endsAt > now;
   const start = purchasedAt.getTime();

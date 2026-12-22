@@ -67,6 +67,13 @@ a {
   max-width: 32rem;
 }
 
+.form-page {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
 .page {
   padding-top: 2.5rem;
 }

@@ -25,7 +25,9 @@ export default async function VerifyPage() {
           <VerifyForm />
         </>
       )}
-      <Link href="/">{vi.backHome}</Link>
+      <Link href={user.verified ? '/do-cua-toi' : '/'}>
+        {user.verified ? vi.items.title : vi.backHome}
+      </Link>
     </div>
   );
 }
