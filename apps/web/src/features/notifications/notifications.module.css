@@ -1,0 +1,43 @@
+.list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.list a {
+  display: block;
+  padding: 1rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.list small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.unread {
+  font-weight: 600;
+  background: var(--field);
+}
+
+.unread small {
+  font-weight: 400;
+}
+
+.new {
+  color: var(--brand);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover {
+    text-decoration: underline;
+  }
+}

@@ -257,7 +257,7 @@ UPDATE listings
 SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(),
     published_at = CASE WHEN $1 = 'published' THEN now() END
 WHERE id = $4 AND status = 'in_review'
-RETURNING item_id
+RETURNING item_id, seller_id, (item->>'name')::text AS item_name
 `
 
 type ReviewListingParams struct {
@@ -267,16 +267,22 @@ type ReviewListingParams struct {
 	ID       pgtype.UUID
 }
 
-func (q *Queries) ReviewListing(ctx context.Context, arg ReviewListingParams) (pgtype.UUID, error) {
+type ReviewListingRow struct {
+	ItemID   pgtype.UUID
+	SellerID pgtype.UUID
+	ItemName string
+}
+
+func (q *Queries) ReviewListing(ctx context.Context, arg ReviewListingParams) (ReviewListingRow, error) {
 	row := q.db.QueryRow(ctx, reviewListing,
 		arg.Status,
 		arg.Note,
 		arg.Reviewer,
 		arg.ID,
 	)
-	var item_id pgtype.UUID
-	err := row.Scan(&item_id)
-	return item_id, err
+	var i ReviewListingRow
+	err := row.Scan(&i.ItemID, &i.SellerID, &i.ItemName)
+	return i, err
 }
 
 const searchListings = `-- name: SearchListings :many

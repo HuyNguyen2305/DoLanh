@@ -31,6 +31,7 @@ type File struct {
 	Name        string `json:"name" doc:"What the owner's file was called"`
 	ContentType string `json:"contentType"`
 	Size        int32  `json:"size" doc:"In bytes"`
+	Locked      bool   `json:"locked" doc:"A paper from before the last handover, so it cannot be deleted"`
 
 	key string
 }

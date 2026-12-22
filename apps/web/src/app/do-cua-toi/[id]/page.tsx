@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { DeleteForm } from '@/features/items/delete-form';
 import { PaperSection, PhotoSection } from '@/features/items/file-sections';
 import { ItemForm } from '@/features/items/item-form';
+import { ItemRecord } from '@/features/items/item-record';
 import { getItem } from '@/features/items/items';
 import { getOwnListings, statusOf, type OwnListing } from '@/features/selling/selling';
 import styles from '@/features/selling/selling.module.css';
@@ -33,7 +34,7 @@ export default async function MyItemPage({ params }: PageProps<'/do-cua-toi/[id]
         <ListedPanel listing={listing} />
       ) : (
         <>
-          {item.files.length === 0 && <p>{vi.files.next}</p>}
+          {item.files.length === 0 && !item.handedOver && <p>{vi.files.next}</p>}
           <section className={styles.panel}>
             <h2>{vi.sell.title}</h2>
             {listing?.status === 'rejected' && (
@@ -48,8 +49,14 @@ export default async function MyItemPage({ params }: PageProps<'/do-cua-toi/[id]
           </section>
           <PhotoSection item={item} />
           <PaperSection item={item} />
-          <ItemForm item={item} today={todayInVietnam()} />
-          {!item.handedOver && <DeleteForm id={item.id} />}
+          {item.handedOver ? (
+            <ItemRecord item={item} />
+          ) : (
+            <>
+              <ItemForm item={item} today={todayInVietnam()} />
+              <DeleteForm id={item.id} />
+            </>
+          )}
         </>
       )}
     </div>

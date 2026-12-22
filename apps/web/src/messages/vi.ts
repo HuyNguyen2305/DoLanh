@@ -192,6 +192,24 @@ export const vi = {
       sold: '',
     },
   },
+  news: {
+    title: 'Thông báo',
+    link: (n: number) => (n > 0 ? `Thông báo (${n})` : 'Thông báo'),
+    empty: 'Chưa có thông báo nào.',
+    unread: 'Mới.',
+    kinds: {
+      listing_approved: (item: string) => `Tin “${item}” đã được duyệt và đang hiện công khai.`,
+      listing_rejected: (item: string) => `Tin “${item}” chưa được duyệt. Mở món đồ để xem lý do.`,
+      hold_requested: (item: string) => `Có người muốn giữ “${item}”. Hãy trả lời trước giờ hẹn.`,
+      hold_accepted: (item: string) =>
+        `Người bán đã đồng ý giữ “${item}” cho bạn. Xem địa chỉ và giờ hẹn.`,
+      hold_declined: (item: string) => `Người bán đã từ chối yêu cầu giữ “${item}”.`,
+      hold_cancelled: (item: string) => `Yêu cầu giữ “${item}” đã bị hủy.`,
+      hold_confirmed: (item: string) =>
+        `Người kia đã xác nhận giao nhận “${item}”. Hãy xác nhận nếu đúng.`,
+      hold_completed: (item: string) => `Đã giao nhận xong “${item}”.`,
+    },
+  },
   hold: {
     title: 'Đặt giữ và hẹn lấy',
     link: (n: number) => (n > 0 ? `Đặt giữ và hẹn lấy (${n} việc cần làm)` : 'Đặt giữ và hẹn lấy'),
@@ -229,7 +247,7 @@ export const vi = {
     confirm: { buyer: 'Tôi đã nhận món đồ', seller: 'Tôi đã giao món đồ' },
     confirmWarning: {
       buyer:
-        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi.',
+        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi. Từ đó thông tin mua và giấy tờ gốc không sửa được nữa, nên hãy kiểm tra trước.',
       seller:
         'Khi cả hai bên xác nhận, món đồ cùng ảnh, hóa đơn và giấy tờ bạn đã tải lên chuyển hẳn cho người mua. Bạn sẽ không còn xem được. Việc này không hoàn tác được.',
     },
@@ -276,6 +294,7 @@ export const vi = {
     warranty: 'Bảo hành',
     insurance: 'Bảo hiểm',
     has: { warranty: 'Món đồ có bảo hành', insurance: 'Món đồ có bảo hiểm' },
+    passesOn: 'Chuyển được cho chủ mới',
     transferable: 'Tôi đã kiểm tra: chuyển được cho chủ mới',
     fields: {
       name: 'Tên món đồ',
@@ -312,7 +331,10 @@ export const vi = {
     },
     checkFields: 'Có thông tin chưa đúng. Hãy xem lại các ô được đánh dấu.',
     gone: 'Món đồ này không còn nữa.',
-    listed: 'Món đồ đang được đăng nên không sửa được. Hãy gỡ tin trước.',
+    listed:
+      'Món đồ đang được đăng hoặc thông tin gốc đã khóa, nên không thay đổi được. Nếu đang đăng, hãy gỡ tin trước.',
+    locked:
+      'Món này được chuyển cho bạn qua Đồ Lành, nên thông tin mua và giấy tờ gốc được giữ nguyên. Bạn vẫn thêm được giấy tờ mới và thay ảnh.',
     sellHint: 'Mở một món đồ để đăng bán.',
     tooMany: 'Bạn đã ghi 200 món đồ, là mức tối đa.',
     save: 'Lưu món đồ',

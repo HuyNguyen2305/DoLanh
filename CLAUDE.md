@@ -6,7 +6,7 @@ Marketplace where landlords in Vietnam pass on nearly new furniture. Each item c
 
 - `apps/api` - Go API and background worker. The only code that touches the database.
   - `cmd/server`, `cmd/worker` - the two programs. They connect modules and hold no business rules.
-  - `internal/<module>` - business rules: accounts, items, listings, messages, handovers, moderation.
+  - `internal/<module>` - business rules: accounts, items, listings, notifications, messages, handovers, moderation.
   - `internal/platform` - shared tools: config, database, storage, jobs, identity, notify.
 - `apps/web` - Next.js website and admin pages.
 - `apps/mobile` - Expo app. Second stage, empty for now.

@@ -17,7 +17,7 @@ func (s *Service) MarkListed(ctx context.Context, tx pgx.Tx, ownerID, id string)
 		return Item{}, err
 	}
 	q := db.New(tx)
-	if err := lockUnlisted(ctx, q, item, owner); err != nil {
+	if _, err := lockUnlisted(ctx, q, item, owner); err != nil {
 		return Item{}, err
 	}
 	found, err := readItems(ctx, q, owner, item)

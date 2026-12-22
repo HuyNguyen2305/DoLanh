@@ -64,21 +64,25 @@ func readItems(ctx context.Context, q *db.Queries, owner, only pgtype.UUID) ([]I
 	}
 	for _, f := range files {
 		item := &items[position[f.ItemID]]
-		item.Files = append(item.Files, toFile(f))
+		file := toFile(f)
+		file.Locked = isLocked(f, rows[position[f.ItemID]].HandedOverAt)
+		item.Files = append(item.Files, file)
 	}
 	return items, nil
 }
 
 // lockUnlisted holds an item still and refuses if it is not the owner's or is for sale.
-func lockUnlisted(ctx context.Context, q *db.Queries, id, owner pgtype.UUID) error {
+func lockUnlisted(ctx context.Context, q *db.Queries, id, owner pgtype.UUID) (db.LockItemRow, error) {
 	row, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner})
-	if err != nil {
-		return notFound(err)
+	if err == nil && row.Listed {
+		err = ErrListed
 	}
-	if row.Listed {
-		return ErrListed
-	}
-	return nil
+	return row, notFound(err)
+}
+
+// isLocked is true for papers that came with a handover. Photos show how the item looks now, so they can change.
+func isLocked(f db.ItemFile, handedOverAt pgtype.Timestamptz) bool {
+	return f.Kind != kindPhoto && handedOverAt.Valid && !f.CreatedAt.After(handedOverAt.Time)
 }
 
 func (s store) create(ctx context.Context, ownerID string, d Details) (string, error) {
@@ -117,10 +121,14 @@ func (s store) update(ctx context.Context, ownerID, itemID string, d Details) er
 	}
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
-		if err := lockUnlisted(ctx, q, id, owner); err != nil {
+		row, err := lockUnlisted(ctx, q, id, owner)
+		if err != nil {
 			return err
 		}
-		_, err := q.UpdateItem(ctx, db.UpdateItemParams{
+		if row.HandedOverAt.Valid {
+			return ErrHistory
+		}
+		_, err = q.UpdateItem(ctx, db.UpdateItemParams{
 			ID: id, OwnerID: owner, Category: d.Category, Name: d.Name,
 			Brand: toText(d.Brand), Model: toText(d.Model), Size: toText(d.Size), Material: toText(d.Material),
 			PurchasedOn: toDate(d.PurchasedOn), PurchaseTime: toTime(d.PurchaseTime), PricePaid: d.PricePaid,
@@ -144,13 +152,11 @@ func (s store) delete(ctx context.Context, ownerID, itemID string) (keys []strin
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// The lock keeps an upload from adding a file that nobody would then delete.
-		row, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner})
-		switch {
-		case err != nil:
-			return notFound(err)
-		case row.Listed:
-			return ErrListed
-		case row.HandedOverAt.Valid:
+		row, err := lockUnlisted(ctx, q, id, owner)
+		if err != nil {
+			return err
+		}
+		if row.HandedOverAt.Valid {
 			return ErrHistory
 		}
 		if keys, err = q.DeleteItemFiles(ctx, id); err != nil {
@@ -171,7 +177,7 @@ func (s store) addFile(ctx context.Context, ownerID, itemID string, f File) (str
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// One upload per item at a time, or parallel ones would all pass the count.
-		if err := lockUnlisted(ctx, q, item, owner); err != nil {
+		if _, err := lockUnlisted(ctx, q, item, owner); err != nil {
 			return err
 		}
 		n, err := q.CountFiles(ctx, item)
@@ -215,8 +221,16 @@ func (s store) deleteFile(ctx context.Context, ownerID, itemID, fileID string) (
 	var key string
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
-		if err := lockUnlisted(ctx, q, item, owner); err != nil {
+		row, err := lockUnlisted(ctx, q, item, owner)
+		if err != nil {
 			return err
+		}
+		file, err := q.GetFile(ctx, db.GetFileParams{ID: id, ID_2: item, OwnerID: owner})
+		if err != nil {
+			return notFound(err)
+		}
+		if isLocked(file, row.HandedOverAt) {
+			return ErrHistory
 		}
 		key, err = q.DeleteFile(ctx, db.DeleteFileParams{ID: id, ID_2: item, OwnerID: owner})
 		return notFound(err)

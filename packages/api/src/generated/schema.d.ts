@@ -401,6 +401,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my latest news */
+        get: operations["list-my-notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark my news as seen */
+        post: operations["read-notifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count the news I have not seen */
+        get: operations["count-unread-notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -553,6 +604,8 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "photo" | "receipt" | "warranty" | "insurance" | "manual" | "other";
+            /** @description A paper from before the last handover, so it cannot be deleted */
+            locked: boolean;
             /** @description What the owner's file was called */
             name: string;
             /**
@@ -618,7 +671,7 @@ export interface components {
             category: "sofa" | "ban-ghe" | "giuong" | "tu-lanh" | "may-giat" | "den";
             /** @description Oldest first */
             files: components["schemas"]["File"][];
-            /** @description It came from another person here, so its record cannot be deleted */
+            /** @description It came from another person here, so its details and older papers stay as they are */
             handedOver: boolean;
             /** Format: uuid */
             id: string;
@@ -656,6 +709,16 @@ export interface components {
              * @example https://example.com/schemas/ListOutputBody1.json
              */
             readonly $schema?: string;
+            /** @description The latest 50, newest first */
+            notifications: components["schemas"]["Notification"][];
+        };
+        ListOutputBody2: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListOutputBody2.json
+             */
+            readonly $schema?: string;
             holds: components["schemas"]["Hold"][];
         };
         Listing: {
@@ -681,6 +744,16 @@ export interface components {
             publishedAt?: string;
             sellerName: string;
             ward: string;
+        };
+        Notification: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            itemName: string;
+            /** @enum {string} */
+            kind: "listing_approved" | "listing_rejected" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed";
+            read: boolean;
         };
         OwnListing: {
             /**
@@ -758,6 +831,19 @@ export interface components {
             size?: string;
             warranty?: components["schemas"]["PublicCoverage"];
         };
+        "Read-notificationsRequest": {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Read-notificationsRequest.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: uuid
+             * @description The newest notification that was shown
+             */
+            upTo: string;
+        };
         "Request-codeRequest": {
             /**
              * Format: uri
@@ -809,6 +895,16 @@ export interface components {
             readonly $schema?: string;
             challenge: string;
             code: string;
+        };
+        UnreadOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/UnreadOutputBody.json
+             */
+            readonly $schema?: string;
+            /** Format: int64 */
+            unread: number;
         };
         "Update-meRequest": {
             /**
@@ -2462,7 +2558,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListOutputBody1"];
+                    "application/json": components["schemas"]["ListOutputBody2"];
                 };
             };
             /** @description Unauthorized */
@@ -2584,6 +2680,149 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnOutputBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-my-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListOutputBody1"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "read-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Read-notificationsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "count-unread-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadOutputBody"];
                 };
             };
             /** @description Unauthorized */

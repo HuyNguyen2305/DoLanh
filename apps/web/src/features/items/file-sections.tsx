@@ -48,7 +48,7 @@ export function PaperSection({ item }: { item: Item }) {
                   {paper.name}
                 </a>
               </div>
-              <DeleteFile itemId={item.id} id={paper.id} name={paper.name} />
+              {!paper.locked && <DeleteFile itemId={item.id} id={paper.id} name={paper.name} />}
             </li>
           ))}
         </ul>

@@ -12,6 +12,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/accounts"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/listings"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
@@ -57,11 +58,12 @@ type Service struct {
 	pool     *pgxpool.Pool
 	accounts *accounts.Service
 	listings *listings.Service
+	news     *notifications.Service
 }
 
-// NewService connects the rules to the database, the accounts and the listings.
-func NewService(pool *pgxpool.Pool, accounts *accounts.Service, listings *listings.Service) *Service {
-	return &Service{pool: pool, accounts: accounts, listings: listings}
+// NewService connects the rules to the database, the accounts, the listings and the news.
+func NewService(pool *pgxpool.Pool, accounts *accounts.Service, listings *listings.Service, news *notifications.Service) *Service {
+	return &Service{pool: pool, accounts: accounts, listings: listings, news: news}
 }
 
 // Request asks the seller to keep a listing for a pickup time.
@@ -126,9 +128,13 @@ func (s *Service) Accept(ctx context.Context, sellerID, id, address string) erro
 		if err := s.listings.Hold(ctx, tx, h.ListingID.String(), until); err != nil {
 			return err
 		}
-		return db.New(tx).AcceptHold(ctx, db.AcceptHoldParams{
+		err := db.New(tx).AcceptHold(ctx, db.AcceptHoldParams{
 			ID: h.ID, Address: pgtype.Text{String: address, Valid: true}, ExpiresAt: until,
 		})
+		if err != nil {
+			return err
+		}
+		return s.tellOther(ctx, tx, h, isSeller, notifications.HoldAccepted)
 	})
 }
 
@@ -141,7 +147,10 @@ func (s *Service) Decline(ctx context.Context, sellerID, id string) error {
 		if h.Status != requested {
 			return ErrNotOpen
 		}
-		return db.New(tx).EndHold(ctx, db.EndHoldParams{ID: h.ID, Status: declined})
+		if err := db.New(tx).EndHold(ctx, db.EndHoldParams{ID: h.ID, Status: declined}); err != nil {
+			return err
+		}
+		return s.tellOther(ctx, tx, h, isSeller, notifications.HoldDeclined)
 	})
 }
 
@@ -158,7 +167,10 @@ func (s *Service) Cancel(ctx context.Context, userID, id string) error {
 		case h.Status != requested:
 			return ErrNotOpen
 		}
-		return db.New(tx).EndHold(ctx, db.EndHoldParams{ID: h.ID, Status: cancelled})
+		if err := db.New(tx).EndHold(ctx, db.EndHoldParams{ID: h.ID, Status: cancelled}); err != nil {
+			return err
+		}
+		return s.tellOther(ctx, tx, h, isSeller, notifications.HoldCancelled)
 	})
 }
 
@@ -172,19 +184,36 @@ func (s *Service) Confirm(ctx context.Context, userID, id string) error {
 		if err := q.ConfirmHold(ctx, db.ConfirmHoldParams{ID: h.ID, BySeller: isSeller}); err != nil {
 			return err
 		}
-		other := h.SellerConfirmedAt
+		mine, other := h.BuyerConfirmedAt, h.SellerConfirmedAt
 		if isSeller {
-			other = h.BuyerConfirmedAt
+			mine, other = other, mine
 		}
 		if !other.Valid {
+			if !mine.Valid {
+				if err := s.tellOther(ctx, tx, h, isSeller, notifications.HoldConfirmed); err != nil {
+					return err
+				}
+			}
 			// The clock stops, or the item would go back on sale after it was collected.
 			return s.listings.ChangeHold(ctx, tx, h.ListingID.String(), time.Now().AddDate(100, 0, 0))
 		}
 		if err := q.CompleteHold(ctx, h.ID); err != nil {
 			return err
 		}
+		if err := s.tellOther(ctx, tx, h, isSeller, notifications.HoldCompleted); err != nil {
+			return err
+		}
 		return s.listings.Sell(ctx, tx, h.ListingID.String(), h.BuyerID.String())
 	})
+}
+
+// tellOther tells the seller what the buyer did, or the other way round.
+func (s *Service) tellOther(ctx context.Context, tx pgx.Tx, h db.Hold, bySeller bool, kind notifications.Kind) error {
+	to := h.SellerID
+	if bySeller {
+		to = h.BuyerID
+	}
+	return s.news.Add(ctx, tx, to, h.ListingID, kind, h.ItemName)
 }
 
 // change runs f on a hold that nobody else can change meanwhile.
@@ -232,9 +261,15 @@ func (s *Service) create(ctx context.Context, buyerID, listingID string, offer l
 	if n >= maxRequests {
 		return row, ErrTooMany
 	}
-	row, err = q.CreateHold(ctx, db.CreateHoldParams{
-		BuyerID: ids[0], ListingID: ids[1], SellerID: ids[2],
-		ItemName: offer.ItemName, Price: offer.Price, PickupAt: pickupAt,
+	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		row, err = db.New(tx).CreateHold(ctx, db.CreateHoldParams{
+			BuyerID: ids[0], ListingID: ids[1], SellerID: ids[2],
+			ItemName: offer.ItemName, Price: offer.Price, PickupAt: pickupAt,
+		})
+		if err != nil {
+			return err
+		}
+		return s.tellOther(ctx, tx, row, false, notifications.HoldRequested)
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return row, ErrAlreadyOpen

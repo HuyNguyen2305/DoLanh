@@ -12,12 +12,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
 type store struct {
 	pool  *pgxpool.Pool
 	items *items.Service
+	news  *notifications.Service
 }
 
 func (s store) create(ctx context.Context, sellerID string, d Draft) (Listing, error) {
@@ -155,17 +157,23 @@ func (s store) review(ctx context.Context, adminID, id, status, note string) err
 		return err
 	}
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		item, err := db.New(tx).ReviewListing(ctx, db.ReviewListingParams{
+		row, err := db.New(tx).ReviewListing(ctx, db.ReviewListingParams{
 			ID: ids[0], Reviewer: ids[1], Status: status, Note: toText(note),
 		})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotWaiting
 		}
-		if err != nil || status == published {
+		if err != nil {
+			return err
+		}
+		if status == published {
+			return s.news.Add(ctx, tx, row.SellerID, ids[0], notifications.ListingApproved, row.ItemName)
+		}
+		if err := s.news.Add(ctx, tx, row.SellerID, ids[0], notifications.ListingRejected, row.ItemName); err != nil {
 			return err
 		}
 		// Rejected, so the seller can correct the item and try again.
-		return s.items.Release(ctx, tx, item.String())
+		return s.items.Release(ctx, tx, row.ItemID.String())
 	})
 }
 

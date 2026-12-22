@@ -14,6 +14,7 @@ import (
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/accounts"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 )
 
 // Problems a caller can explain, besides those of the items module.
@@ -111,9 +112,9 @@ type Service struct {
 	items    *items.Service
 }
 
-// NewService connects the listing rules to the database, the accounts and the items.
-func NewService(pool *pgxpool.Pool, accounts *accounts.Service, items *items.Service) *Service {
-	return &Service{store: store{pool, items}, accounts: accounts, items: items}
+// NewService connects the listing rules to the database, the accounts, the items and the news.
+func NewService(pool *pgxpool.Pool, accounts *accounts.Service, items *items.Service, news *notifications.Service) *Service {
+	return &Service{store: store{pool, items, news}, accounts: accounts, items: items}
 }
 
 // Submit puts an item up for review. It appears in public only after an admin approves it.

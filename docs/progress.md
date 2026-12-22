@@ -16,12 +16,13 @@
 - 2026-12-22: photos and papers for items, kept on the local disk for now.
 - 2026-12-22: listings: sell an item, review by an admin, search in the database, and real items in the shop instead of samples.
 - 2026-12-22: reserving: ask for a pickup time, accept and share the address, confirm the handover, and the item moves to its new owner.
+- 2026-12-22: notifications on the website, and item records that are locked after a handover.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this.
-3. Telling people when something needs them (a request, an answer, an approved listing), then messages.
+3. Messages between a buyer and a seller. After that, news by Zalo or SMS, which needs the accounts below.
 
 ## Blocked or waiting
 

@@ -5,7 +5,7 @@ Everyone can browse, search, save and share without an account. Only posting and
 The site is still being tested: before launch, remove the `sample-strip` line from `src/app/site-header.tsx` and `robots` from `src/app/layout.tsx`. Browser tests make their own database, `dolanh_e2e`, filled from `db/seed.sql`.
 
 - `src/app` - routes and layouts. Pages only put features together.
-- `src/features/<name>` - one folder per feature, named after the API modules: accounts, items, listings, messages, handovers, moderation.
+- `src/features/<name>` - one folder per feature, named after the API modules: accounts, items, listings, notifications, messages, handovers, moderation.
 - `src/components` - shared interface parts with no API calls.
 - `src/lib` - API client, formatting for đồng and dates, and other helpers.
 - `src/messages` - all interface text, one file per language. Vietnamese is `vi.ts`.

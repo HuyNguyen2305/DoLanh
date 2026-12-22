@@ -41,7 +41,7 @@ UPDATE listings
 SET status = sqlc.arg(status), review_note = sqlc.arg(note), reviewed_by = sqlc.arg(reviewer), reviewed_at = now(),
     published_at = CASE WHEN sqlc.arg(status) = 'published' THEN now() END
 WHERE id = sqlc.arg(id) AND status = 'in_review'
-RETURNING item_id;
+RETURNING item_id, seller_id, (item->>'name')::text AS item_name;
 
 -- Only one buyer can win, because the row changes only while nobody holds it.
 -- name: HoldListing :execrows

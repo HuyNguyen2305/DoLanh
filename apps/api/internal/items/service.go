@@ -66,7 +66,7 @@ type Item struct {
 	ID string `json:"id" format:"uuid"`
 	Details
 	Listed     bool   `json:"listed" doc:"For sale or in review, so it cannot change"`
-	HandedOver bool   `json:"handedOver" doc:"It came from another person here, so its record cannot be deleted"`
+	HandedOver bool   `json:"handedOver" doc:"It came from another person here, so its details and older papers stay as they are"`
 	Files      []File `json:"files" nullable:"false" doc:"Oldest first"`
 }
 

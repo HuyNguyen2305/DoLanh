@@ -10,6 +10,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/handovers"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/listings"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/notify"
@@ -20,6 +21,7 @@ import (
 func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provider, files storage.Files) http.Handler {
 	users := accounts.NewService(pool, sender, provider)
 	things := items.NewService(pool, users, files)
-	shop := listings.NewService(pool, users, things)
-	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, handovers.NewService(pool, users, shop).Routes)
+	news := notifications.NewService(pool, users)
+	shop := listings.NewService(pool, users, things, news)
+	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, news.Routes, handovers.NewService(pool, users, shop, news).Routes)
 }

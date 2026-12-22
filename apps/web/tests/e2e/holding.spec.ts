@@ -37,6 +37,14 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
   await expect(buyer.getByText(vi.hold.waiting)).toBeVisible();
   await expect(buyer.getByText('18:30')).toBeVisible();
 
+  // The count arrives without a reload, and goes away once the news was shown.
+  const menu = seller.getByRole('navigation', { name: vi.nav.label });
+  await menu.getByRole('link', { name: vi.nav.saved(0) }).click();
+  await menu.getByRole('link', { name: vi.news.link(1) }).click();
+  await expect(seller.getByText(vi.news.unread)).toBeVisible();
+  await expect(menu.getByRole('link', { name: vi.news.link(0), exact: true })).toBeVisible();
+  await seller.getByRole('link', { name: vi.news.kinds.hold_requested(name) }).click();
+  await expect(seller).toHaveURL('/dat-giu');
   await seller.goto('/tai-khoan');
   await seller.getByRole('link', { name: vi.hold.link(1) }).click();
   await seller.getByLabel(vi.hold.address).fill(address);
@@ -63,6 +71,9 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
   await buyer.getByRole('link', { name: vi.hold.nowYours }).click();
   await buyer.getByRole('link', { name }).click();
   await expect(buyer.getByRole('heading', { level: 1 })).toHaveText(name);
+  await expect(buyer.getByText(vi.items.locked)).toBeVisible();
+  await expect(buyer.getByText('4.000.000')).toBeVisible();
+  await expect(buyer.getByRole('button', { name: vi.items.save })).toHaveCount(0);
   await expect(buyer.getByText(vi.items.delete, { exact: true })).toHaveCount(0);
   await expect(buyer.getByRole('main').locator('img')).toHaveJSProperty('naturalWidth', 1);
 
@@ -72,7 +83,30 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
   await guest.context().close();
 });
 
-test('guests are asked to sign in before seeing holds', async ({ page }) => {
-  await page.goto('/dat-giu');
-  await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
+test('the header fits every width with a long name and unread news', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets its own widths.');
+  const phone = newPhone();
+  await signIn(page, phone, 'Chị Nguyễn Thị Thu Hương');
+  sql(`INSERT INTO notifications (user_id, listing_id, kind, item_name)
+    SELECT id, '00000000-0000-4000-8000-000000000001', 'hold_accepted', 'Sofa'
+    FROM users WHERE phone = '+84${phone.slice(1)}'`);
+  for (const width of [320, 767, 768, 1023, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/da-luu');
+    await expect(page.getByRole('link', { name: vi.news.link(1) }).locator('b')).toBeInViewport({
+      ratio: 1,
+    });
+    const overflow = () =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    expect(await page.evaluate(overflow), `at ${width}`).toBe(0);
+  }
+});
+
+test('guests are asked to sign in before seeing holds or news', async ({ page }) => {
+  for (const path of ['/dat-giu', '/thong-bao']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
+  }
+  await expect(page.getByRole('link', { name: vi.news.title })).toHaveCount(0);
+  expect(await (await page.request.get('/thong-bao/so')).json()).toEqual({ unread: 0 });
 });

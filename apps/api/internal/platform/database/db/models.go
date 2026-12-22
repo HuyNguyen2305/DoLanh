@@ -109,6 +109,16 @@ type LoginCode struct {
 	UsedAt        pgtype.Timestamptz
 }
 
+type Notification struct {
+	ID        pgtype.UUID
+	UserID    pgtype.UUID
+	ListingID pgtype.UUID
+	Kind      string
+	ItemName  string
+	CreatedAt time.Time
+	ReadAt    pgtype.Timestamptz
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    pgtype.UUID

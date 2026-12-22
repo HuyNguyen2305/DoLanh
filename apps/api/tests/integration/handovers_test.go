@@ -118,7 +118,20 @@ func handoverTests(run func(string, func(client, string))) {
 				c.t.Errorf("the old owner still reads a paper: %d", rec.Code)
 			}
 		}
+		// The record stays as it was, but the new owner can add to it and take new photos.
 		c.want(409, "DELETE", "/items/"+itemID, buyer, nil)
+		c.want(409, "PUT", "/items/"+itemID, buyer, sofa())
+		c.upload(201, itemID, "photo", "b.png", buyer, picture(c.t))
+		for _, f := range item["files"].([]any) {
+			f := f.(map[string]any)
+			want := map[bool]int{true: 409, false: 204}[f["kind"] != "photo"]
+			if f["locked"] != (f["kind"] != "photo") {
+				c.t.Errorf("got %v", f)
+			}
+			c.want(want, "DELETE", "/items/"+itemID+"/files/"+f["id"].(string), buyer, nil)
+		}
+		added := c.upload(201, itemID, "receipt", "mine.pdf", buyer, pdf)["id"].(string)
+		c.want(204, "DELETE", "/items/"+itemID+"/files/"+added, buyer, nil)
 		// The next owner can pass it on.
 		c.exec("UPDATE users SET verified_at = now() WHERE phone = $1", one+phone[len(phone)-6:])
 		c.want(201, "POST", "/listings", buyer, draft(itemID))
