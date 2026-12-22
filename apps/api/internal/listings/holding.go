@@ -9,10 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
-// These are for the handovers module. Those with a tx join its transaction, so a hold and its listing always agree.
+// These are for the handovers and moderation modules. Those with a tx join its transaction, so a hold and its listing always agree.
 
 // ErrHeld means someone else holds the listing, or it is not for sale any more.
 var ErrHeld = errors.New("the listing cannot be held now")
@@ -65,6 +66,37 @@ func (s *Service) Sell(ctx context.Context, tx pgx.Tx, id, buyerID string) error
 		return err
 	}
 	return s.items.Transfer(ctx, tx, item.String(), buyerID)
+}
+
+// TakeDown removes a listing, or all listings of a seller, and tells the seller. The note says why.
+// Those with a running hold stay, so end their holds first. It returns how many went.
+func (s *Service) TakeDown(ctx context.Context, tx pgx.Tx, id, sellerID, reviewer pgtype.UUID, note string) (int, error) {
+	rows, err := db.New(tx).TakeDownListings(ctx, db.TakeDownListingsParams{
+		ID: id, SellerID: sellerID, Reviewer: reviewer, Note: toText(note),
+	})
+	if err != nil {
+		return 0, err
+	}
+	for _, row := range rows {
+		if err := s.items.Release(ctx, tx, row.ItemID.String()); err != nil {
+			return 0, err
+		}
+		if err := s.store.news.Add(ctx, tx, row.SellerID, row.ID, notifications.ListingRemoved, row.ItemName); err != nil {
+			return 0, err
+		}
+	}
+	return len(rows), nil
+}
+
+// Any returns a listing whatever its state. It is for admins.
+func (s *Service) Any(ctx context.Context, id string) (OwnListing, error) {
+	l, err := s.store.get(ctx, id)
+	if err != nil {
+		return OwnListing{}, err
+	}
+	one := []Listing{l}
+	err = s.addNames(ctx, one)
+	return own(one[0]), err
 }
 
 // Available tells which of these listings can be held now.

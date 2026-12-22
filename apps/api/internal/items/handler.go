@@ -206,6 +206,8 @@ func HTTPError(ctx context.Context, err error) error {
 			&huma.ErrorDetail{Location: "body." + field.Field, Message: field.Message})
 	case errors.Is(err, accounts.ErrSignedOut):
 		return huma.Error401Unauthorized(err.Error())
+	case errors.Is(err, accounts.ErrBlocked), errors.Is(err, accounts.ErrSuspended):
+		return huma.Error403Forbidden(err.Error())
 	case errors.Is(err, ErrNotFound):
 		return huma.Error404NotFound(err.Error())
 	case errors.Is(err, ErrTooMany), errors.Is(err, ErrTooManyFiles), errors.Is(err, ErrListed), errors.Is(err, ErrHistory):

@@ -1,8 +1,9 @@
 'use client';
 
-import { startTransition, useActionState } from 'react';
+import { useActionState } from 'react';
 import { Field } from '@/components/field';
 import itemStyles from '@/features/items/items.module.css';
+import { keepAnswers } from '@/lib/keep-answers';
 import { vi } from '@/messages/vi';
 import { acceptHold, requestHold, takeStep } from './actions';
 import styles from './handovers.module.css';
@@ -14,14 +15,6 @@ const Problem = ({ text }: { text?: string }) =>
       {text}
     </p>
   );
-
-/** React empties a form after its action, which would throw away the answers on a mistake. */
-const keepAnswers =
-  (submit: (form: FormData) => void) => (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    startTransition(() => submit(data));
-  };
 
 export function RequestForm({
   listingId,
@@ -91,7 +84,7 @@ export function StepForm({
   );
   if (!warning) return form;
   return (
-    <details className={styles.step}>
+    <details className="more">
       <summary>{label}</summary>
       {form}
     </details>

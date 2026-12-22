@@ -121,7 +121,7 @@ func (s store) contacts(ctx context.Context, userIDs []string) (map[string]Conta
 }
 
 func toUser(row db.User) User {
-	u := User{ID: row.ID.String(), Phone: row.Phone, Role: row.Role, Verified: row.VerifiedAt.Valid}
+	u := User{ID: row.ID.String(), Phone: row.Phone, Role: row.Role, Verified: row.VerifiedAt.Valid, Suspension: row.SuspendedFor.String}
 	if row.DisplayName.Valid {
 		u.DisplayName = &row.DisplayName.String
 	}

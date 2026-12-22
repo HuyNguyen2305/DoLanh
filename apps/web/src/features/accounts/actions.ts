@@ -141,6 +141,29 @@ export async function signOut() {
   redirect('/');
 }
 
+/** Blocks someone or takes the block back. Returns what went wrong, or nothing. */
+export async function setBlock(id: string, block: boolean): Promise<string | undefined> {
+  const options = { params: { path: { userId: id } }, signal: timeout() };
+  let status: number;
+  try {
+    const api = apiClient(await getSessionToken());
+    const { response } = await (block
+      ? api.PUT('/me/blocks/{userId}', options)
+      : api.DELETE('/me/blocks/{userId}', options));
+    status = response.status;
+  } catch (error) {
+    console.error('Changing a block failed', error);
+    return vi.systemDown;
+  }
+  if (status === 401) redirect(signInPath('/da-chan'));
+  if (status !== 204) {
+    console.error('Changing a block failed', status);
+    return vi.systemDown;
+  }
+  revalidatePath('/', 'layout');
+  return undefined;
+}
+
 function text(form: FormData, name: string): string {
   const value = form.get(name);
   return typeof value === 'string' ? value : '';

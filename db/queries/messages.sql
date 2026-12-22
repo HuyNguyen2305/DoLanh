@@ -60,3 +60,10 @@ SELECT EXISTS (
             '00000000-0000-0000-0000-000000000000'
         )
 );
+
+-- name: GetConversation :one
+SELECT * FROM conversations WHERE id = $1;
+
+-- For an admin: only what was said before the report.
+-- name: ListMessagesUntil :many
+SELECT * FROM messages WHERE conversation_id = $1 AND sent_at <= $2 ORDER BY id DESC LIMIT 200;

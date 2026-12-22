@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Facts, Gallery } from '@/features/listings/facts';
 import { toListing } from '@/features/listings/listings';
 import listingStyles from '@/features/listings/listings.module.css';
+import { AdminNav } from '@/features/moderation/admin-nav';
 import { ReviewForm } from '@/features/selling/review-form';
 import { getWaitingListings } from '@/features/selling/selling';
 import styles from '@/features/selling/selling.module.css';
@@ -20,6 +21,7 @@ export default async function ReviewPage() {
   const waiting = (await getWaitingListings()).map(toListing);
   return (
     <div className="form-page page">
+      <AdminNav here="/quan-tri" />
       <h1>{vi.review.title}</h1>
       <p>{waiting.length > 0 ? vi.review.intro : vi.review.none}</p>
       <ul className={styles.waiting}>

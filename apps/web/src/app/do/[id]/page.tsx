@@ -106,6 +106,11 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
               {vi.verify.badge}
             </span>
           </p>
+          <div className="trouble">
+            <Link href={`/bao-cao/tin/${listing.id}`} prefetch={false}>
+              {vi.report.links.listing}
+            </Link>
+          </div>
         </div>
         <section className={styles.record}>
           <h2>{vi.listing.record}</h2>

@@ -44,6 +44,7 @@ type Hold struct {
 	Price     int64     `json:"price"`
 	PickupAt  time.Time `json:"pickupAt"`
 	ExpiresAt time.Time `json:"expiresAt"`
+	OtherID   string    `json:"otherId" format:"uuid" doc:"For blocking them"`
 	OtherName string    `json:"otherName"`
 	// Shared only while the hold is accepted.
 	OtherPhone     string  `json:"otherPhone,omitempty" doc:"Only while the hold is accepted"`
@@ -92,6 +93,13 @@ func (s *Service) Request(ctx context.Context, buyer accounts.User, listingID st
 	if err := checkPickup(pickupAt, offer.MustGoBy, time.Now()); err != nil {
 		return Hold{}, err
 	}
+	ids, err := toUUIDs(buyer.ID, offer.SellerID)
+	if err != nil {
+		return Hold{}, err
+	}
+	if err := s.accounts.CheckContact(ctx, s.pool, ids[0], ids[1]); err != nil {
+		return Hold{}, err
+	}
 	row, err := s.create(ctx, buyer.ID, listingID, offer, pickupAt)
 	if err != nil {
 		return Hold{}, err
@@ -132,6 +140,10 @@ func (s *Service) Accept(ctx context.Context, sellerID, id, address string) erro
 		if h.Status != requested {
 			return ErrNotOpen
 		}
+		// Again, because they may have fallen out since the request, and this shares an address.
+		if err := s.accounts.CheckContact(ctx, tx, h.BuyerID, h.SellerID); err != nil {
+			return err
+		}
 		until := h.PickupAt.Add(grace)
 		if err := s.listings.Hold(ctx, tx, h.ListingID.String(), until); err != nil {
 			return err
@@ -163,13 +175,17 @@ func (s *Service) Decline(ctx context.Context, sellerID, id string) error {
 }
 
 // Cancel ends a request by its buyer, or an accepted hold by either side. The listing is free again.
+// Once the other side says that the item changed hands, only an admin can end it.
 func (s *Service) Cancel(ctx context.Context, userID, id string) error {
 	return s.change(ctx, userID, id, func(tx pgx.Tx, h db.Hold, isSeller bool) error {
 		switch {
 		case h.Status == requested && isSeller:
 			return ErrNotAllowed // A seller declines instead.
 		case h.Status == accepted:
-			if err := s.listings.ChangeHold(ctx, tx, h.ListingID.String(), time.Time{}); err != nil {
+			if isSeller && h.BuyerConfirmedAt.Valid || !isSeller && h.SellerConfirmedAt.Valid {
+				return ErrNotOpen
+			}
+			if err := s.free(ctx, tx, h); err != nil {
 				return err
 			}
 		case h.Status != requested:
@@ -205,13 +221,10 @@ func (s *Service) Confirm(ctx context.Context, userID, id string) error {
 			// The clock stops, or the item would go back on sale after it was collected.
 			return s.listings.ChangeHold(ctx, tx, h.ListingID.String(), time.Now().AddDate(100, 0, 0))
 		}
-		if err := q.CompleteHold(ctx, h.ID); err != nil {
-			return err
-		}
 		if err := s.tellOther(ctx, tx, h, isSeller, notifications.HoldCompleted); err != nil {
 			return err
 		}
-		return s.listings.Sell(ctx, tx, h.ListingID.String(), h.BuyerID.String())
+		return s.complete(ctx, tx, h)
 	})
 }
 
@@ -332,7 +345,7 @@ func (s *Service) view(ctx context.Context, userID string, rows []db.Hold) ([]Ho
 		out[i] = Hold{
 			ID: h.ID.String(), ListingID: places[i], Role: "buyer", Status: h.Status,
 			ItemName: h.ItemName, Price: h.Price, PickupAt: h.PickupAt, ExpiresAt: h.ExpiresAt,
-			OtherName: other.Name, Available: free[places[i]],
+			OtherID: people[i], OtherName: other.Name, Available: free[places[i]],
 			IConfirmed: h.BuyerConfirmedAt.Valid, OtherConfirmed: h.SellerConfirmedAt.Valid,
 		}
 		if h.SellerID.String() == userID {
@@ -366,6 +379,17 @@ func checkPickup(at time.Time, mustGoBy string, now time.Time) error {
 		return &items.FieldError{Field: "pickupAt", Message: "must be in the future and not after the last day"}
 	}
 	return nil
+}
+
+func toUUIDs(ids ...string) ([]pgtype.UUID, error) {
+	out := make([]pgtype.UUID, len(ids))
+	for i, id := range ids {
+		var err error
+		if out[i], err = toUUID(id); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 func toUUID(s string) (id pgtype.UUID, err error) {

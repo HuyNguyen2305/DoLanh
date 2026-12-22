@@ -57,3 +57,12 @@ UPDATE listings SET status = 'sold', held_until = NULL WHERE id = $1 RETURNING i
 -- name: ListAvailable :many
 SELECT id FROM listings
 WHERE id = ANY (sqlc.arg(ids)::uuid[]) AND status = 'published' AND (held_until IS NULL OR held_until <= now());
+
+-- An admin removes it. Kept as rejected, so the seller reads why and can correct the item.
+-- With a seller, all of theirs. A held one is left out, because its hold has to end first.
+-- name: TakeDownListings :many
+UPDATE listings SET status = 'rejected', review_note = sqlc.arg(note), held_until = NULL,
+    reviewed_by = coalesce(sqlc.narg(reviewer), reviewed_by), reviewed_at = now()
+WHERE (id = sqlc.narg(id) OR seller_id = sqlc.narg(seller_id)) AND status IN ('in_review', 'published')
+    AND (held_until IS NULL OR held_until <= now())
+RETURNING id, item_id, seller_id, (item->>'name')::text AS item_name;

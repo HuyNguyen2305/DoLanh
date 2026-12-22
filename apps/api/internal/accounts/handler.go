@@ -35,6 +35,7 @@ var needsSession = []map[string][]string{{"session": {}}}
 // Routes adds the account endpoints to the API.
 func (s *Service) Routes(api huma.API) {
 	s.routeVerification(api)
+	s.routeBlocks(api)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "request-code",
@@ -172,6 +173,8 @@ func httpError(ctx context.Context, err error) error {
 		return huma.Error429TooManyRequests(err.Error())
 	case errors.Is(err, ErrWrongCode), errors.Is(err, ErrSignedOut):
 		return huma.Error401Unauthorized(err.Error())
+	case errors.Is(err, ErrNoUser):
+		return huma.Error404NotFound(err.Error())
 	case errors.Is(err, ErrCheckRunning):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, ErrCheckUnavailable):

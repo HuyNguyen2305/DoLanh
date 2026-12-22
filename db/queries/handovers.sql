@@ -40,3 +40,19 @@ UPDATE holds SET status = 'completed', address = NULL, completed_at = now() WHER
 
 -- name: GetAcceptedListing :one
 SELECT listing_id FROM holds WHERE id = $1 AND buyer_id = $2 AND status = 'accepted';
+
+-- name: GetHold :one
+SELECT * FROM holds WHERE id = $1;
+
+-- For an admin, who is neither the buyer nor the seller.
+-- name: LockAnyHold :one
+SELECT * FROM holds WHERE id = $1 FOR UPDATE;
+
+-- What is still open of one person, or about one listing. A hold that one side confirmed is left for a person to settle.
+-- name: LockUnconfirmed :many
+SELECT * FROM holds
+WHERE (buyer_id = sqlc.narg(user_id) OR seller_id = sqlc.narg(user_id) OR listing_id = sqlc.narg(listing_id))
+    AND status IN ('requested', 'accepted') AND expires_at > now()
+    AND seller_confirmed_at IS NULL AND buyer_confirmed_at IS NULL
+ORDER BY id
+FOR UPDATE;

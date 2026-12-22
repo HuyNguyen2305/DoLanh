@@ -151,6 +151,32 @@ func (q *Queries) GetAcceptedListing(ctx context.Context, arg GetAcceptedListing
 	return listing_id, err
 }
 
+const getHold = `-- name: GetHold :one
+SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds WHERE id = $1
+`
+
+func (q *Queries) GetHold(ctx context.Context, id pgtype.UUID) (Hold, error) {
+	row := q.db.QueryRow(ctx, getHold, id)
+	var i Hold
+	err := row.Scan(
+		&i.ID,
+		&i.ListingID,
+		&i.SellerID,
+		&i.BuyerID,
+		&i.Status,
+		&i.ItemName,
+		&i.Price,
+		&i.PickupAt,
+		&i.ExpiresAt,
+		&i.Address,
+		&i.SellerConfirmedAt,
+		&i.BuyerConfirmedAt,
+		&i.CreatedAt,
+		&i.CompletedAt,
+	)
+	return i, err
+}
+
 const listHolds = `-- name: ListHolds :many
 SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds WHERE buyer_id = $1 OR seller_id = $1
 ORDER BY id DESC LIMIT 100
@@ -191,6 +217,33 @@ func (q *Queries) ListHolds(ctx context.Context, userID pgtype.UUID) ([]Hold, er
 	return items, nil
 }
 
+const lockAnyHold = `-- name: LockAnyHold :one
+SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds WHERE id = $1 FOR UPDATE
+`
+
+// For an admin, who is neither the buyer nor the seller.
+func (q *Queries) LockAnyHold(ctx context.Context, id pgtype.UUID) (Hold, error) {
+	row := q.db.QueryRow(ctx, lockAnyHold, id)
+	var i Hold
+	err := row.Scan(
+		&i.ID,
+		&i.ListingID,
+		&i.SellerID,
+		&i.BuyerID,
+		&i.Status,
+		&i.ItemName,
+		&i.Price,
+		&i.PickupAt,
+		&i.ExpiresAt,
+		&i.Address,
+		&i.SellerConfirmedAt,
+		&i.BuyerConfirmedAt,
+		&i.CreatedAt,
+		&i.CompletedAt,
+	)
+	return i, err
+}
+
 const lockHold = `-- name: LockHold :one
 SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds
 WHERE id = $1 AND (buyer_id = $2 OR seller_id = $2)
@@ -223,4 +276,54 @@ func (q *Queries) LockHold(ctx context.Context, arg LockHoldParams) (Hold, error
 		&i.CompletedAt,
 	)
 	return i, err
+}
+
+const lockUnconfirmed = `-- name: LockUnconfirmed :many
+SELECT id, listing_id, seller_id, buyer_id, status, item_name, price, pickup_at, expires_at, address, seller_confirmed_at, buyer_confirmed_at, created_at, completed_at FROM holds
+WHERE (buyer_id = $1 OR seller_id = $1 OR listing_id = $2)
+    AND status IN ('requested', 'accepted') AND expires_at > now()
+    AND seller_confirmed_at IS NULL AND buyer_confirmed_at IS NULL
+ORDER BY id
+FOR UPDATE
+`
+
+type LockUnconfirmedParams struct {
+	UserID    pgtype.UUID
+	ListingID pgtype.UUID
+}
+
+// What is still open of one person, or about one listing. A hold that one side confirmed is left for a person to settle.
+func (q *Queries) LockUnconfirmed(ctx context.Context, arg LockUnconfirmedParams) ([]Hold, error) {
+	rows, err := q.db.Query(ctx, lockUnconfirmed, arg.UserID, arg.ListingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Hold
+	for rows.Next() {
+		var i Hold
+		if err := rows.Scan(
+			&i.ID,
+			&i.ListingID,
+			&i.SellerID,
+			&i.BuyerID,
+			&i.Status,
+			&i.ItemName,
+			&i.Price,
+			&i.PickupAt,
+			&i.ExpiresAt,
+			&i.Address,
+			&i.SellerConfirmedAt,
+			&i.BuyerConfirmedAt,
+			&i.CreatedAt,
+			&i.CompletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

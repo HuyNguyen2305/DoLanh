@@ -26,7 +26,6 @@ export async function startConversation(listingId: string, body: string): Promis
   }
   if (id) redirect(`/tin-nhan/${id}`);
   if (status === 401) redirect(signInPath(`/tin-nhan/ve/${listingId}`));
-  if (status === 403) return vi.hold.own;
   if (status === 404) return vi.hold.gone;
   return explain(status);
 }
@@ -51,6 +50,7 @@ export async function sendMessage(id: string, body: string): Promise<string | un
 }
 
 function explain(status: number): string {
+  if (status === 403) return vi.hold.notAllowed;
   if (status === 409) return vi.chat.closed;
   if (status === 422) return vi.chat.wrongLength;
   if (status === 429) return vi.chat.tooMany;

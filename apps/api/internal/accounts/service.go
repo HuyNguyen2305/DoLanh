@@ -37,6 +37,7 @@ type User struct {
 	DisplayName *string `json:"displayName" nullable:"true"`
 	Role        string  `json:"role" enum:"user,admin"`
 	Verified    bool    `json:"verified" doc:"Passed an identity check, so may publish"`
+	Suspension  string  `json:"suspension,omitempty" doc:"Why the account may not sell, reserve or write. Missing for everyone else"`
 }
 
 // Session is a new sign-in. Token is shown only once.

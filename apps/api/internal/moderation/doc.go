@@ -1,2 +1,2 @@
-// Package moderation handles listing checks, reports and the audit log.
+// Package moderation handles reports, what admins do about them, and the audit log.
 package moderation

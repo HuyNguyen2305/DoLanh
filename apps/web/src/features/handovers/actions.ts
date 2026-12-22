@@ -43,7 +43,7 @@ export async function requestHold(
   if (status === 401) redirect(signInPath(`/do/${listingId}?giu=1`));
   switch (status) {
     case 403:
-      return vi.hold.own;
+      return vi.hold.notAllowed;
     case 404:
       return vi.hold.gone;
     case 409:
@@ -92,6 +92,7 @@ async function change(
     return vi.systemDown;
   }
   if (status === 401) redirect(signInPath('/dat-giu'));
+  if (status === 403) return vi.hold.notAllowed;
   if (status === 422) return vi.hold.addressNeeded;
   // 409 means the other person was faster or time ran out. The new page shows that.
   if (status !== 204 && status !== 409) {

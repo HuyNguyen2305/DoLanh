@@ -21,6 +21,7 @@ type conversationOutput struct {
 	Body struct {
 		Conversation Conversation `json:"conversation"`
 		Messages     []Message    `json:"messages" nullable:"false" doc:"The latest 200, oldest first"`
+		CanWrite     bool         `json:"canWrite" doc:"False when the item was deleted, or one of the two blocked the other or is suspended"`
 	}
 }
 
@@ -87,11 +88,14 @@ func (s *Service) Routes(api huma.API) {
 			if err != nil {
 				return nil, httpError(ctx, err)
 			}
+			if out.Body.CanWrite, err = s.CanWrite(ctx, user.ID, out.Body.Conversation); err != nil {
+				return nil, httpError(ctx, err)
+			}
 			return out, nil
 		})
 
 	huma.Register(api, operation("send-message", http.MethodPost, "/conversations/{id}/messages", "Write in a conversation of mine",
-		http.StatusNotFound, http.StatusConflict, http.StatusTooManyRequests),
+		http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusTooManyRequests),
 		func(ctx context.Context, in *messageInput) (*struct{}, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {

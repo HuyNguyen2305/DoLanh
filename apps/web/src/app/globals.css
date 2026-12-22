@@ -688,3 +688,43 @@ button:disabled {
 .status-down {
   color: var(--danger);
 }
+
+/* Something to open before a second, final tap */
+.more {
+  margin-top: 0.75rem;
+}
+
+.more summary {
+  width: fit-content;
+  padding: 0.5625rem 0;
+  font-weight: 600;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+/* Reporting and blocking: there when needed, never the first thing seen */
+.trouble {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: flex-start;
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+.trouble > a {
+  padding: 0.75rem 0;
+  color: var(--muted);
+}
+
+.trouble .more {
+  margin: 0;
+}
+
+.trouble .more summary {
+  padding: 0.75rem 0;
+  font-weight: 400;
+  color: var(--muted);
+}

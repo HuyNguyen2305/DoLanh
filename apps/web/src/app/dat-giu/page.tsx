@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { BlockForm } from '@/features/accounts/block-form';
+import { getBlocks } from '@/features/accounts/blocks';
 import { AcceptForm, StepForm } from '@/features/handovers/forms';
 import styles from '@/features/handovers/handovers.module.css';
 import { getHolds, isOpen, isPublic, type Hold } from '@/features/handovers/holds';
@@ -15,7 +17,8 @@ export const metadata: Metadata = { title: vi.hold.title };
 export default async function HoldsPage() {
   const user = await getUser();
   if (!user?.displayName) redirect(signInPath('/dat-giu'));
-  const holds = await getHolds();
+  const [holds, blocks] = await Promise.all([getHolds(), getBlocks()]);
+  const blocked = new Set(blocks.map((person) => person.id));
   const open = holds.filter(isOpen);
   const past = holds.filter((hold) => !isOpen(hold));
   return (
@@ -49,6 +52,7 @@ export default async function HoldsPage() {
               </p>
             )}
             {hold.status === 'accepted' ? <Accepted hold={hold} /> : <Requested hold={hold} />}
+            <Trouble hold={hold} blocked={blocked.has(hold.otherId)} />
           </li>
         ))}
       </ul>
@@ -65,11 +69,21 @@ export default async function HoldsPage() {
                 {hold.status === 'completed' && hold.role === 'buyer' && (
                   <Link href="/do-cua-toi">{vi.hold.nowYours}</Link>
                 )}
+                <Trouble hold={hold} blocked={blocked.has(hold.otherId)} />
               </li>
             ))}
           </ul>
         </section>
       )}
+    </div>
+  );
+}
+
+function Trouble({ hold, blocked }: { hold: Hold; blocked: boolean }) {
+  return (
+    <div className="trouble">
+      <Link href={`/bao-cao/dat-giu/${hold.id}`}>{vi.report.links.hold}</Link>
+      <BlockForm id={hold.otherId} name={hold.otherName} blocked={blocked} />
     </div>
   );
 }
@@ -138,12 +152,16 @@ function Accepted({ hold }: { hold: Hold }) {
           />
         </>
       )}
-      <StepForm
-        id={hold.id}
-        step="cancel"
-        label={vi.hold.cancel}
-        warning={hold.otherConfirmed ? vi.hold.cancelAfterConfirm : vi.hold.cancelWarning}
-      />
+      {hold.otherConfirmed ? (
+        <p>{vi.hold.disagree}</p>
+      ) : (
+        <StepForm
+          id={hold.id}
+          step="cancel"
+          label={vi.hold.cancel}
+          warning={vi.hold.cancelWarning}
+        />
+      )}
     </>
   );
 }
