@@ -45,7 +45,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in with any Vietnamese mobile number. Nothing is really sent: the code appears in the API's terminal, after `code=`.
+Open http://localhost:2305 and sign in with any Vietnamese mobile number. Nothing is really sent: the code appears in the API's terminal, after `code=`.
 
 If your `.env` is older than `.env.example`, copy any missing lines across.
 
