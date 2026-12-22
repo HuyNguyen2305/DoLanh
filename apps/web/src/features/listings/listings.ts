@@ -45,6 +45,9 @@ export function filtersHref(filters: Filters): string {
   return params.size ? `/?${params}` : '/';
 }
 
+export const categoryHref = (category: Category) =>
+  filtersHref({ q: '', category, warranty: false, sort: 'moi' });
+
 /** Lets "tu lanh" find "Tủ lạnh". */
 const plain = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');

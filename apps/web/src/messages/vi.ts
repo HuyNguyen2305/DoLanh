@@ -2,8 +2,36 @@ export const vi = {
   name: 'Đồ Lành',
   description: 'Nơi chủ nhà cho thuê sang lại nội thất còn mới, kèm đầy đủ giấy tờ và bảo hành.',
   home: {
-    title: 'Nội thất còn mới, kèm đủ lý lịch',
-    text: 'Xem ngày mua, giá gốc và bảo hành còn lại của từng món trước khi quyết định.',
+    title: 'Nội thất còn mới từ chủ nhà cho thuê',
+    text: 'Món nào cũng có lý lịch: ngày mua, giá gốc, bảo hành còn lại và những điểm cần lưu ý. Bạn xem rõ trước khi quyết định.',
+    browse: 'Xem món đồ',
+    newest: 'Món đồ mới đăng',
+  },
+  how: {
+    title: 'Cách hoạt động',
+    steps: [
+      {
+        title: 'Xem lý lịch món đồ',
+        text: 'So giá bán với giá gốc, xem đã dùng bao lâu và còn bảo hành đến khi nào. Không cần tài khoản.',
+      },
+      {
+        title: 'Đặt giữ và hẹn giờ lấy',
+        text: 'Đăng nhập bằng số điện thoại, giữ món bạn chọn và hẹn giờ với người bán đã xác minh.',
+      },
+      {
+        title: 'Kiểm tra rồi mới trả tiền',
+        text: 'Xem tận nơi, nhận kèm hóa đơn và phiếu bảo hành, rồi trả tiền trực tiếp cho người bán.',
+      },
+    ],
+  },
+  footer: {
+    closeTitle: 'Khách mới có sẵn nội thất riêng?',
+    closeText: 'Chuyển lại đồ còn mới trong căn hộ của bạn cho người đang cần, kèm đủ giấy tờ.',
+    closeButton: 'Đăng bán món đồ',
+    buy: 'Mua đồ',
+    sell: 'Bán đồ',
+    help: 'Đồ Lành',
+    legal: (year: number) => `© ${year} Đồ Lành. Trang web đang trong giai đoạn thử nghiệm.`,
   },
   nav: {
     label: 'Điều hướng chính',
@@ -22,7 +50,8 @@ export const vi = {
     den: 'Đèn',
   },
   search: {
-    label: 'Bạn đang tìm món gì?',
+    label: 'Tìm món đồ',
+    placeholder: 'Sofa, tủ lạnh…',
     submit: 'Tìm',
     price: 'Giá',
     anyPrice: 'Mọi mức giá',
@@ -34,10 +63,12 @@ export const vi = {
     all: 'Tất cả',
     count: (n: number) => `${n} món đồ.`,
     clear: 'Xóa bộ lọc',
+    apply: 'Áp dụng',
+    results: (q: string) => (q ? `Kết quả cho “${q}”` : 'Món đồ phù hợp'),
     empty: 'Không có món nào khớp. Hãy thử từ khóa ngắn hơn hoặc xóa bộ lọc.',
   },
   listing: {
-    sample: 'Các món đồ này là dữ liệu mẫu để xem thử trang web, chưa phải đồ bán thật.',
+    sample: 'Bản xem thử: các món đồ là dữ liệu mẫu, chưa phải đồ bán thật.',
     noPhoto: 'Chưa có ảnh',
     pricePaid: (price: string) => `Mua mới ${price}`,
     used: (months: number) => (months < 1 ? 'Dùng chưa đến 1 tháng' : `Đã dùng ${months} tháng`),
@@ -52,7 +83,8 @@ export const vi = {
     saveNamed: (title: string) => `Lưu ${title}`,
     share: 'Chia sẻ',
     linkCopied: 'Đã chép liên kết.',
-    backToList: 'Xem tất cả món đồ',
+    path: 'Vị trí trang',
+    backToList: 'Tất cả món đồ',
     addressLater: 'Địa chỉ chính xác chỉ được gửi cho người đã đặt giữ.',
     mustGoBy: (date: string) => `Cần chuyển đi trước ${date}`,
     reserve: 'Đặt giữ món này',

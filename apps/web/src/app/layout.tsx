@@ -5,6 +5,7 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import './globals.css';
+import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SiteHeader />
         <main id="noi-dung">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

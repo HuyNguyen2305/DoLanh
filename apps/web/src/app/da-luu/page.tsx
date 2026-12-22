@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ListingGrid } from '@/features/listings/listing-grid';
 import { getListings } from '@/features/listings/listings';
-import { SampleNotice } from '@/features/listings/sample-notice';
 import { getSavedIds } from '@/features/listings/saved';
 import { vi } from '@/messages/vi';
 
@@ -17,7 +16,6 @@ export default async function SavedPage() {
       {listings.length > 0 ? (
         <>
           <p>{vi.saved.where}</p>
-          <SampleNotice />
           <ListingGrid listings={listings} savedIds={savedIds} />
         </>
       ) : (

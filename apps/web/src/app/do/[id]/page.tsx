@@ -3,9 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import styles from '@/features/listings/listings.module.css';
-import { getListing } from '@/features/listings/listings';
+import { categoryHref, getListing } from '@/features/listings/listings';
 import { Photo } from '@/features/listings/photo';
-import { SampleNotice } from '@/features/listings/sample-notice';
 import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
@@ -59,10 +58,10 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
 
   return (
     <div className="wrap">
-      <Link href="/" className="back">
-        {vi.listing.backToList}
-      </Link>
-      <SampleNotice />
+      <nav aria-label={vi.listing.path} className="breadcrumb">
+        <Link href="/">{vi.listing.backToList}</Link>
+        <Link href={categoryHref(listing.category)}>{vi.categories[listing.category]}</Link>
+      </nav>
       <article className={styles.detail}>
         <Photo category={listing.category} caption={vi.listing.noPhoto} />
         <div>
@@ -77,7 +76,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
             <p className={styles.deadline}>{vi.listing.mustGoBy(formatDate(listing.mustGoBy))}</p>
           )}
           {reserveMessage ? (
-            <p role="alert" className={styles.sample}>
+            <p role="alert" className={styles.notice}>
               {reserveMessage}
             </p>
           ) : (

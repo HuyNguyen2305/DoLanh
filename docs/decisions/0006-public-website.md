@@ -20,6 +20,8 @@
 
 - The item's record leads, because it is what other second-hand sites lack. Each item has a timeline: bought, today, end of warranty.
 - Green is the brand colour, white the ground, and yellow marks what is still ahead: remaining warranty and move-out dates.
+- Every page has the same header (logo, search, saved items, account, sell) and footer (invitation to sell, links). The header stays visible while scrolling on wide screens.
+- The home page opens with one item's record as the example, then the items, then how it works. Searching skips the introduction.
 - Phones get a tab bar at the bottom, like the later app.
 - Without a photo, an item shows an icon of its category.
 

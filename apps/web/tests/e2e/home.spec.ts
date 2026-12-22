@@ -9,6 +9,8 @@ test('a guest searches, opens, saves and finds an item again', async ({ page }) 
 
   await page.getByLabel(vi.search.label).fill('tu lanh');
   await page.getByRole('button', { name: vi.search.submit, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(vi.search.results('tu lanh'));
+  await expect(page.getByLabel(vi.search.label)).toHaveValue('tu lanh');
   await expect(page.getByText(vi.search.count(1))).toBeVisible();
   await page.getByRole('link', { name: 'Tủ lạnh inverter 236 lít' }).click();
 
@@ -29,7 +31,8 @@ test('a guest searches, opens, saves and finds an item again', async ({ page }) 
 
 test('filters narrow the list and can be cleared', async ({ page }) => {
   await page.goto('/?gia=5000000');
-  await page.getByRole('link', { name: vi.categories.sofa, exact: true }).click();
+  const categories = page.getByRole('navigation', { name: vi.search.categories });
+  await categories.getByRole('link', { name: vi.categories.sofa, exact: true }).click();
   await expect(page).toHaveURL('/?loai=sofa&gia=5000000');
   await expect(page.getByText(vi.search.empty)).toBeVisible();
   await page.getByRole('link', { name: vi.search.clear }).click();
@@ -51,8 +54,20 @@ test('selling leads through sign-in and verification', async ({ page }) => {
   await signIn(page, newPhone(), 'Anh Sơn', page.url());
   await page.getByRole('button', { name: vi.verify.start }).click();
   await expect(page.getByText(vi.verify.done)).toBeVisible();
-  await page.getByRole('link', { name: vi.nav.sell }).click();
+  const menu = page.getByRole('navigation', { name: vi.nav.label });
+  await menu.getByRole('link', { name: vi.nav.sell }).click();
   await expect(page.getByText(vi.sellSoon)).toBeVisible();
+});
+
+test('every link in the footer leads somewhere', async ({ page, request }) => {
+  await page.goto('/');
+  const links = page.getByRole('contentinfo').getByRole('link');
+  const addresses = await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+  expect(addresses.length).toBeGreaterThan(10);
+  for (const address of new Set(addresses)) {
+    expect((await request.get(address)).status(), address).toBe(200);
+  }
+  await expect(page.locator('#cach-hoat-dong')).toBeVisible();
 });
 
 test('an unknown item is a proper "not found"', async ({ page }) => {

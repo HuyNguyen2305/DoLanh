@@ -2,7 +2,7 @@
 
 Everyone can browse, search, save and share without an account. Only posting and reserving ask for sign-in, and `signInPath` in `src/lib/next-path.ts` brings people back to where they were.
 
-**Temporary:** listings come from `src/features/listings/sample.ts`, not from the API. When the API has listings, change `listings.ts` in that folder, delete `sample.ts` and `sample-notice.tsx`, and remove `robots` from `src/app/layout.tsx`.
+**Temporary:** listings come from `src/features/listings/sample.ts`, not from the API. When the API has listings, change `listings.ts` in that folder, delete `sample.ts`, remove the `sample-strip` line from `src/app/site-header.tsx`, and remove `robots` from `src/app/layout.tsx`.
 
 - `src/app` - routes and layouts. Pages only put features together.
 - `src/features/<name>` - one folder per feature, named after the API modules: accounts, items, listings, messages, handovers, moderation.
