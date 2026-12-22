@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AcceptForm, StepForm } from '@/features/handovers/forms';
 import styles from '@/features/handovers/handovers.module.css';
-import { getHolds, isOpen, type Hold } from '@/features/handovers/holds';
+import { getHolds, isOpen, isPublic, type Hold } from '@/features/handovers/holds';
 import panel from '@/features/selling/selling.module.css';
 import { formatDateTime, formatDong, localPhone } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
@@ -33,7 +33,11 @@ export default async function HoldsPage() {
         {open.map((hold) => (
           <li key={hold.id} className={panel.panel}>
             <h2>
-              <Link href={`/do/${hold.listingId}`}>{hold.itemName}</Link>
+              {isPublic(hold) ? (
+                <Link href={`/do/${hold.listingId}`}>{hold.itemName}</Link>
+              ) : (
+                hold.itemName
+              )}
             </h2>
             <p>
               {formatDong(hold.price)}. {vi.hold.with[hold.role](hold.otherName)}.

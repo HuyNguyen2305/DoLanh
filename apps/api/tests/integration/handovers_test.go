@@ -74,9 +74,11 @@ func handoverTests(run func(string, func(client, string))) {
 			}
 		}
 		see("requested", false)
-		if got := c.want(200, "GET", "/listings/"+listing, "", nil); got["held"] != false {
+		public := c.want(200, "GET", "/listings/"+listing, "", nil)
+		if public["held"] != false {
 			c.t.Fatal("a request alone must not hold the listing")
 		}
+		photo := "/listings/" + listing + "/photos/" + public["item"].(map[string]any)["photos"].([]any)[0].(string)
 
 		c.want(403, "POST", "/holds/"+id+"/accept", buyer, body{"address": address})
 		c.want(422, "POST", "/holds/"+id+"/accept", seller, body{"address": " "})
@@ -106,6 +108,7 @@ func handoverTests(run func(string, func(client, string))) {
 			c.t.Fatalf("got %v", item)
 		}
 		c.want(404, "GET", "/items/"+itemID, seller, nil)
+		c.want(404, "GET", photo, seller, nil)
 		for _, f := range item["files"].([]any) {
 			path := "/items/" + itemID + "/files/" + f.(map[string]any)["id"].(string)
 			if rec := c.download(path, buyer); rec.Code != 200 {

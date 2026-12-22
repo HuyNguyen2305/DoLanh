@@ -17,7 +17,7 @@ stateDiagram-v2
 ```
 
 - **One hold per item.** Several buyers may ask, but only one can be accepted. The database refuses a second one. A request alone does not block the item.
-- **Private until accepted:** the exact address and both phone numbers show only to these two people, and only while the hold is accepted. The address is erased afterwards.
+- **Private until accepted:** the exact address and both phone numbers show only to these two people, and only while the hold is accepted. It is never shown after that. The stored address is erased when the hold is completed or cancelled, or, if it ran out, the next time either person opens their holds.
 - **Ending by time needs no background job.** Every read and change compares the end with the clock.
 - **The first confirmation stops the clock,** so an item that was collected cannot go back on sale. Until the second confirmation either side can still cancel, which is the way out of a false confirmation. The page then says that the other person reported the handover as done.
 - **After the handover** the item, its photos, receipts and papers belong to the buyer, and the seller cannot see them any more. The seller is told this before confirming. The buyer cannot delete the record, but can sell the item again.

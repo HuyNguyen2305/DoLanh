@@ -8,6 +8,10 @@ export type Step = (typeof steps)[number];
 
 export const isOpen = ({ status }: Hold) => status === 'requested' || status === 'accepted';
 
+/** The item's page is sure to exist: a listing hides after its last day, which is never before the pickup. */
+export const isPublic = (hold: Hold, now = new Date()) =>
+  (hold.available || hold.status === 'accepted') && new Date(hold.pickupAt) > now;
+
 /** True while the user has something to do or to collect. */
 export const isWaitingFor = (hold: Hold) =>
   hold.status === 'accepted'

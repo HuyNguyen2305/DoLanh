@@ -66,7 +66,7 @@ function ListedPanel({ listing }: { listing: OwnListing }) {
         {vi.listing.mustGoBy(formatDate(endOfDay(listing.mustGoBy)))}.
       </p>
       <p>{listing.held ? vi.sell.heldFirst : vi.sell.explain[status]}</p>
-      {status === 'published' && (
+      {(status === 'published' || listing.held) && (
         <p>
           <Link href="/dat-giu">{vi.hold.title}</Link>
         </p>
