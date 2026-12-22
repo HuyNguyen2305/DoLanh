@@ -2,6 +2,8 @@
 
 One Go module with two programs. Planned libraries: chi, Huma, pgx, sqlc, goose and River.
 
+`cmd/openapi` is a small tool, not a third program: it prints the API description for `npm run generate`. After changing a request or response type, run that command.
+
 ## Files in a module
 
 Each `internal/<module>` starts with only `doc.go`. Add these as they are needed:
@@ -14,11 +16,15 @@ Each `internal/<module>` starts with only `doc.go`. Add these as they are needed
 
 A request goes handler -> service -> store. Never skip a step or go backwards.
 
+`internal/app` joins the modules. Add each new module's `Routes` there.
+
+An endpoint for signed-in users embeds `accounts.SessionInput` and calls `accounts.Service.Authenticate`. Return known problems as status codes and hide everything else, as `httpError` in accounts does, because Huma shows the text of plain errors.
+
 ## Which module owns what
 
 | Module | Tables | Uses |
 | --- | --- | --- |
-| accounts | users, identity_checks | platform/identity, platform/notify |
+| accounts | users, login_codes, sessions, identity_checks | platform/identity, platform/notify |
 | items | items, coverages, documents | accounts, platform/storage |
 | listings | properties, batches, listings, photos | accounts, items, moderation, platform/storage |
 | messages | conversations, messages | accounts, listings, platform/notify |

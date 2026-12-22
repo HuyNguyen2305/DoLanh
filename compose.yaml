@@ -1,0 +1,20 @@
+# Local development only. Port 5433 avoids a PostgreSQL already installed on the computer.
+name: dolanh
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: dolanh
+      POSTGRES_PASSWORD: dolanh
+      POSTGRES_DB: dolanh
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U dolanh']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db-data:

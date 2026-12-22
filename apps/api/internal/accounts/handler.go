@@ -1,0 +1,145 @@
+package accounts
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"github.com/danielgtaylor/huma/v2"
+)
+
+// SessionInput reads the session token. Embed it in the input of any endpoint that needs a signed-in user.
+// It must stay exported, because Huma skips private embedded types.
+type SessionInput struct {
+	Authorization string `header:"Authorization" hidden:"true"`
+}
+
+// Token returns the session token, or nothing if there is none.
+func (in SessionInput) Token() string {
+	token, _ := strings.CutPrefix(in.Authorization, "Bearer ")
+	return token
+}
+
+type userOutput struct{ Body User }
+
+type codeOutput struct {
+	Body struct {
+		Challenge string `json:"challenge" doc:"Present this together with the code"`
+	}
+}
+
+var needsSession = []map[string][]string{{"session": {}}}
+
+// Routes adds the account endpoints to the API.
+func (s *Service) Routes(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "request-code",
+		Method:      http.MethodPost,
+		Path:        "/auth/codes",
+		Summary:     "Send a sign-in code to a phone",
+		Errors:      []int{http.StatusTooManyRequests, http.StatusServiceUnavailable},
+	}, func(ctx context.Context, in *struct {
+		Body struct {
+			Phone string `json:"phone" maxLength:"30"`
+		}
+	}) (*codeOutput, error) {
+		challenge, err := s.RequestCode(ctx, in.Body.Phone)
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		out := &codeOutput{}
+		out.Body.Challenge = challenge
+		return out, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "sign-in",
+		Method:      http.MethodPost,
+		Path:        "/auth/sessions",
+		Summary:     "Sign in with a code",
+		Errors:      []int{http.StatusUnauthorized},
+	}, func(ctx context.Context, in *struct {
+		Body struct {
+			Challenge string `json:"challenge" maxLength:"100"`
+			Code      string `json:"code" maxLength:"20"`
+		}
+	}) (*struct{ Body Session }, error) {
+		session, err := s.SignIn(ctx, in.Body.Challenge, in.Body.Code)
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		return &struct{ Body Session }{session}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "sign-out",
+		Method:      http.MethodDelete,
+		Path:        "/auth/sessions/current",
+		Summary:     "Sign out",
+		Security:    needsSession,
+	}, func(ctx context.Context, in *SessionInput) (*struct{}, error) {
+		if err := s.SignOut(ctx, in.Token()); err != nil {
+			return nil, httpError(ctx, err)
+		}
+		return nil, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "get-me",
+		Method:      http.MethodGet,
+		Path:        "/me",
+		Summary:     "Get the signed-in user",
+		Security:    needsSession,
+		Errors:      []int{http.StatusUnauthorized},
+	}, func(ctx context.Context, in *SessionInput) (*userOutput, error) {
+		user, err := s.Authenticate(ctx, in.Token())
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		return &userOutput{user}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "update-me",
+		Method:      http.MethodPatch,
+		Path:        "/me",
+		Summary:     "Change the signed-in user's name",
+		Security:    needsSession,
+		Errors:      []int{http.StatusUnauthorized},
+	}, func(ctx context.Context, in *struct {
+		SessionInput
+		Body struct {
+			DisplayName string `json:"displayName" maxLength:"200"`
+		}
+	}) (*userOutput, error) {
+		user, err := s.Authenticate(ctx, in.Token())
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		user, err = s.SetName(ctx, user.ID, in.Body.DisplayName)
+		if err != nil {
+			return nil, httpError(ctx, err)
+		}
+		return &userOutput{user}, nil
+	})
+}
+
+// httpError maps the known problems. Huma would put the text of any other error in the response.
+func httpError(ctx context.Context, err error) error {
+	switch {
+	case errors.Is(err, ErrInvalidPhone), errors.Is(err, ErrInvalidName):
+		return huma.Error422UnprocessableEntity(err.Error())
+	case errors.Is(err, ErrTooManyCodes):
+		return huma.Error429TooManyRequests(err.Error())
+	case errors.Is(err, ErrWrongCode), errors.Is(err, ErrSignedOut):
+		return huma.Error401Unauthorized(err.Error())
+	case errors.Is(err, ErrSendFailed):
+		slog.ErrorContext(ctx, "sign-in code not sent", "error", err)
+		return huma.Error503ServiceUnavailable(ErrSendFailed.Error())
+	default:
+		slog.ErrorContext(ctx, "accounts request failed", "error", err)
+		return huma.Error500InternalServerError("internal error")
+	}
+}

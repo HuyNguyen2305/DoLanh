@@ -6,6 +6,6 @@
 - [architecture](architecture.md) - how the parts work together
 - [data model](data-model.md) - tables and listing states
 - [rules](rules.md) - the working rules to agree before building
-- [decisions](decisions/0001-stack.md) - why the big choices were made
+- [decisions](decisions/0001-stack.md) - why the big choices were made, the [API libraries](decisions/0002-api-libraries.md), the [website libraries](decisions/0003-web-libraries.md), and how [sign-in](decisions/0004-sign-in.md) works
 
 The full plan, with sources: https://claude.ai/artifact/LnyrBWAFFkfHRYENENm6nM

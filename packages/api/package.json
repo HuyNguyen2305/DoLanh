@@ -1,0 +1,12 @@
+{
+  "name": "@dolanh/api",
+  "version": "0.0.0",
+  "private": true,
+  "types": "./src/generated/schema.d.ts",
+  "scripts": {
+    "generate": "go -C ../../apps/api run ./cmd/openapi | openapi-typescript -o src/generated/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}
