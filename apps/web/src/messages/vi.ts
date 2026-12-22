@@ -175,12 +175,12 @@ export const vi = {
     withdraw: 'Gỡ tin',
     heldFirst: 'Đang có người giữ món này. Muốn gỡ tin, hãy hủy giữ trước.',
     view: 'Xem tin',
-    rejected: (note: string) => `Tin trước chưa được duyệt: ${note}`,
+    rejected: (note: string) => `Tin trước không được đăng: ${note}`,
     status: {
       in_review: 'Đang chờ duyệt',
       published: 'Đang bán',
       expired: 'Đã hết hạn',
-      rejected: 'Chưa được duyệt',
+      rejected: 'Không được đăng',
       withdrawn: 'Đã gỡ',
       sold: 'Đã bán',
     },
@@ -208,6 +208,117 @@ export const vi = {
     wrongLength: 'Tin nhắn cần có từ 1 đến 1.000 ký tự.',
     tooMany: 'Bạn đã gửi quá nhiều tin nhắn. Hãy thử lại sau.',
     closed: 'Món đồ đã bị xóa nên không nhắn tiếp được. Bạn vẫn đọc được tin cũ.',
+    stopped: 'Hai bên không còn nhắn tin cho nhau được. Bạn vẫn đọc được tin cũ.',
+  },
+  block: {
+    title: 'Người đã chặn',
+    intro: 'Hai bên không nhắn tin hay đặt giữ đồ của nhau được. Người bị chặn không được báo.',
+    none: 'Bạn chưa chặn ai. Bạn có thể chặn một người trong trang tin nhắn hoặc trang đặt giữ.',
+    start: (name: string) => `Chặn ${name}`,
+    warning:
+      'Hai bên sẽ không nhắn tin hay gửi yêu cầu giữ mới cho nhau được. Lần giữ đã đồng ý vẫn tiếp tục, nếu không muốn nữa hãy hủy riêng.',
+    sure: 'Đúng, chặn',
+    undo: (name: string) => `Bỏ chặn ${name}`,
+    done: 'Bạn đã chặn người này. Bỏ chặn để nhắn tiếp.',
+  },
+  report: {
+    title: 'Báo cáo',
+    links: {
+      listing: 'Báo cáo tin này',
+      conversation: 'Báo cáo cuộc trò chuyện',
+      hold: 'Báo sự cố',
+    },
+    about: {
+      listing: (item: string) => `Tin đăng: ${item}`,
+      conversation: (item: string) => `Cuộc trò chuyện về: ${item}`,
+      hold: (item: string) => `Lần đặt giữ: ${item}`,
+    },
+    privacy: {
+      listing: 'Người bán không biết ai đã báo cáo.',
+      conversation:
+        'Khi bạn gửi, quản trị viên sẽ đọc được cuộc trò chuyện này đến thời điểm báo cáo, và có thể gọi cho hai bên. Chúng tôi không báo cho người kia, nhưng họ có thể đoán ra.',
+      hold: 'Quản trị viên sẽ xem lần đặt giữ này và có thể gọi cho cả hai bên trước khi quyết định.',
+    },
+    reason: 'Chuyện gì đã xảy ra?',
+    reasons: {
+      scam: 'Có dấu hiệu lừa đảo, đòi cọc hoặc chuyển tiền trước',
+      wrong_info: 'Ảnh hoặc thông tin không đúng với món đồ',
+      prohibited: 'Món đồ không được phép bán',
+      abuse: 'Quấy rối hoặc xúc phạm',
+      handover: 'Chưa giao nhận đúng như đã hẹn',
+      other: 'Lý do khác',
+    },
+    note: 'Kể rõ hơn',
+    noteHint:
+      'Tối đa 1.000 ký tự. Cần có khi báo sự cố đặt giữ hoặc chọn lý do khác. Đừng ghi mật khẩu hay số thẻ.',
+    send: 'Gửi báo cáo',
+    reasonNeeded: 'Hãy chọn một lý do.',
+    noteNeeded: 'Hãy kể chuyện gì đã xảy ra, tối đa 1.000 ký tự.',
+    own: 'Đây là tin của bạn.',
+    already: 'Bạn đã báo cáo rồi. Chúng tôi đang xem.',
+    tooMany: 'Bạn đã gửi 10 báo cáo trong 24 giờ qua. Hãy quay lại sau.',
+    sent: 'Đã nhận báo cáo',
+    sentText:
+      'Cảm ơn bạn. Quản trị viên sẽ xem. Nếu bạn thấy không an toàn, hãy chặn người kia và đừng chuyển tiền.',
+    youAreSuspended: (reason: string) =>
+      `Tài khoản đang bị khóa giao dịch: ${reason}. Bạn vẫn xem được đồ và tin cũ, và hoàn tất lần giao nhận dở dang, nhưng chưa đăng bán, đặt giữ hay nhắn tin được.`,
+
+    admin: 'Trang quản trị',
+    list: 'Báo cáo',
+    listIntro: 'Báo cáo chờ lâu nhất ở trên.',
+    none: 'Không có báo cáo nào đang chờ.',
+    kinds: { listing: 'Tin đăng', conversation: 'Cuộc trò chuyện', hold: 'Đặt giữ và giao nhận' },
+    aboutWhom: (name: string) => `Về ${name}`,
+    count: (n: number) => `${n} người báo cáo`,
+    complaints: 'Nội dung báo cáo',
+    from: (reporter: string, subject: string) => `${reporter} báo về ${subject}`,
+    people: 'Những người liên quan',
+    role: { seller: 'Người bán', buyer: 'Người mua', reporter: 'Người báo cáo' },
+    total: (n: number) => (n > 0 ? `Từng bị báo cáo ${n} lần, tính cả lần này` : 'Chưa bị báo cáo'),
+    alreadySuspended: (reason: string) => `Đang bị khóa giao dịch: ${reason}`,
+    sellerSays: {
+      true: 'Người bán nói đã giao.',
+      false: 'Người bán chưa xác nhận đã giao.',
+    },
+    buyerSays: {
+      true: 'Người mua nói đã nhận.',
+      false: 'Người mua chưa xác nhận đã nhận.',
+    },
+    logged: 'Chỉ gồm tin nhắn trước khi báo cáo. Hệ thống ghi lại mỗi lần bạn mở trang này.',
+    listing: 'Tin đăng',
+    noListing: 'Món đồ đã bị xóa, nên không còn tin để xem.',
+    decision: 'Quyết định',
+    action: 'Xử lý',
+    actionNeeded: 'Hãy chọn cách xử lý.',
+    actions: {
+      dismiss: { label: 'Đóng báo cáo, giữ nguyên mọi thứ', hint: '' },
+      take_down: {
+        label: 'Gỡ tin',
+        hint: 'Yêu cầu và lần giữ đang mở bị hủy. Người bán có thể sửa rồi gửi duyệt lại.',
+      },
+      complete_hold: {
+        label: 'Đã giao nhận: món đồ thuộc về người mua',
+        hint: 'Món đồ và giấy tờ chuyển hẳn sang người mua. Không hoàn tác được.',
+      },
+      cancel_hold: {
+        label: 'Chưa giao nhận: hủy giữ và gỡ tin',
+        hint: 'Món đồ vẫn của người bán, và phải duyệt lại trước khi bán tiếp.',
+      },
+    },
+    suspend: 'Khóa giao dịch',
+    suspendNobody: 'Không khóa ai',
+    suspendOne: (name: string, phone: string, role?: string) =>
+      `Khóa ${[role?.toLowerCase(), name].filter(Boolean).join(' ')}, ${phone}`,
+    suspendHint: 'Mọi tin của họ bị gỡ, yêu cầu và lần giữ chưa ai xác nhận bị hủy.',
+    why: 'Lý do',
+    whyHint:
+      'Cần có khi gỡ tin, xử lý lần giữ hoặc khóa giao dịch. Người bị gỡ tin hoặc bị khóa đọc được, nên đừng ghi ai đã báo cáo.',
+    whyNeeded: 'Hãy viết lý do, tối đa 1.000 ký tự.',
+    changed:
+      'Không làm được: tin đã được gỡ hoặc đã bán, lần giữ đã xong, hoặc một bên đã xác nhận giao nhận nên cần xử lý lần giữ trước. Hãy tải lại trang.',
+    decide: 'Xác nhận quyết định',
+    suspended: 'Tài khoản đang bị khóa giao dịch',
+    restore: 'Mở khóa',
   },
   news: {
     title: 'Thông báo',
@@ -217,6 +328,7 @@ export const vi = {
     kinds: {
       listing_approved: (item: string) => `Tin “${item}” đã được duyệt và đang hiện công khai.`,
       listing_rejected: (item: string) => `Tin “${item}” chưa được duyệt. Mở món đồ để xem lý do.`,
+      listing_removed: (item: string) => `Tin “${item}” đã bị gỡ. Mở món đồ để xem lý do.`,
       hold_requested: (item: string) => `Có người muốn giữ “${item}”. Hãy trả lời trước giờ hẹn.`,
       hold_accepted: (item: string) =>
         `Người bán đã đồng ý giữ “${item}” cho bạn. Xem địa chỉ và giờ hẹn.`,
@@ -240,7 +352,8 @@ export const vi = {
       'Người bán sẽ trả lời yêu cầu. Khi họ đồng ý, bạn thấy địa chỉ và hai bên thấy số điện thoại của nhau. Bạn trả tiền khi nhận đồ.',
     send: 'Gửi yêu cầu giữ',
     wrongTime: 'Hãy chọn một giờ sắp tới, không muộn hơn ngày cần chuyển đi.',
-    own: 'Đây là món đồ của bạn.',
+    notAllowed:
+      'Bạn không làm việc này được. Có thể đây là món đồ của bạn, một trong hai người đã chặn người kia, hoặc một tài khoản đang bị khóa giao dịch.',
     gone: 'Món này không còn được bán.',
     taken: 'Món này vừa có người giữ, hoặc bạn đã gửi yêu cầu rồi. Xem trong trang Tài khoản.',
     tooMany: 'Bạn đang có 10 yêu cầu chưa xong. Hãy rút bớt trước khi gửi thêm.',
@@ -276,8 +389,8 @@ export const vi = {
     cancel: 'Hủy giữ',
     cancelWarning:
       'Món đồ sẽ mở bán lại ngay, và người kia không còn thấy địa chỉ hay số điện thoại.',
-    cancelAfterConfirm:
-      'Người kia đã báo giao nhận xong. Chỉ hủy nếu món đồ thật sự chưa được giao. Món đồ sẽ mở bán lại ngay.',
+    disagree:
+      'Nếu món đồ thật sự chưa được giao nhận, hãy bấm “Báo sự cố”. Chúng tôi sẽ hỏi cả hai bên rồi quyết định.',
     sure: { decline: 'Từ chối', cancel: 'Đúng, hủy giữ', confirm: 'Đúng, xác nhận' },
     past: 'Đã xong',
     nowYours: 'Xem trong Đồ của tôi',

@@ -10,6 +10,22 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AuditLog struct {
+	ID        pgtype.UUID
+	AdminID   pgtype.UUID
+	Action    string
+	ReportID  pgtype.UUID
+	UserID    pgtype.UUID
+	Note      pgtype.Text
+	CreatedAt time.Time
+}
+
+type Block struct {
+	BlockerID pgtype.UUID
+	BlockedID pgtype.UUID
+	CreatedAt time.Time
+}
+
 type Conversation struct {
 	ID            pgtype.UUID
 	ListingID     pgtype.UUID
@@ -139,6 +155,20 @@ type Notification struct {
 	ReadAt    pgtype.Timestamptz
 }
 
+type Report struct {
+	ID         pgtype.UUID
+	ReporterID pgtype.UUID
+	SubjectID  pgtype.UUID
+	About      string
+	TargetID   pgtype.UUID
+	ListingID  pgtype.UUID
+	ItemName   string
+	Reason     string
+	Note       pgtype.Text
+	CreatedAt  time.Time
+	ClosedAt   pgtype.Timestamptz
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    pgtype.UUID
@@ -147,10 +177,11 @@ type Session struct {
 }
 
 type User struct {
-	ID          pgtype.UUID
-	Phone       string
-	DisplayName pgtype.Text
-	Role        string
-	CreatedAt   time.Time
-	VerifiedAt  pgtype.Timestamptz
+	ID           pgtype.UUID
+	Phone        string
+	DisplayName  pgtype.Text
+	Role         string
+	CreatedAt    time.Time
+	VerifiedAt   pgtype.Timestamptz
+	SuspendedFor pgtype.Text
 }

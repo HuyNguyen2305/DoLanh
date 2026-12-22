@@ -384,6 +384,60 @@ func (q *Queries) SetHeldUntil(ctx context.Context, arg SetHeldUntilParams) erro
 	return err
 }
 
+const takeDownListings = `-- name: TakeDownListings :many
+UPDATE listings SET status = 'rejected', review_note = $1, held_until = NULL,
+    reviewed_by = coalesce($2, reviewed_by), reviewed_at = now()
+WHERE (id = $3 OR seller_id = $4) AND status IN ('in_review', 'published')
+    AND (held_until IS NULL OR held_until <= now())
+RETURNING id, item_id, seller_id, (item->>'name')::text AS item_name
+`
+
+type TakeDownListingsParams struct {
+	Note     pgtype.Text
+	Reviewer pgtype.UUID
+	ID       pgtype.UUID
+	SellerID pgtype.UUID
+}
+
+type TakeDownListingsRow struct {
+	ID       pgtype.UUID
+	ItemID   pgtype.UUID
+	SellerID pgtype.UUID
+	ItemName string
+}
+
+// An admin removes it. Kept as rejected, so the seller reads why and can correct the item.
+// With a seller, all of theirs. A held one is left out, because its hold has to end first.
+func (q *Queries) TakeDownListings(ctx context.Context, arg TakeDownListingsParams) ([]TakeDownListingsRow, error) {
+	rows, err := q.db.Query(ctx, takeDownListings,
+		arg.Note,
+		arg.Reviewer,
+		arg.ID,
+		arg.SellerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []TakeDownListingsRow
+	for rows.Next() {
+		var i TakeDownListingsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ItemID,
+			&i.SellerID,
+			&i.ItemName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const withdrawListing = `-- name: WithdrawListing :one
 UPDATE listings SET status = 'withdrawn'
 WHERE id = $1 AND seller_id = $2 AND status IN ('in_review', 'published')

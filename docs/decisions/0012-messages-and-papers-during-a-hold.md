@@ -1,6 +1,6 @@
 # 0012: Messages, and papers during a hold
 
-**Date:** 2026-12-22. **Status:** accepted. Blocking and reporting must come before real users.
+**Date:** 2026-12-22. **Status:** accepted. Blocking and reporting are in [0013](0013-blocking-and-reporting.md).
 
 ## Messages
 
@@ -16,7 +16,7 @@
 - **Known limits:** a page shows the latest 200 messages. A price change makes a new listing, so writing again about the same item starts a second conversation.
 - **Safety:** every message form says not to pay before seeing the item.
 
-**Left out for now:** blocking, reporting, pictures, sellers writing first, and a way for admins to read a reported conversation.
+**Left out for now:** pictures, and sellers writing first.
 
 ## Papers during a hold
 

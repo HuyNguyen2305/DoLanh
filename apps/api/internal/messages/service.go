@@ -39,6 +39,7 @@ type Conversation struct {
 	ListingID   string    `json:"listingId,omitempty" format:"uuid" doc:"Missing once the item was deleted, which closes the conversation"`
 	Role        string    `json:"role" enum:"buyer,seller" doc:"What the signed-in user is"`
 	ItemName    string    `json:"itemName"`
+	OtherID     string    `json:"otherId" format:"uuid" doc:"For blocking them"`
 	OtherName   string    `json:"otherName"`
 	LastMessage string    `json:"lastMessage"`
 	LastAt      time.Time `json:"lastAt"`
@@ -116,7 +117,7 @@ func (s *Service) Reply(ctx context.Context, userID, id, body string) error {
 
 // send saves the message and tells the other person, or does neither.
 func (s *Service) send(ctx context.Context, sender pgtype.UUID, body string, open func(*db.Queries) (db.Conversation, error)) (string, error) {
-	body, err := clean(body)
+	body, err := Clean("body", body, 1)
 	if err != nil {
 		return "", err
 	}
@@ -132,6 +133,9 @@ func (s *Service) send(ctx context.Context, sender pgtype.UUID, body string, ope
 			return ErrTooMany
 		}
 		if c, err = open(q); err != nil {
+			return err
+		}
+		if err := s.accounts.CheckContact(ctx, tx, c.SellerID, c.BuyerID); err != nil {
 			return err
 		}
 		if err := q.AddMessage(ctx, db.AddMessageParams{ConversationID: c.ID, SenderID: sender, Body: body}); err != nil {
@@ -153,6 +157,19 @@ func (s *Service) List(ctx context.Context, userID string) ([]Conversation, erro
 		return nil, err
 	}
 	return s.list(ctx, user, pgtype.UUID{})
+}
+
+// CanWrite tells whether a conversation the user is part of can go on.
+func (s *Service) CanWrite(ctx context.Context, userID string, c Conversation) (bool, error) {
+	user, other, err := toUUIDs(userID, c.OtherID)
+	if err != nil || c.ListingID == "" {
+		return false, err
+	}
+	err = s.accounts.CheckContact(ctx, s.pool, user, other)
+	if errors.Is(err, accounts.ErrBlocked) || errors.Is(err, accounts.ErrSuspended) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // Get returns a conversation the user is part of, with its latest messages in the order they were sent.
@@ -225,7 +242,8 @@ func (s *Service) list(ctx context.Context, user, only pgtype.UUID) ([]Conversat
 	for i, row := range rows {
 		c := row.Conversation
 		out[i] = Conversation{
-			ID: c.ID.String(), Role: "buyer", ItemName: c.ItemName, OtherName: people[others[i]].Name,
+			ID: c.ID.String(), Role: "buyer", ItemName: c.ItemName,
+			OtherID: others[i], OtherName: people[others[i]].Name,
 			LastMessage: row.LastBody, LastAt: c.LastMessageAt, Unread: row.Unread,
 		}
 		if c.SellerID == user {
@@ -238,16 +256,40 @@ func (s *Service) list(ctx context.Context, user, only pgtype.UUID) ([]Conversat
 	return out, nil
 }
 
-// clean trims a message and drops characters that cannot be shown. Line breaks stay.
-func clean(body string) (string, error) {
+// Said is one message as an admin sees it.
+type Said struct {
+	BySeller bool      `json:"bySeller"`
+	Body     string    `json:"body"`
+	SentAt   time.Time `json:"sentAt"`
+}
+
+// Until returns the seller in a conversation and what was said up to a moment. It is for the moderation module,
+// which calls it only for a reported conversation.
+func (s *Service) Until(ctx context.Context, id pgtype.UUID, moment time.Time) (sellerID string, said []Said, err error) {
+	q := db.New(s.pool)
+	c, err := q.GetConversation(ctx, id)
+	if err != nil {
+		return "", nil, notFound(err)
+	}
+	rows, err := q.ListMessagesUntil(ctx, db.ListMessagesUntilParams{ConversationID: id, SentAt: moment})
+	slices.Reverse(rows)
+	said = make([]Said, len(rows))
+	for i, m := range rows {
+		said[i] = Said{BySeller: m.SenderID == c.SellerID, Body: m.Body, SentAt: m.SentAt}
+	}
+	return c.SellerID.String(), said, err
+}
+
+// Clean trims a text of up to 1000 characters and drops characters that cannot be shown. Line breaks stay.
+func Clean(field, body string, shortest int) (string, error) {
 	body = strings.TrimSpace(strings.Map(func(r rune) rune {
 		if r != '\n' && unicode.IsControl(r) || r == '\uFFFD' {
 			return -1
 		}
 		return r
 	}, body))
-	if n := utf8.RuneCountInString(body); n == 0 || n > maxLength {
-		return "", &items.FieldError{Field: "body", Message: "must have 1 to 1000 characters"}
+	if n := utf8.RuneCountInString(body); n < shortest || n > maxLength {
+		return "", &items.FieldError{Field: field, Message: "must not be empty or longer than 1000 characters"}
 	}
 	return body, nil
 }

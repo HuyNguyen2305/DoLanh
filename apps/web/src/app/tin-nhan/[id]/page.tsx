@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { BlockForm } from '@/features/accounts/block-form';
+import { getBlocks } from '@/features/accounts/blocks';
 import { sendMessage } from '@/features/messages/actions';
 import { Live } from '@/features/messages/live';
 import { MessageForm } from '@/features/messages/message-form';
@@ -19,7 +21,8 @@ export default async function ConversationPage({ params }: PageProps<'/tin-nhan/
   if (!user?.displayName) redirect(signInPath(`/tin-nhan/${id}`));
   const found = await getConversation(id);
   if (!found) notFound();
-  const { conversation, messages } = found;
+  const { conversation, messages, canWrite } = found;
+  const blocked = (await getBlocks()).some((person) => person.id === conversation.otherId);
   const last = messages.at(-1);
   return (
     <div className="form-page page">
@@ -38,11 +41,17 @@ export default async function ConversationPage({ params }: PageProps<'/tin-nhan/
           </li>
         ))}
       </ol>
-      {conversation.listingId ? (
+      {canWrite ? (
         <MessageForm send={sendMessage.bind(null, id)} />
       ) : (
-        <p>{vi.chat.closed}</p>
+        <p>
+          {!conversation.listingId ? vi.chat.closed : blocked ? vi.block.done : vi.chat.stopped}
+        </p>
       )}
+      <div className="trouble">
+        <Link href={`/bao-cao/tin-nhan/${id}`}>{vi.report.links.conversation}</Link>
+        <BlockForm id={conversation.otherId} name={conversation.otherName} blocked={blocked} />
+      </div>
       {last && <Live id={id} last={last.id} />}
     </div>
   );

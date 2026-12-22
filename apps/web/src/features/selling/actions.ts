@@ -52,7 +52,8 @@ export async function submitListing(
     return { error: vi.systemDown };
   }
   if (status === 401) redirect(signInPath(`/do-cua-toi/${itemId}/ban`));
-  if (status === 403) redirect('/xac-minh');
+  // The account page says what is missing: the check, or that the account is suspended.
+  if (status === 403) redirect('/tai-khoan');
   if (status === 404) return { error: vi.items.gone };
   // 409 means it is already up, which its page shows.
   if (status !== 201 && status !== 409) {

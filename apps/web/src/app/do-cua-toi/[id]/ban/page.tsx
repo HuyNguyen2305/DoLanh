@@ -17,6 +17,7 @@ export default async function SellItemPage({ params }: PageProps<'/do-cua-toi/[i
   const { id } = await params;
   const user = await getUser();
   if (!user?.displayName) redirect(signInPath(`/do-cua-toi/${id}/ban`));
+  if (user.suspension) redirect('/tai-khoan');
   if (!user.verified) redirect('/xac-minh');
   const [item, listings] = await Promise.all([getItem(id), getOwnListings()]);
   if (!item) notFound();

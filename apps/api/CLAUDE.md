@@ -24,15 +24,15 @@ An endpoint for signed-in users embeds `accounts.SessionInput` and calls `accoun
 
 | Module | Tables | Uses |
 | --- | --- | --- |
-| accounts | users, login_codes, sessions, identity_checks | platform/identity, platform/notify |
+| accounts | users, login_codes, sessions, identity_checks, blocks | platform/identity, platform/notify |
 | items | items, coverages, item_files | accounts, platform/storage |
 | listings | listings | accounts, items, notifications |
 | notifications | notifications | accounts, items (only its error helper) |
 | messages | conversations, messages | accounts, items (only its errors), listings, notifications |
 | handovers | holds | accounts, items, listings, notifications |
-| moderation | reports, audit_log | accounts |
+| moderation | reports, audit_log | accounts, items (only its errors), listings, messages, handovers |
 
-Go does not allow import circles. If a new link would create one, define a small interface in the module that needs it.
+Go does not allow import circles. Nothing may use moderation, because it uses the others. If a new link would create a circle, define a small interface in the module that needs it.
 
 ## Tests
 

@@ -18,6 +18,14 @@ export function Live({ id, last }: { id: string; last: string }) {
     return () => clearInterval(timer);
   }, [router]);
 
+  // On a reload the browser would go back to the old place, sometimes after the scroll below.
+  useEffect(() => {
+    history.scrollRestoration = 'manual';
+    return () => {
+      history.scrollRestoration = 'auto';
+    };
+  }, []);
+
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
     void markConversationRead(id, last).then(() => window.dispatchEvent(new Event(newsReadEvent)));

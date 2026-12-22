@@ -21,6 +21,9 @@ export default async function AccountPage() {
     <div className="narrow page">
       <h1>{vi.hello(user.displayName)}</h1>
       <p>{user.phone}</p>
+      {user.suspension && (
+        <p className="status-down">{vi.report.youAreSuspended(user.suspension)}</p>
+      )}
       {user.verified ? (
         <p className="status-ok">{vi.verify.badge}</p>
       ) : (
@@ -37,10 +40,18 @@ export default async function AccountPage() {
       <p>
         <Link href="/tin-nhan">{vi.chat.title}</Link>
       </p>
+      <p>
+        <Link href="/da-chan">{vi.block.title}</Link>
+      </p>
       {user.role === 'admin' && (
-        <p>
-          <Link href="/quan-tri">{vi.review.title}</Link>
-        </p>
+        <>
+          <p>
+            <Link href="/quan-tri">{vi.review.title}</Link>
+          </p>
+          <p>
+            <Link href="/quan-tri/bao-cao">{vi.report.list}</Link>
+          </p>
+        </>
       )}
       <form action={signOut}>
         <button>{vi.signOut}</button>

@@ -75,3 +75,33 @@ UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL;
 
 -- name: ListContacts :many
 SELECT id, display_name, phone FROM users WHERE id = ANY (sqlc.arg(ids)::uuid[]);
+
+-- name: BlockUser :exec
+INSERT INTO blocks (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
+-- name: UnblockUser :exec
+DELETE FROM blocks WHERE blocker_id = $1 AND blocked_id = $2;
+
+-- name: ListBlocked :many
+SELECT users.id, users.display_name FROM blocks JOIN users ON users.id = blocked_id
+WHERE blocker_id = $1 ORDER BY blocks.created_at DESC;
+
+-- name: CheckContact :one
+SELECT
+    EXISTS (SELECT 1 FROM users WHERE id IN (sqlc.arg(a), sqlc.arg(b)) AND suspended_for IS NOT NULL) AS suspended,
+    EXISTS (
+        SELECT 1 FROM blocks
+        WHERE (blocker_id = sqlc.arg(a) AND blocked_id = sqlc.arg(b)) OR (blocker_id = sqlc.arg(b) AND blocked_id = sqlc.arg(a))
+    ) AS blocked;
+
+-- name: SuspendUser :execrows
+UPDATE users SET suspended_for = sqlc.arg(reason)::text WHERE id = sqlc.arg(id) AND role <> 'admin';
+
+-- name: RestoreUser :execrows
+UPDATE users SET suspended_for = NULL WHERE id = $1 AND suspended_for IS NOT NULL;
+
+-- name: ListSuspended :many
+SELECT * FROM users WHERE suspended_for IS NOT NULL ORDER BY display_name, id;
+
+-- name: ListUsers :many
+SELECT * FROM users WHERE id = ANY (sqlc.arg(ids)::uuid[]) ORDER BY id;

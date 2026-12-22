@@ -12,6 +12,46 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const blockUser = `-- name: BlockUser :exec
+INSERT INTO blocks (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING
+`
+
+type BlockUserParams struct {
+	BlockerID pgtype.UUID
+	BlockedID pgtype.UUID
+}
+
+func (q *Queries) BlockUser(ctx context.Context, arg BlockUserParams) error {
+	_, err := q.db.Exec(ctx, blockUser, arg.BlockerID, arg.BlockedID)
+	return err
+}
+
+const checkContact = `-- name: CheckContact :one
+SELECT
+    EXISTS (SELECT 1 FROM users WHERE id IN ($1, $2) AND suspended_for IS NOT NULL) AS suspended,
+    EXISTS (
+        SELECT 1 FROM blocks
+        WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1)
+    ) AS blocked
+`
+
+type CheckContactParams struct {
+	A pgtype.UUID
+	B pgtype.UUID
+}
+
+type CheckContactRow struct {
+	Suspended bool
+	Blocked   bool
+}
+
+func (q *Queries) CheckContact(ctx context.Context, arg CheckContactParams) (CheckContactRow, error) {
+	row := q.db.QueryRow(ctx, checkContact, arg.A, arg.B)
+	var i CheckContactRow
+	err := row.Scan(&i.Suspended, &i.Blocked)
+	return i, err
+}
+
 const countIdentityChecks = `-- name: CountIdentityChecks :one
 SELECT
     count(*) FILTER (WHERE result = 'pending' AND created_at > now() - interval '1 minute') AS running,
@@ -136,7 +176,7 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 const findOrCreateUser = `-- name: FindOrCreateUser :one
 INSERT INTO users (phone) VALUES ($1)
 ON CONFLICT (phone) DO UPDATE SET phone = excluded.phone
-RETURNING id, phone, display_name, role, created_at, verified_at
+RETURNING id, phone, display_name, role, created_at, verified_at, suspended_for
 `
 
 func (q *Queries) FindOrCreateUser(ctx context.Context, phone string) (User, error) {
@@ -149,6 +189,7 @@ func (q *Queries) FindOrCreateUser(ctx context.Context, phone string) (User, err
 		&i.Role,
 		&i.CreatedAt,
 		&i.VerifiedAt,
+		&i.SuspendedFor,
 	)
 	return i, err
 }
@@ -171,7 +212,7 @@ func (q *Queries) FinishIdentityCheck(ctx context.Context, arg FinishIdentityChe
 }
 
 const getSessionUser = `-- name: GetSessionUser :one
-SELECT users.id, users.phone, users.display_name, users.role, users.created_at, users.verified_at FROM sessions
+SELECT users.id, users.phone, users.display_name, users.role, users.created_at, users.verified_at, users.suspended_for FROM sessions
 JOIN users ON users.id = sessions.user_id
 WHERE sessions.token_hash = $1 AND sessions.expires_at > now()
 `
@@ -186,8 +227,39 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (User, e
 		&i.Role,
 		&i.CreatedAt,
 		&i.VerifiedAt,
+		&i.SuspendedFor,
 	)
 	return i, err
+}
+
+const listBlocked = `-- name: ListBlocked :many
+SELECT users.id, users.display_name FROM blocks JOIN users ON users.id = blocked_id
+WHERE blocker_id = $1 ORDER BY blocks.created_at DESC
+`
+
+type ListBlockedRow struct {
+	ID          pgtype.UUID
+	DisplayName pgtype.Text
+}
+
+func (q *Queries) ListBlocked(ctx context.Context, blockerID pgtype.UUID) ([]ListBlockedRow, error) {
+	rows, err := q.db.Query(ctx, listBlocked, blockerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListBlockedRow
+	for rows.Next() {
+		var i ListBlockedRow
+		if err := rows.Scan(&i.ID, &i.DisplayName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listContacts = `-- name: ListContacts :many
@@ -220,6 +292,70 @@ func (q *Queries) ListContacts(ctx context.Context, ids []pgtype.UUID) ([]ListCo
 	return items, nil
 }
 
+const listSuspended = `-- name: ListSuspended :many
+SELECT id, phone, display_name, role, created_at, verified_at, suspended_for FROM users WHERE suspended_for IS NOT NULL ORDER BY display_name, id
+`
+
+func (q *Queries) ListSuspended(ctx context.Context) ([]User, error) {
+	rows, err := q.db.Query(ctx, listSuspended)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.Phone,
+			&i.DisplayName,
+			&i.Role,
+			&i.CreatedAt,
+			&i.VerifiedAt,
+			&i.SuspendedFor,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listUsers = `-- name: ListUsers :many
+SELECT id, phone, display_name, role, created_at, verified_at, suspended_for FROM users WHERE id = ANY ($1::uuid[]) ORDER BY id
+`
+
+func (q *Queries) ListUsers(ctx context.Context, ids []pgtype.UUID) ([]User, error) {
+	rows, err := q.db.Query(ctx, listUsers, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.Phone,
+			&i.DisplayName,
+			&i.Role,
+			&i.CreatedAt,
+			&i.VerifiedAt,
+			&i.SuspendedFor,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockPhone = `-- name: LockPhone :exec
 SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 `
@@ -230,7 +366,7 @@ func (q *Queries) LockPhone(ctx context.Context, phone string) error {
 }
 
 const lockUser = `-- name: LockUser :one
-SELECT id, phone, display_name, role, created_at, verified_at FROM users WHERE id = $1 FOR UPDATE
+SELECT id, phone, display_name, role, created_at, verified_at, suspended_for FROM users WHERE id = $1 FOR UPDATE
 `
 
 func (q *Queries) LockUser(ctx context.Context, id pgtype.UUID) (User, error) {
@@ -243,6 +379,7 @@ func (q *Queries) LockUser(ctx context.Context, id pgtype.UUID) (User, error) {
 		&i.Role,
 		&i.CreatedAt,
 		&i.VerifiedAt,
+		&i.SuspendedFor,
 	)
 	return i, err
 }
@@ -256,8 +393,20 @@ func (q *Queries) MarkUserVerified(ctx context.Context, id pgtype.UUID) error {
 	return err
 }
 
+const restoreUser = `-- name: RestoreUser :execrows
+UPDATE users SET suspended_for = NULL WHERE id = $1 AND suspended_for IS NOT NULL
+`
+
+func (q *Queries) RestoreUser(ctx context.Context, id pgtype.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, restoreUser, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const setDisplayName = `-- name: SetDisplayName :one
-UPDATE users SET display_name = $2 WHERE id = $1 RETURNING id, phone, display_name, role, created_at, verified_at
+UPDATE users SET display_name = $2 WHERE id = $1 RETURNING id, phone, display_name, role, created_at, verified_at, suspended_for
 `
 
 type SetDisplayNameParams struct {
@@ -275,8 +424,26 @@ func (q *Queries) SetDisplayName(ctx context.Context, arg SetDisplayNameParams) 
 		&i.Role,
 		&i.CreatedAt,
 		&i.VerifiedAt,
+		&i.SuspendedFor,
 	)
 	return i, err
+}
+
+const suspendUser = `-- name: SuspendUser :execrows
+UPDATE users SET suspended_for = $1::text WHERE id = $2 AND role <> 'admin'
+`
+
+type SuspendUserParams struct {
+	Reason string
+	ID     pgtype.UUID
+}
+
+func (q *Queries) SuspendUser(ctx context.Context, arg SuspendUserParams) (int64, error) {
+	result, err := q.db.Exec(ctx, suspendUser, arg.Reason, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const tryLoginCode = `-- name: TryLoginCode :one
@@ -297,6 +464,20 @@ func (q *Queries) TryLoginCode(ctx context.Context, challengeHash []byte) (TryLo
 	var i TryLoginCodeRow
 	err := row.Scan(&i.Phone, &i.CodeHash)
 	return i, err
+}
+
+const unblockUser = `-- name: UnblockUser :exec
+DELETE FROM blocks WHERE blocker_id = $1 AND blocked_id = $2
+`
+
+type UnblockUserParams struct {
+	BlockerID pgtype.UUID
+	BlockedID pgtype.UUID
+}
+
+func (q *Queries) UnblockUser(ctx context.Context, arg UnblockUserParams) error {
+	_, err := q.db.Exec(ctx, unblockUser, arg.BlockerID, arg.BlockedID)
+	return err
 }
 
 const useLoginCode = `-- name: UseLoginCode :execrows

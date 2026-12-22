@@ -60,6 +60,8 @@ docker compose exec db psql -U dolanh dolanh -c "UPDATE users SET role = 'admin'
 
 Then open http://localhost:2305/quan-tri.
 
+Reports are decided at `/quan-tri/bao-cao`, which only admins can open.
+
 To try reserving you need two accounts, because the made-up sellers cannot sign in. Use a private window for the second one, with any other mobile number.
 
 If your `.env` is older than `.env.example`, copy any missing lines across.

@@ -118,6 +118,9 @@ func NewService(pool *pgxpool.Pool, accounts *accounts.Service, items *items.Ser
 
 // Submit puts an item up for review. It appears in public only after an admin approves it.
 func (s *Service) Submit(ctx context.Context, seller accounts.User, d Draft) (OwnListing, error) {
+	if seller.Suspension != "" {
+		return OwnListing{}, accounts.ErrSuspended
+	}
 	if !seller.Verified || seller.DisplayName == nil {
 		return OwnListing{}, ErrNotVerified
 	}

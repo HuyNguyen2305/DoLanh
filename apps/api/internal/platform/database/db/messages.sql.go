@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -75,6 +76,27 @@ func (q *Queries) CountStartedLastDay(ctx context.Context, buyerID pgtype.UUID) 
 	var count int64
 	err := row.Scan(&count)
 	return count, err
+}
+
+const getConversation = `-- name: GetConversation :one
+SELECT id, listing_id, seller_id, buyer_id, item_name, created_at, last_message_at, seller_read, buyer_read FROM conversations WHERE id = $1
+`
+
+func (q *Queries) GetConversation(ctx context.Context, id pgtype.UUID) (Conversation, error) {
+	row := q.db.QueryRow(ctx, getConversation, id)
+	var i Conversation
+	err := row.Scan(
+		&i.ID,
+		&i.ListingID,
+		&i.SellerID,
+		&i.BuyerID,
+		&i.ItemName,
+		&i.CreatedAt,
+		&i.LastMessageAt,
+		&i.SellerRead,
+		&i.BuyerRead,
+	)
+	return i, err
 }
 
 const hasUnreadAbout = `-- name: HasUnreadAbout :one
@@ -172,6 +194,42 @@ SELECT id, conversation_id, sender_id, body, sent_at FROM messages WHERE convers
 
 func (q *Queries) ListMessages(ctx context.Context, conversationID pgtype.UUID) ([]Message, error) {
 	rows, err := q.db.Query(ctx, listMessages, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Message
+	for rows.Next() {
+		var i Message
+		if err := rows.Scan(
+			&i.ID,
+			&i.ConversationID,
+			&i.SenderID,
+			&i.Body,
+			&i.SentAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMessagesUntil = `-- name: ListMessagesUntil :many
+SELECT id, conversation_id, sender_id, body, sent_at FROM messages WHERE conversation_id = $1 AND sent_at <= $2 ORDER BY id DESC LIMIT 200
+`
+
+type ListMessagesUntilParams struct {
+	ConversationID pgtype.UUID
+	SentAt         time.Time
+}
+
+// For an admin: only what was said before the report.
+func (q *Queries) ListMessagesUntil(ctx context.Context, arg ListMessagesUntilParams) ([]Message, error) {
+	rows, err := q.db.Query(ctx, listMessagesUntil, arg.ConversationID, arg.SentAt)
 	if err != nil {
 		return nil, err
 	}

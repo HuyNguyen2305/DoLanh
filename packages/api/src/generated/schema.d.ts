@@ -38,6 +38,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what was reported and not decided yet */
+        get: operations["list-reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a report and what it is about. Reading a conversation is logged */
+        get: operations["get-report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Act on a report and close it, with every other one about the same thing */
+        post: operations["decide-report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/suspended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the suspended accounts */
+        get: operations["list-suspended"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/suspended/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End a suspension */
+        delete: operations["restore-user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/codes": {
         parameters: {
             query?: never;
@@ -435,6 +520,41 @@ export interface paths {
         patch: operations["update-me"];
         trace?: never;
     };
+    "/me/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the people I blocked */
+        get: operations["list-my-blocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blocks/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Stop someone from writing to me or reserving from me */
+        put: operations["block-user"];
+        post?: never;
+        /** Take a block back */
+        delete: operations["unblock-user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/conversations": {
         parameters: {
             query?: never;
@@ -554,6 +674,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the admins about a listing, a conversation or a hold */
+        post: operations["report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -567,6 +704,36 @@ export interface components {
             readonly $schema?: string;
             /** @description Shown only to this buyer, while the hold lasts */
             address: string;
+        };
+        BlocksOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/BlocksOutputBody.json
+             */
+            readonly $schema?: string;
+            people: components["schemas"]["Person"][];
+        };
+        Case: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Case.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            about: "listing" | "conversation" | "hold";
+            complaints: components["schemas"]["Complaint"][];
+            /** @description Only for a reported hold */
+            hold?: components["schemas"]["Facts"];
+            itemName: string;
+            /** @description Missing once the item was deleted */
+            listing?: components["schemas"]["OwnListing"];
+            /** @description Only for a reported conversation, up to the moment of the last report */
+            messages?: components["schemas"]["Said"][] | null;
+            people: components["schemas"]["Party"][];
+            /** @description Which of the people sells. Missing when a reported hold was deleted with its item */
+            sellerId?: string;
         };
         CheckOutputBody: {
             /**
@@ -588,6 +755,17 @@ export interface components {
             /** @description Present this together with the code */
             challenge: string;
         };
+        Complaint: {
+            /** Format: date-time */
+            createdAt: string;
+            note?: string;
+            /** @enum {string} */
+            reason: "scam" | "wrong_info" | "prohibited" | "abuse" | "handover" | "other";
+            /** Format: uuid */
+            reporterId: string;
+            /** Format: uuid */
+            subjectId: string;
+        };
         Conversation: {
             /** Format: uuid */
             id: string;
@@ -600,6 +778,11 @@ export interface components {
              * @description Missing once the item was deleted, which closes the conversation
              */
             listingId?: string;
+            /**
+             * Format: uuid
+             * @description For blocking them
+             */
+            otherId: string;
             otherName: string;
             /**
              * @description What the signed-in user is
@@ -615,6 +798,8 @@ export interface components {
              * @example https://example.com/schemas/ConversationOutputBody.json
              */
             readonly $schema?: string;
+            /** @description False when the item was deleted, or one of the two blocked the other or is suspended */
+            canWrite: boolean;
             conversation: components["schemas"]["Conversation"];
             /** @description The latest 200, oldest first */
             messages: components["schemas"]["Message"][];
@@ -629,6 +814,26 @@ export interface components {
             startsOn?: string;
             /** @description The owner checked that it passes to the next owner */
             transferable: boolean;
+        };
+        Decision: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Decision.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description dismiss changes nothing
+             * @enum {string}
+             */
+            action: "dismiss" | "take_down" | "complete_hold" | "cancel_hold";
+            /** @description Why. Needed unless nothing changes. The seller or the suspended person reads it */
+            note?: string;
+            /**
+             * Format: uuid
+             * @description Also suspend this person, one of those in the case
+             */
+            suspend?: string;
         };
         Details: {
             /**
@@ -725,6 +930,16 @@ export interface components {
              */
             type: string;
         };
+        Facts: {
+            buyerConfirmed: boolean;
+            /** Format: date-time */
+            pickupAt: string;
+            /** Format: int64 */
+            price: number;
+            sellerConfirmed: boolean;
+            /** @enum {string} */
+            status: "requested" | "accepted" | "declined" | "cancelled" | "expired" | "completed";
+        };
         File: {
             /**
              * Format: uri
@@ -777,6 +992,11 @@ export interface components {
             /** Format: uuid */
             listingId: string;
             otherConfirmed: boolean;
+            /**
+             * Format: uuid
+             * @description For blocking them
+             */
+            otherId: string;
             otherName: string;
             /** @description Only while the hold is accepted */
             otherPhone?: string;
@@ -908,6 +1128,25 @@ export interface components {
             /** @description Plain text, 1 to 1000 characters */
             body: string;
         };
+        NewReport: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/NewReport.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            about: "listing" | "conversation" | "hold";
+            /** @description What happened, up to 1000 characters. Needed for a hold and for the reason other */
+            note?: string;
+            /** @enum {string} */
+            reason: "scam" | "wrong_info" | "prohibited" | "abuse" | "handover" | "other";
+            /**
+             * Format: uuid
+             * @description The listing, conversation or hold
+             */
+            targetId: string;
+        };
         Notification: {
             /** Format: date-time */
             createdAt: string;
@@ -915,7 +1154,7 @@ export interface components {
             id: string;
             itemName: string;
             /** @enum {string} */
-            kind: "listing_approved" | "listing_rejected" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received";
+            kind: "listing_approved" | "listing_rejected" | "listing_removed" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received";
             read: boolean;
         };
         OwnListing: {
@@ -977,6 +1216,26 @@ export interface components {
             kind: "receipt" | "warranty" | "insurance" | "manual" | "other";
             name: string;
         };
+        Party: {
+            /** @description Cannot be suspended */
+            admin: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            phone: string;
+            /**
+             * Format: int64
+             * @description How many reports were ever made about them
+             */
+            reports: number;
+            /** @description Why they are suspended */
+            suspension?: string;
+        };
+        Person: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         PublicCoverage: {
             endsOn: string;
             provider: string;
@@ -1027,6 +1286,16 @@ export interface components {
              */
             upTo: string;
         };
+        ReportsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ReportsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description At most 100, the longest waiting first */
+            reports: components["schemas"]["Summary"][];
+        };
         "Request-codeRequest": {
             /**
              * Format: uri
@@ -1056,6 +1325,12 @@ export interface components {
             approve: boolean;
             /** @description Why it is rejected. The seller reads this */
             note?: string;
+        };
+        Said: {
+            body: string;
+            bySeller: boolean;
+            /** Format: date-time */
+            sentAt: string;
         };
         Session: {
             /**
@@ -1088,6 +1363,36 @@ export interface components {
             readonly $schema?: string;
             /** Format: uuid */
             conversationId: string;
+        };
+        Summary: {
+            /** @enum {string} */
+            about: "listing" | "conversation" | "hold";
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description The oldest open report about it
+             */
+            id: string;
+            itemName: string;
+            /** @enum {string} */
+            reason: "scam" | "wrong_info" | "prohibited" | "abuse" | "handover" | "other";
+            /**
+             * Format: int64
+             * @description How many people reported it
+             */
+            reports: number;
+            /** @description Who it is about */
+            subjectName: string;
+        };
+        SuspendedOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SuspendedOutputBody.json
+             */
+            readonly $schema?: string;
+            people: components["schemas"]["Party"][];
         };
         UnreadOutputBody: {
             /**
@@ -1122,6 +1427,8 @@ export interface components {
             phone: string;
             /** @enum {string} */
             role: "user" | "admin";
+            /** @description Why the account may not sell, reserve or write. Missing for everyone else */
+            suspension?: string;
             /** @description Passed an identity check, so may publish */
             verified: boolean;
         };
@@ -1241,6 +1548,328 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportsOutputBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Case"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "decide-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-suspended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspendedOutputBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "restore-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1488,6 +2117,15 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3075,6 +3713,165 @@ export interface operations {
             };
         };
     };
+    "list-my-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlocksOutputBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "block-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "unblock-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-my-conversations": {
         parameters: {
             query?: never;
@@ -3415,6 +4212,91 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewReport"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

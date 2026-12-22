@@ -11,6 +11,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/listings"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/messages"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/moderation"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/identity"
@@ -24,6 +25,8 @@ func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provide
 	things := items.NewService(pool, users, files)
 	news := notifications.NewService(pool, users)
 	shop := listings.NewService(pool, users, things, news)
-	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, news.Routes, handovers.NewService(pool, users, shop, news).Routes,
-		messages.NewService(pool, users, shop, news).Routes)
+	holds := handovers.NewService(pool, users, shop, news)
+	chats := messages.NewService(pool, users, shop, news)
+	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, news.Routes, holds.Routes, chats.Routes,
+		moderation.NewService(pool, users, shop, holds, chats).Routes)
 }
