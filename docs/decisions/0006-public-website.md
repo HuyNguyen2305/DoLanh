@@ -12,7 +12,7 @@
 | Sell        | `/dang-ban`  | sign-in and verification   |
 | Account     | `/tai-khoan` | sign-in                    |
 
-- **Search** ignores Vietnamese marks, so `tu lanh` finds `Tủ lạnh`. Filters live in the address, so results can be shared.
+- **Search** ignores Vietnamese marks, so `tu lanh` finds `Tủ lạnh`. Filters live in the address, so results can be shared. Each choice is a link and applies at once, so there is no apply button.
 - **Saved items** are kept in a cookie on the device, at most 50.
 - **Exact addresses and papers** are never shown to guests. Only the ward and city are.
 

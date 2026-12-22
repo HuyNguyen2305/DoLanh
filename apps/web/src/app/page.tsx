@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { CategoryLinks, FilterForm } from '@/features/listings/filter-form';
+import { CategoryLinks, FilterBar } from '@/features/listings/filter-bar';
 import { ListingGrid } from '@/features/listings/listing-grid';
 import { filtersHref, findListings, parseFilters } from '@/features/listings/listings';
 import { RecordPreview } from '@/features/listings/record-preview';
@@ -36,16 +35,7 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
       <section className="wrap results" id="mon-do">
         <ResultsHeading>{searching ? vi.search.results(filters.q) : vi.home.newest}</ResultsHeading>
         <CategoryLinks filters={filters} />
-        <FilterForm filters={filters} />
-        <p role="status">
-          {vi.search.count(listings.length)}
-          {searching && (
-            <>
-              {' '}
-              <Link href="/">{vi.search.clear}</Link>
-            </>
-          )}
-        </p>
+        <FilterBar filters={filters} count={listings.length} />
         {listings.length > 0 ? (
           <ListingGrid listings={listings} savedIds={savedIds} />
         ) : (

@@ -372,6 +372,20 @@ main {
   }
 }
 
+/* A filter was chosen and its results are loading. Fast answers never dim. */
+.results > * {
+  transition: opacity 150ms ease;
+}
+
+.results:has([data-pending='true']) {
+  pointer-events: none;
+}
+
+.results:has([data-pending='true']) > * {
+  opacity: 0.5;
+  transition-delay: 150ms;
+}
+
 /* Footer */
 .site-footer {
   color: #d6e4db;

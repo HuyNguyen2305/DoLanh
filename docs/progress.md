@@ -11,6 +11,7 @@
 - 2026-12-22: seller verification with a fake identity service, in the API and on the website. The foundation and sign-in are merged into `main`.
 - 2026-12-22: public website for guests: browse, search, filter, item page, saved items, sharing, and sign-in only when reserving or selling. The items are samples.
 - 2026-12-22: redesigned the website with a full header and footer, a logo, an introduction and "how it works".
+- 2026-12-22: item cards of one size, and new filter menus that apply a choice at once.
 
 ## Next
 

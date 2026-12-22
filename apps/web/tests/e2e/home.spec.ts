@@ -37,7 +37,38 @@ test('filters narrow the list and can be cleared', async ({ page }) => {
   await expect(page.getByText(vi.search.empty)).toBeVisible();
   await page.getByRole('link', { name: vi.search.clear }).click();
   await expect(page.getByText(vi.search.count(8))).toBeVisible();
-  await expect(page.getByLabel(vi.search.price)).toHaveValue('');
+  await expect(page.locator('summary', { hasText: vi.search.anyPrice })).toBeVisible();
+});
+
+test('the filter menus apply a choice at once and close', async ({ page }) => {
+  await page.goto('/');
+  const price = page.locator('summary', { hasText: vi.search.price }).first();
+  const option = page.getByRole('link', { name: vi.search.upTo(5) });
+
+  await price.click();
+  await expect(option).toBeVisible();
+  await page.getByRole('heading', { name: vi.home.newest }).click();
+  await expect(option).toBeHidden();
+
+  // By keyboard: Escape closes and returns to the button, Enter chooses.
+  await price.focus();
+  await page.keyboard.press('Enter');
+  await expect(option).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(option).toBeHidden();
+  await expect(price).toBeFocused();
+  await page.keyboard.press('Enter');
+  await option.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/?gia=5000000');
+  await expect(option).toBeHidden();
+  await expect(price).toContainText(vi.search.upTo(5));
+
+  await page.locator('summary', { hasText: vi.search.sort }).click();
+  await page.getByRole('link', { name: vi.search.sorts['gia-tang'] }).click();
+  await page.getByRole('link', { name: vi.search.warranty, exact: true }).click();
+  await expect(page).toHaveURL('/?gia=5000000&bao-hanh=1&sap-xep=gia-tang');
+  await expect(page.locator('main li h2').first()).toHaveText('Ghế làm việc lưng lưới');
 });
 
 test('reserving asks for sign-in and returns to the same item', async ({ page }) => {
