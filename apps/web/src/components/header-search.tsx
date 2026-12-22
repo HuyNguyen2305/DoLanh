@@ -6,11 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { vi } from '@/messages/vi';
 
 export function HeaderSearch() {
-  return <SearchField query={useSearchParams().get('q') ?? ''} />;
-}
-
-/** Also shown on its own while the address is not known yet. */
-export function SearchField({ query = '' }: { query?: string }) {
+  const query = useSearchParams().get('q') ?? '';
   return (
     // The key refills the field when the address changes.
     <Form action="/" className="header-search" role="search" key={query}>

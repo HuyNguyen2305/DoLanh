@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { HeaderSearch, SearchField } from '@/components/header-search';
+import { HeaderSearch } from '@/components/header-search';
 import { Logo } from '@/components/logo';
 import { SiteNav } from '@/components/site-nav';
 import { getSavedIds } from '@/features/listings/saved';
@@ -18,9 +18,8 @@ export async function SiteHeader() {
       <header className="site-header">
         <div className="wrap">
           <Logo />
-          <Suspense fallback={<SearchField />}>
-            <HeaderSearch />
-          </Suspense>
+          {/* Not in a Suspense: its stand-in would be swapped out while someone types in it. */}
+          <HeaderSearch />
           {/* The rest of the page must not wait for the account. */}
           <Suspense fallback={<SiteNav savedCount={savedCount} />}>
             <AccountNav savedCount={savedCount} />
