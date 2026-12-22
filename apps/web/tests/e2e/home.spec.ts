@@ -3,7 +3,9 @@ import { vi } from '../../src/messages/vi';
 import { newPhone, signIn } from './helpers';
 
 test('a guest searches, opens, saves and finds an item again', async ({ page }) => {
-  await page.goto('/');
+  const sent = await (await page.goto('/'))!.text();
+  // A second one would replace the first while someone types in it.
+  expect(sent.match(/type="search"/g)).toHaveLength(1);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.getByText(vi.trial)).toBeVisible();
 

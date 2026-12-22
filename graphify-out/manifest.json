@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "apps/web/tests/e2e/home.spec.ts": {
-    "mtime": 1797928589.19733,
-    "seen": 1797929127.6823905,
-    "ast_hash": "04bf283a896250183431fd67d9122050",
+    "mtime": 1797935921.094072,
+    "seen": 1797936262.532636,
+    "ast_hash": "fd2beef87f892db549a5606ebe5e850d",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/site-header.tsx": {
-    "mtime": 1797927409.317064,
-    "seen": 1797927988.3903618,
-    "ast_hash": "42dbba293e6766dedaf54f56096dfc2c",
+    "mtime": 1797935920.9716296,
+    "seen": 1797936262.532636,
+    "ast_hash": "f9825fe9b40baf01b43565f5f6309a60",
     "semantic_hash": ""
   },
   "apps/web/src/app/tai-khoan/page.tsx": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/header-search.tsx": {
-    "mtime": 1797923363.286237,
-    "seen": 1797923560.8696551,
-    "ast_hash": "92e7ca24fa81404176a6b6fe28140681",
+    "mtime": 1797935920.957628,
+    "seen": 1797936262.532636,
+    "ast_hash": "e1f4f0d77d0e70fc20d7d176bb1ac4b3",
     "semantic_hash": ""
   },
   "apps/web/src/components/logo.tsx": {
