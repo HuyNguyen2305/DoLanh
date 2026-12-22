@@ -114,6 +114,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  grid-auto-rows: 1fr;
   gap: 2.25rem 1.5rem;
   margin: 1.25rem 0 0;
   padding: 0;
@@ -130,7 +131,13 @@
   margin: 0;
 }
 
+/* Always two lines, so every card has the same size. The item page shows the full title. */
 .card h2 {
+  display: -webkit-box;
+  height: 2.9em;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   margin: 0.75rem 0 0.25rem;
   font-size: 1rem;
   font-weight: 600;

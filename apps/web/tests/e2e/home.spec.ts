@@ -76,6 +76,21 @@ test('an unknown item is a proper "not found"', async ({ page }) => {
   await expect(page.getByRole('heading', { name: vi.notFound.title })).toBeVisible();
 });
 
+test('all item cards have the same size', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.locator('main li:has(h2)').evaluateAll((cards) =>
+      cards.map((card) => {
+        const { width, height } = card.getBoundingClientRect();
+        return `${Math.round(width)}x${Math.round(height)}`;
+      }),
+    );
+    expect(sizes).toHaveLength(8);
+    expect(new Set(sizes).size, `${width}px: ${sizes}`).toBe(1);
+  }
+});
+
 test('nothing sticks out sideways', async ({ page }) => {
   for (const path of ['/', '/do/ban-an-4-ghe', '/da-luu', '/dang-nhap']) {
     await page.goto(path);

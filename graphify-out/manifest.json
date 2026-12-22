@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "apps/web/tests/e2e/home.spec.ts": {
-    "mtime": 1797923363.9210072,
-    "seen": 1797923560.8696551,
-    "ast_hash": "cdfdaefd7bbc17d1e19deaf680a75f63",
+    "mtime": 1797923697.270158,
+    "seen": 1797923772.1371734,
+    "ast_hash": "3e17aca08b7065a702555bfe903433da",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
