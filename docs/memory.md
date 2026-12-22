@@ -7,7 +7,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Name: Đồ Lành. In code: `dolanh`.
 - Sellers are landlords with furniture that a new tenant or buyer does not want.
 - An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
-- The first version covers one city, with listings, messages and payment in person.
+- The first version covers Ho Chi Minh City, with listings, messages and payment in person.
 - The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Messaging a seller also needs an account.
 - The website design was approved on 2026-12-22. New pages should match it.
 
@@ -19,6 +19,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Sellers must pass one identity check before publishing. The service is a fake until one is chosen. See [seller verification](decisions/0005-seller-verification.md).
 - Anyone signed in can record items, and only the owner sees them. See [item records](decisions/0007-item-records.md).
 - Photos lose their hidden location when uploaded. Papers are private. Files are on the local disk until a host is chosen. See [photos and papers](decisions/0008-photos-and-papers.md).
+- An admin approves every listing before it appears, and a listed item cannot change. See [listings](decisions/0009-listings.md).
 
 ## Working style
 

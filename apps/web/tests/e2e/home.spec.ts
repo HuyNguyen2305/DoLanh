@@ -5,7 +5,7 @@ import { newPhone, signIn } from './helpers';
 test('a guest searches, opens, saves and finds an item again', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByText(vi.listing.sample)).toBeVisible();
+  await expect(page.getByText(vi.trial)).toBeVisible();
 
   await page.getByLabel(vi.search.label).fill('tu lanh');
   await page.getByRole('button', { name: vi.search.submit, exact: true }).click();
@@ -36,7 +36,9 @@ test('filters narrow the list and can be cleared', async ({ page }) => {
   await expect(page).toHaveURL('/?loai=sofa&gia=5000000');
   await expect(page.getByText(vi.search.empty)).toBeVisible();
   await page.getByRole('link', { name: vi.search.clear }).click();
-  await expect(page.getByText(vi.search.count(8))).toBeVisible();
+  await expect(page).toHaveURL('/');
+  // Other tests add listings meanwhile, so at least the eight made-up ones.
+  await expect.poll(() => page.locator('main li:has(h2)').count()).toBeGreaterThanOrEqual(8);
   await expect(page.locator('summary', { hasText: vi.search.anyPrice })).toBeVisible();
 });
 
@@ -72,12 +74,12 @@ test('the filter menus apply a choice at once and close', async ({ page }) => {
 });
 
 test('reserving asks for sign-in and returns to the same item', async ({ page }) => {
-  await page.goto('/do/sofa-vai-3-cho');
+  await page.goto('/do/00000000-0000-4000-8000-000000000001');
   await page.getByRole('link', { name: vi.listing.reserve }).click();
   await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
   await signIn(page, newPhone(), 'Chị Mai', page.url());
-  await expect(page).toHaveURL('/do/sofa-vai-3-cho?giu=1');
-  await expect(page.getByText(vi.listing.reserveSample)).toBeVisible();
+  await expect(page).toHaveURL('/do/00000000-0000-4000-8000-000000000001?giu=1');
+  await expect(page.getByText(vi.listing.reserveSoon)).toBeVisible();
 });
 
 test('selling leads through sign-in and verification', async ({ page }) => {
@@ -87,7 +89,7 @@ test('selling leads through sign-in and verification', async ({ page }) => {
   await expect(page.getByText(vi.verify.done)).toBeVisible();
   const menu = page.getByRole('navigation', { name: vi.nav.label });
   await menu.getByRole('link', { name: vi.nav.sell }).click();
-  await expect(page.getByText(vi.sellSoon)).toBeVisible();
+  await expect(page.getByText(vi.items.sellHint)).toBeVisible();
 });
 
 test('every link in the footer leads somewhere', async ({ page, request }) => {
@@ -102,8 +104,10 @@ test('every link in the footer leads somewhere', async ({ page, request }) => {
 });
 
 test('an unknown item is a proper "not found"', async ({ page }) => {
-  const response = await page.goto('/do/khong-co');
-  expect(response?.status()).toBe(404);
+  for (const id of ['khong-co', '00000000-0000-4000-8000-999999999999']) {
+    const response = await page.goto(`/do/${id}`);
+    expect(response?.status()).toBe(404);
+  }
   await expect(page.getByRole('heading', { name: vi.notFound.title })).toBeVisible();
 });
 
@@ -117,13 +121,13 @@ test('all item cards have the same size', async ({ page }) => {
         return `${Math.round(width)}x${Math.round(height)}`;
       }),
     );
-    expect(sizes).toHaveLength(8);
+    expect(sizes.length).toBeGreaterThanOrEqual(8);
     expect(new Set(sizes).size, `${width}px: ${sizes}`).toBe(1);
   }
 });
 
 test('nothing sticks out sideways', async ({ page }) => {
-  for (const path of ['/', '/do/ban-an-4-ghe', '/da-luu', '/dang-nhap']) {
+  for (const path of ['/', '/do/00000000-0000-4000-8000-000000000005', '/da-luu', '/dang-nhap']) {
     await page.goto(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(extra, path).toBeLessThanOrEqual(0);

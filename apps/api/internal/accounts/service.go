@@ -118,6 +118,11 @@ func (s *Service) SetName(ctx context.Context, userID, name string) (User, error
 	return s.store.setName(ctx, userID, name)
 }
 
+// Names returns the display names of these users. Someone without a name is left out.
+func (s *Service) Names(ctx context.Context, ids []string) (map[string]string, error) {
+	return s.store.names(ctx, ids)
+}
+
 func hash(s string) []byte {
 	sum := sha256.Sum256([]byte(s))
 	return sum[:]

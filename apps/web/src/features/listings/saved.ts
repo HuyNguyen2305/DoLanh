@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 
 const cookieName = 'saved';
 const maxSaved = 50; // A cookie holds about 4,000 characters.
-const validId = /^[a-z0-9-]{1,64}$/;
+const validId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** Ids saved on this device, newest first. Works without an account. */
 export async function getSavedIds(): Promise<string[]> {

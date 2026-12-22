@@ -26,42 +26,59 @@ func (s store) list(ctx context.Context, ownerID, id string) ([]Item, error) {
 			return nil, err
 		}
 	}
-	items := []Item{}
-	// One snapshot, so an edit between the two reads cannot mix old and new.
+	var items []Item
+	// One snapshot, so an edit between the reads cannot mix old and new.
 	err = pgx.BeginTxFunc(ctx, s.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		q := db.New(tx)
-		rows, err := q.ListItems(ctx, db.ListItemsParams{OwnerID: owner, ID: only})
-		if err != nil {
-			return err
-		}
-		coverages, err := q.ListCoverages(ctx, db.ListCoveragesParams{OwnerID: owner, ID: only})
-		if err != nil {
-			return err
-		}
-		files, err := q.ListFiles(ctx, db.ListFilesParams{OwnerID: owner, ID: only})
-		if err != nil {
-			return err
-		}
-		position := map[pgtype.UUID]int{}
-		for i, row := range rows {
-			position[row.ID] = i
-			items = append(items, toItem(row))
-		}
-		for _, c := range coverages {
-			item := &items[position[c.ItemID]]
-			if c.Kind == "warranty" {
-				item.Warranty = toCoverage(c)
-			} else {
-				item.Insurance = toCoverage(c)
-			}
-		}
-		for _, f := range files {
-			item := &items[position[f.ItemID]]
-			item.Files = append(item.Files, toFile(f))
-		}
-		return nil
+		items, err = readItems(ctx, db.New(tx), owner, only)
+		return err
 	})
 	return items, err
+}
+
+func readItems(ctx context.Context, q *db.Queries, owner, only pgtype.UUID) ([]Item, error) {
+	rows, err := q.ListItems(ctx, db.ListItemsParams{OwnerID: owner, ID: only})
+	if err != nil {
+		return nil, err
+	}
+	coverages, err := q.ListCoverages(ctx, db.ListCoveragesParams{OwnerID: owner, ID: only})
+	if err != nil {
+		return nil, err
+	}
+	files, err := q.ListFiles(ctx, db.ListFilesParams{OwnerID: owner, ID: only})
+	if err != nil {
+		return nil, err
+	}
+	items := []Item{}
+	position := map[pgtype.UUID]int{}
+	for i, row := range rows {
+		position[row.ID] = i
+		items = append(items, toItem(row))
+	}
+	for _, c := range coverages {
+		item := &items[position[c.ItemID]]
+		if c.Kind == "warranty" {
+			item.Warranty = toCoverage(c)
+		} else {
+			item.Insurance = toCoverage(c)
+		}
+	}
+	for _, f := range files {
+		item := &items[position[f.ItemID]]
+		item.Files = append(item.Files, toFile(f))
+	}
+	return items, nil
+}
+
+// lockUnlisted holds an item still and refuses if it is not the owner's or is for sale.
+func lockUnlisted(ctx context.Context, q *db.Queries, id, owner pgtype.UUID) error {
+	row, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner})
+	if err != nil {
+		return notFound(err)
+	}
+	if row.Listed {
+		return ErrListed
+	}
+	return nil
 }
 
 func (s store) create(ctx context.Context, ownerID string, d Details) (string, error) {
@@ -100,16 +117,16 @@ func (s store) update(ctx context.Context, ownerID, itemID string, d Details) er
 	}
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
-		n, err := q.UpdateItem(ctx, db.UpdateItemParams{
+		if err := lockUnlisted(ctx, q, id, owner); err != nil {
+			return err
+		}
+		_, err := q.UpdateItem(ctx, db.UpdateItemParams{
 			ID: id, OwnerID: owner, Category: d.Category, Name: d.Name,
 			Brand: toText(d.Brand), Model: toText(d.Model), Size: toText(d.Size), Material: toText(d.Material),
 			PurchasedOn: toDate(d.PurchasedOn), PurchaseTime: toTime(d.PurchaseTime), PricePaid: d.PricePaid,
 		})
 		if err != nil {
 			return err
-		}
-		if n == 0 {
-			return ErrNotFound
 		}
 		if err := q.DeleteCoverages(ctx, id); err != nil {
 			return err
@@ -127,8 +144,8 @@ func (s store) delete(ctx context.Context, ownerID, itemID string) (keys []strin
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// The lock keeps an upload from adding a file that nobody would then delete.
-		if _, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner}); err != nil {
-			return notFound(err)
+		if err := lockUnlisted(ctx, q, id, owner); err != nil {
+			return err
 		}
 		if keys, err = q.DeleteItemFiles(ctx, id); err != nil {
 			return err
@@ -148,8 +165,8 @@ func (s store) addFile(ctx context.Context, ownerID, itemID string, f File) (str
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// One upload per item at a time, or parallel ones would all pass the count.
-		if _, err := q.LockItem(ctx, db.LockItemParams{ID: item, OwnerID: owner}); err != nil {
-			return notFound(err)
+		if err := lockUnlisted(ctx, q, item, owner); err != nil {
+			return err
 		}
 		n, err := q.CountFiles(ctx, item)
 		if err != nil {
@@ -189,8 +206,16 @@ func (s store) deleteFile(ctx context.Context, ownerID, itemID, fileID string) (
 	if err != nil {
 		return "", err
 	}
-	key, err := db.New(s.pool).DeleteFile(ctx, db.DeleteFileParams{ID: id, ID_2: item, OwnerID: owner})
-	return key, notFound(err)
+	var key string
+	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		if err := lockUnlisted(ctx, q, item, owner); err != nil {
+			return err
+		}
+		key, err = q.DeleteFile(ctx, db.DeleteFileParams{ID: id, ID_2: item, OwnerID: owner})
+		return notFound(err)
+	})
+	return key, err
 }
 
 // notFound explains a missing row and passes on any other error.
@@ -218,7 +243,7 @@ func createCoverages(ctx context.Context, q *db.Queries, itemID pgtype.UUID, d D
 }
 
 func toItem(row db.Item) Item {
-	item := Item{ID: row.ID.String(), Files: []File{}, Details: Details{
+	item := Item{ID: row.ID.String(), Listed: row.Listed, Files: []File{}, Details: Details{
 		Category: row.Category, Name: row.Name, Brand: row.Brand.String, Model: row.Model.String,
 		Size: row.Size.String, Material: row.Material.String,
 		PurchasedOn: row.PurchasedOn.Time.Format(time.DateOnly), PricePaid: row.PricePaid,

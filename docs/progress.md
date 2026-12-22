@@ -14,16 +14,16 @@
 - 2026-12-22: item cards of one size, and new filter menus that apply a choice at once.
 - 2026-12-22: item records: purchase, warranty and insurance, in the API and on the website under "Đồ của tôi".
 - 2026-12-22: photos and papers for items, kept on the local disk for now.
+- 2026-12-22: listings: sell an item, review by an admin, search in the database, and real items in the shop instead of samples.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
-2. Check demand: ask 5 to 10 landlords whether they would use this, and which city they are in.
-3. Continue accounts and items: listings, which replace the sample items on the website.
+2. Check demand: ask 5 to 10 landlords whether they would use this.
+3. Reserving: hold an item, agree on a pickup time, and share the address. Then messages, and telling sellers when a listing is approved.
 
 ## Blocked or waiting
 
-- First city
 - Company and registration
 - Identity-check provider
 - Zalo and SMS accounts for sign-in codes. Before connecting them, add limits per visitor and a daily total.

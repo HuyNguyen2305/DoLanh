@@ -2,13 +2,13 @@ import { MapPin, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Facts, Gallery } from '@/features/listings/facts';
 import styles from '@/features/listings/listings.module.css';
 import { categoryHref, getListing } from '@/features/listings/listings';
 import { Photo } from '@/features/listings/photo';
 import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
-import { Timeline } from '@/features/listings/timeline';
 import { formatDate, formatDong } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getViewer } from '@/lib/session';
@@ -21,7 +21,13 @@ export async function generateMetadata({ params }: PageProps<'/do/[id]'>): Promi
   return {
     title: listing.title,
     description,
-    openGraph: { title: listing.title, description, locale: 'vi_VN', siteName: vi.name },
+    openGraph: {
+      title: listing.title,
+      description,
+      locale: 'vi_VN',
+      siteName: vi.name,
+      images: listing.photos.slice(0, 1),
+    },
   };
 }
 
@@ -35,27 +41,10 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
   if (reserving) {
     const viewer = await getViewer();
     if (viewer === null) redirect(signInPath(reservePath));
-    reserveMessage = viewer ? vi.listing.reserveSample : vi.systemDown;
+    reserveMessage = viewer ? vi.listing.reserveSoon : vi.systemDown;
   }
 
   const saved = (await getSavedIds()).includes(listing.id);
-  const { insurance } = listing;
-  const facts = [
-    [vi.facts.condition, listing.condition],
-    [vi.facts.brand, listing.brand],
-    [vi.facts.size, listing.size],
-    [vi.facts.material, listing.material],
-    [vi.facts.pricePaid, formatDong(listing.pricePaid)],
-    [
-      vi.facts.insurance,
-      insurance && insurance.endsAt > new Date()
-        ? vi.listing.coverage(insurance.provider, formatDate(insurance.endsAt))
-        : vi.facts.none,
-    ],
-    [vi.facts.papers, listing.papers.join(', ') || vi.facts.none],
-    [vi.facts.flaws, listing.flaws ?? vi.facts.noFlaws],
-  ].filter(([, value]) => value);
-
   return (
     <div className="wrap">
       <nav aria-label={vi.listing.path} className="breadcrumb">
@@ -63,7 +52,11 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
         <Link href={categoryHref(listing.category)}>{vi.categories[listing.category]}</Link>
       </nav>
       <article className={styles.detail}>
-        <Photo category={listing.category} caption={vi.listing.noPhoto} />
+        {listing.photos.length > 0 ? (
+          <Gallery listing={listing} />
+        ) : (
+          <Photo category={listing.category} caption={vi.listing.noPhoto} />
+        )}
         <div>
           <h1>{listing.title}</h1>
           <p className={styles.detailPrice}>{formatDong(listing.price)}</p>
@@ -72,9 +65,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
             {listing.ward}, {listing.city}
           </p>
           <p className={styles.meta}>{vi.listing.addressLater}</p>
-          {listing.mustGoBy && (
-            <p className={styles.deadline}>{vi.listing.mustGoBy(formatDate(listing.mustGoBy))}</p>
-          )}
+          <p className={styles.deadline}>{vi.listing.mustGoBy(formatDate(listing.mustGoBy))}</p>
           {reserveMessage ? (
             <p role="alert" className={styles.notice}>
               {reserveMessage}
@@ -89,26 +80,16 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
             <ShareButton title={listing.title} />
           </div>
           <p className={styles.line}>
-            {vi.listing.seller(listing.seller.name)}
-            {listing.seller.verified && (
-              <span className={styles.verified}>
-                <ShieldCheck aria-hidden size={20} />
-                {vi.verify.badge}
-              </span>
-            )}
+            {vi.listing.seller(listing.sellerName)}
+            <span className={styles.verified}>
+              <ShieldCheck aria-hidden size={20} />
+              {vi.verify.badge}
+            </span>
           </p>
         </div>
         <section className={styles.record}>
           <h2>{vi.listing.record}</h2>
-          <Timeline listing={listing} now={new Date()} full />
-          <dl>
-            {facts.map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <Facts listing={listing} />
         </section>
       </article>
     </div>

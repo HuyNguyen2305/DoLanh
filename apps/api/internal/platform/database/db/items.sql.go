@@ -232,6 +232,31 @@ func (q *Queries) GetFile(ctx context.Context, arg GetFileParams) (ItemFile, err
 	return i, err
 }
 
+const getPhoto = `-- name: GetPhoto :one
+SELECT id, item_id, kind, name, content_type, size, storage_key, created_at FROM item_files WHERE id = $1 AND item_id = $2 AND kind = 'photo'
+`
+
+type GetPhotoParams struct {
+	ID     pgtype.UUID
+	ItemID pgtype.UUID
+}
+
+func (q *Queries) GetPhoto(ctx context.Context, arg GetPhotoParams) (ItemFile, error) {
+	row := q.db.QueryRow(ctx, getPhoto, arg.ID, arg.ItemID)
+	var i ItemFile
+	err := row.Scan(
+		&i.ID,
+		&i.ItemID,
+		&i.Kind,
+		&i.Name,
+		&i.ContentType,
+		&i.Size,
+		&i.StorageKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const listCoverages = `-- name: ListCoverages :many
 SELECT coverages.item_id, coverages.kind, coverages.provider, coverages.number, coverages.starts_on, coverages.ends_on, coverages.transferable FROM coverages
 JOIN items ON items.id = coverages.item_id
@@ -313,7 +338,7 @@ func (q *Queries) ListFiles(ctx context.Context, arg ListFilesParams) ([]ItemFil
 }
 
 const listItems = `-- name: ListItems :many
-SELECT id, owner_id, category, name, brand, model, size, material, purchased_on, purchase_time, price_paid, created_at, updated_at FROM items
+SELECT id, owner_id, category, name, brand, model, size, material, purchased_on, purchase_time, price_paid, created_at, updated_at, listed FROM items
 WHERE owner_id = $1 AND ($2::uuid IS NULL OR id = $2)
 ORDER BY created_at DESC, id DESC
 `
@@ -347,6 +372,7 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 			&i.PricePaid,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Listed,
 		); err != nil {
 			return nil, err
 		}
@@ -359,7 +385,7 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 }
 
 const lockItem = `-- name: LockItem :one
-SELECT id FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE
+SELECT id, listed FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE
 `
 
 type LockItemParams struct {
@@ -367,12 +393,31 @@ type LockItemParams struct {
 	OwnerID pgtype.UUID
 }
 
+type LockItemRow struct {
+	ID     pgtype.UUID
+	Listed bool
+}
+
 // Holds the item still while its files change. Returns nothing if it is not the owner's.
-func (q *Queries) LockItem(ctx context.Context, arg LockItemParams) (pgtype.UUID, error) {
+func (q *Queries) LockItem(ctx context.Context, arg LockItemParams) (LockItemRow, error) {
 	row := q.db.QueryRow(ctx, lockItem, arg.ID, arg.OwnerID)
-	var id pgtype.UUID
-	err := row.Scan(&id)
-	return id, err
+	var i LockItemRow
+	err := row.Scan(&i.ID, &i.Listed)
+	return i, err
+}
+
+const setListed = `-- name: SetListed :exec
+UPDATE items SET listed = $2 WHERE id = $1
+`
+
+type SetListedParams struct {
+	ID     pgtype.UUID
+	Listed bool
+}
+
+func (q *Queries) SetListed(ctx context.Context, arg SetListedParams) error {
+	_, err := q.db.Exec(ctx, setListed, arg.ID, arg.Listed)
+	return err
 }
 
 const updateItem = `-- name: UpdateItem :execrows

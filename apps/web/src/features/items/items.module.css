@@ -55,6 +55,12 @@
   color: var(--muted);
 }
 
+/* Beats the grey of the other lines. */
+.list .status {
+  font-weight: 600;
+  color: var(--brand);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .list h2 a:hover {
     text-decoration: underline;

@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import { Field as LabelledField } from '@/components/field';
 import { categories } from '@/features/listings/types';
 import { vi } from '@/messages/vi';
 import { saveItem, type ItemState } from './actions';
@@ -165,42 +166,9 @@ function CoverageFields({
 
 function Field({
   name,
-  value,
-  hint,
   errors,
-  required,
-  ...input
-}: {
-  name: string;
-  value?: string;
-  hint?: string;
-  errors: Errors;
-  required?: boolean;
-} & Pick<React.ComponentProps<'input'>, 'type' | 'max' | 'inputMode'>) {
+  ...props
+}: Omit<React.ComponentProps<typeof LabelledField>, 'label' | 'error'> & { errors: Errors }) {
   const label = vi.items.fields[name.split('.').at(-1) as keyof typeof vi.items.fields];
-  const error = errors[name];
-  const describedBy = [error && `${name}-error`, hint && `${name}-hint`].filter(Boolean).join(' ');
-  return (
-    <div>
-      <label htmlFor={name}>
-        {label} {!required && <small>{vi.items.optional}</small>}
-      </label>
-      <input
-        id={name}
-        name={name}
-        defaultValue={value}
-        required={required}
-        maxLength={input.type ? undefined : 100}
-        aria-invalid={!!error}
-        aria-describedby={describedBy || undefined}
-        {...input}
-      />
-      {error && (
-        <p id={`${name}-error`} className="status-down">
-          {error}
-        </p>
-      )}
-      {hint && <p id={`${name}-hint`}>{hint}</p>}
-    </div>
-  );
+  return <LabelledField name={name} label={label} error={errors[name]} {...props} />;
 }

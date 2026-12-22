@@ -548,6 +548,7 @@ label {
 
 input,
 select,
+textarea,
 button,
 .button {
   min-height: 2.75rem;
@@ -556,7 +557,8 @@ button,
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   padding: 0 0.75rem;
   color: var(--ink);
@@ -564,7 +566,12 @@ select {
   border: 1px solid #6b736e;
 }
 
-input[aria-invalid='true'] {
+textarea {
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+[aria-invalid='true'] {
   border-color: var(--danger);
 }
 

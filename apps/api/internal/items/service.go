@@ -18,6 +18,7 @@ import (
 var (
 	ErrNotFound = errors.New("item not found")
 	ErrTooMany  = errors.New("too many items")
+	ErrListed   = errors.New("the item is for sale, so it cannot change")
 )
 
 // FieldError says which field of the details is wrong, such as "warranty.endsOn".
@@ -63,7 +64,8 @@ type Coverage struct {
 type Item struct {
 	ID string `json:"id" format:"uuid"`
 	Details
-	Files []File `json:"files" nullable:"false" doc:"Oldest first"`
+	Listed bool   `json:"listed" doc:"For sale or in review, so it cannot change"`
+	Files  []File `json:"files" nullable:"false" doc:"Oldest first"`
 }
 
 // Service holds the item rules.
@@ -140,12 +142,12 @@ func clean(d Details, now time.Time) (Details, error) {
 		{"size", &d.Size, false},
 		{"material", &d.Material, false},
 	} {
-		if err := cleanText(f.field, f.value, f.required); err != nil {
+		if err := CleanText(f.field, f.value, f.required); err != nil {
 			return d, err
 		}
 	}
 
-	bought, err := parseDate("purchasedOn", d.PurchasedOn)
+	bought, err := ParseDate("purchasedOn", d.PurchasedOn)
 	if err != nil {
 		return d, err
 	}
@@ -163,8 +165,8 @@ func clean(d Details, now time.Time) (Details, error) {
 		}
 		d.PurchaseTime = clock.Format(timeOnly)
 	}
-	if d.PricePaid < minPrice || d.PricePaid > maxPrice {
-		return d, &FieldError{"pricePaid", "must be between 1.000 and 10.000.000.000 đồng"}
+	if err := CheckPrice("pricePaid", d.PricePaid); err != nil {
+		return d, err
 	}
 
 	if d.Warranty, err = cleanCoverage("warranty", d.Warranty, d.PurchasedOn); err != nil {
@@ -179,20 +181,20 @@ func cleanCoverage(field string, in *Coverage, purchasedOn string) (*Coverage, e
 		return nil, nil
 	}
 	c := *in
-	if err := cleanText(field+".provider", &c.Provider, true); err != nil {
+	if err := CleanText(field+".provider", &c.Provider, true); err != nil {
 		return nil, err
 	}
-	if err := cleanText(field+".number", &c.Number, false); err != nil {
+	if err := CleanText(field+".number", &c.Number, false); err != nil {
 		return nil, err
 	}
 	if c.StartsOn == "" {
 		c.StartsOn = purchasedOn
 	}
-	start, err := parseDate(field+".startsOn", c.StartsOn)
+	start, err := ParseDate(field+".startsOn", c.StartsOn)
 	if err != nil {
 		return nil, err
 	}
-	end, err := parseDate(field+".endsOn", c.EndsOn)
+	end, err := ParseDate(field+".endsOn", c.EndsOn)
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +204,8 @@ func cleanCoverage(field string, in *Coverage, purchasedOn string) (*Coverage, e
 	return &c, nil
 }
 
-func cleanText(field string, value *string, required bool) error {
+// CleanText trims a text and checks that it is at most 100 characters that can be shown.
+func CleanText(field string, value *string, required bool) error {
 	*value = strings.TrimSpace(*value)
 	switch {
 	case required && *value == "":
@@ -215,11 +218,19 @@ func cleanText(field string, value *string, required bool) error {
 	return nil
 }
 
-// parseDate returns the start of that day in Vietnam.
-func parseDate(field, value string) (time.Time, error) {
+// ParseDate returns the start of that day in Vietnam.
+func ParseDate(field, value string) (time.Time, error) {
 	day, err := time.ParseInLocation(time.DateOnly, value, vietnam)
 	if err != nil || day.Year() < 1950 || day.Year() > 2100 {
 		return time.Time{}, &FieldError{field, "is not a date such as 2026-03-14"}
 	}
 	return day, nil
+}
+
+// CheckPrice refuses amounts that must be a mistake.
+func CheckPrice(field string, amount int64) error {
+	if amount < minPrice || amount > maxPrice {
+		return &FieldError{field, "must be between 1.000 and 10.000.000.000 đồng"}
+	}
+	return nil
 }

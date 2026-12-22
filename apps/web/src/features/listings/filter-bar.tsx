@@ -8,7 +8,8 @@ import { Pending } from './pending';
 import { categories } from './types';
 
 /** Every choice is a link to its own address, so results can be shared. */
-export function FilterBar({ filters, count }: { filters: Filters; count: number }) {
+export function FilterBar({ filters: current, count }: { filters: Filters; count: number }) {
+  const filters = { ...current, page: 1 }; // A new choice starts at the first page.
   return (
     <div className={styles.filters}>
       <FilterMenu
@@ -42,7 +43,7 @@ export function FilterBar({ filters, count }: { filters: Filters; count: number 
       </Link>
       <p>
         <span role="status">{vi.search.count(count)}</span>
-        {filtersHref(filters) !== '/' && (
+        {filtersHref(current) !== '/' && (
           <>
             {' '}
             <Link href="/" scroll={false}>
@@ -56,7 +57,8 @@ export function FilterBar({ filters, count }: { filters: Filters; count: number 
   );
 }
 
-export function CategoryLinks({ filters }: { filters: Filters }) {
+export function CategoryLinks({ filters: current }: { filters: Filters }) {
+  const filters = { ...current, page: 1 };
   return (
     <nav aria-label={vi.search.categories} className={styles.categories}>
       {[undefined, ...categories].map((category) => (

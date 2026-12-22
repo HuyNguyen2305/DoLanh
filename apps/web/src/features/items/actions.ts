@@ -50,7 +50,7 @@ export async function saveItem(
   }
   if (status === 401) redirect(signInPath(id ? `${list}/${id}` : `${list}/them`));
   if (status === 404) return { error: vi.items.gone };
-  if (status === 409) return { error: vi.items.tooMany };
+  if (status === 409) return { error: id ? vi.items.listed : vi.items.tooMany };
   if (status !== 200 && status !== 201) {
     console.error('Saving an item failed', status);
     return { error: vi.systemDown };
@@ -110,6 +110,7 @@ export async function deleteFile(itemId: string, fileId: string): Promise<string
     return vi.systemDown;
   }
   if (status === 401) redirect(signInPath(`${list}/${itemId}`));
+  if (status === 409) return vi.items.listed;
   // Already gone is what the owner wanted.
   if (status !== 204 && status !== 404) {
     console.error('Deleting a file failed', status);
@@ -133,6 +134,7 @@ export async function deleteItem(id: string): Promise<string> {
     return vi.systemDown;
   }
   if (status === 401) redirect(signInPath(`${list}/${id}`));
+  if (status === 409) return vi.items.listed;
   // Already gone is what the owner wanted.
   if (status !== 204 && status !== 404) {
     console.error('Deleting an item failed', status);

@@ -40,3 +40,13 @@ export async function signIn(
   await page.getByRole('button', { name: vi.signIn.saveName }).click();
   await expect(page.getByRole('link', { name })).toBeVisible();
 }
+
+/** The smallest picture there is. */
+export const png = {
+  name: 'anh.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+};

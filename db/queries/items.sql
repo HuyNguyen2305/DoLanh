@@ -41,7 +41,13 @@ ORDER BY item_files.created_at, item_files.id;
 
 -- Holds the item still while its files change. Returns nothing if it is not the owner's.
 -- name: LockItem :one
-SELECT id FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE;
+SELECT id, listed FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE;
+
+-- name: SetListed :exec
+UPDATE items SET listed = $2 WHERE id = $1;
+
+-- name: GetPhoto :one
+SELECT * FROM item_files WHERE id = $1 AND item_id = $2 AND kind = 'photo';
 
 -- name: CountFiles :one
 SELECT

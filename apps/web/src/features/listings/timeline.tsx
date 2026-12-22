@@ -1,9 +1,9 @@
-import { formatDate, formatDateTime, monthsBetween } from '@/lib/format';
+import { formatDate, monthsBetween } from '@/lib/format';
 import { vi } from '@/messages/vi';
 import styles from './listings.module.css';
 import type { Listing } from './types';
 
-type Dates = Pick<Listing, 'purchasedAt' | 'warranty'>;
+type Dates = Pick<Listing, 'purchasedAt' | 'warranty'> & Partial<Pick<Listing, 'bought'>>;
 
 export function warrantyText(listing: Dates, now: Date): string {
   if (!listing.warranty) return vi.listing.noWarranty;
@@ -28,7 +28,7 @@ export function Timeline({ listing, now, full }: { listing: Dates; now: Date; fu
       <div className={styles.trackLabels}>
         <span>
           {vi.listing.used(monthsBetween(purchasedAt, now))}
-          {full && <small>{vi.listing.boughtAt(formatDateTime(purchasedAt))}</small>}
+          {full && <small>{listing.bought}</small>}
         </span>
         <span>
           {warrantyText(listing, now)}

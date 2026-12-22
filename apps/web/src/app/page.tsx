@@ -1,13 +1,17 @@
 import { CategoryLinks, FilterBar } from '@/features/listings/filter-bar';
 import { ListingGrid } from '@/features/listings/listing-grid';
 import { filtersHref, findListings, parseFilters } from '@/features/listings/listings';
+import { Pages } from '@/features/listings/pages';
 import { RecordPreview } from '@/features/listings/record-preview';
 import { getSavedIds } from '@/features/listings/saved';
 import { vi } from '@/messages/vi';
 
 export default async function HomePage({ searchParams }: PageProps<'/'>) {
   const filters = parseFilters(await searchParams);
-  const [listings, savedIds] = await Promise.all([findListings(filters), getSavedIds()]);
+  const [{ listings, total, pages }, savedIds] = await Promise.all([
+    findListings(filters),
+    getSavedIds(),
+  ]);
   // Someone who is searching wants the results, not the introduction.
   const searching = filtersHref(filters) !== '/';
   const ResultsHeading = searching ? 'h1' : 'h2';
@@ -35,11 +39,14 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
       <section className="wrap results" id="mon-do">
         <ResultsHeading>{searching ? vi.search.results(filters.q) : vi.home.newest}</ResultsHeading>
         <CategoryLinks filters={filters} />
-        <FilterBar filters={filters} count={listings.length} />
+        <FilterBar filters={filters} count={total} />
         {listings.length > 0 ? (
-          <ListingGrid listings={listings} savedIds={savedIds} />
+          <>
+            <ListingGrid listings={listings} savedIds={savedIds} />
+            <Pages filters={filters} pages={pages} />
+          </>
         ) : (
-          <p>{vi.search.empty}</p>
+          <p>{searching ? vi.search.empty : vi.home.none}</p>
         )}
       </section>
 

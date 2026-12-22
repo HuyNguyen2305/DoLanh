@@ -25,6 +25,11 @@ export default async function AccountPage() {
       <p>
         <Link href="/do-cua-toi">{vi.items.title}</Link>
       </p>
+      {user.role === 'admin' && (
+        <p>
+          <Link href="/quan-tri">{vi.review.title}</Link>
+        </p>
+      )}
       <form action={signOut}>
         <button>{vi.signOut}</button>
       </form>

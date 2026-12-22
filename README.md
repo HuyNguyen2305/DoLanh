@@ -2,7 +2,7 @@
 
 A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
 
-**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. The website shows sample items until real listings exist.
+**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. Nothing can be reserved or paid for yet.
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |
@@ -30,6 +30,7 @@ Start Docker Desktop, then run these from the project folder:
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d --wait
 goose up
+npm run seed
 Get-Content .env | Where-Object { $_ -match '^\w+=.' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$k" $v }
 go -C apps/api run ./cmd/server
 ```
@@ -48,6 +49,16 @@ npm run dev
 Open http://localhost:2305 and sign in with any Vietnamese mobile number. Nothing is really sent: the code appears in the API's terminal, after `code=`.
 
 Seller verification is also a fake: it approves everyone except phone numbers ending in `0000`, so you can see both results.
+
+`npm run seed` fills the shop with eight made-up items. Run it again to start them afresh. Your own items stay.
+
+A new listing appears only after an admin approves it. To make yourself an admin, sign in once and then run this with your own number:
+
+```powershell
+docker compose exec db psql -U dolanh dolanh -c "UPDATE users SET role = 'admin' WHERE phone = '+84901234567'"
+```
+
+Then open http://localhost:2305/quan-tri.
 
 If your `.env` is older than `.env.example`, copy any missing lines across.
 

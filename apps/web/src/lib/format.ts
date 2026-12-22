@@ -6,18 +6,8 @@ const date = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
   timeZone,
 });
-const dateTime = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone,
-});
-
 export const formatDong = (amount: number) => money.format(amount);
 export const formatDate = (value: Date) => date.format(value);
-export const formatDateTime = (value: Date) => dateTime.format(value);
 
 /** Full calendar months between two moments, as seen in Vietnam. Never negative. */
 export function monthsBetween(from: Date, to: Date): number {
@@ -30,3 +20,9 @@ export function monthsBetween(from: Date, to: Date): number {
 /** Today's date in Vietnam, such as 2026-03-14. */
 export const todayInVietnam = (now = new Date()) =>
   new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** A date and time as written in Vietnam. An unknown time counts as noon. */
+export const moment = (day: string, time = '12:00') => new Date(`${day}T${time}:00+07:00`);
+
+/** The last second of a day in Vietnam. */
+export const endOfDay = (day: string) => new Date(`${day}T23:59:59+07:00`);

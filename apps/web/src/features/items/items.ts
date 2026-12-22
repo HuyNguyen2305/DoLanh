@@ -1,6 +1,7 @@
 import type { components } from '@dolanh/api';
 import type { Listing } from '@/features/listings/types';
 import { apiClient } from '@/lib/api';
+import { endOfDay, moment } from '@/lib/format';
 import { getSessionToken } from '@/lib/session';
 
 export type Item = components['schemas']['Item'];
@@ -29,14 +30,14 @@ export async function getItem(id: string): Promise<Item | undefined> {
   throw new Error(`GET /items/{id} returned ${response.status}`);
 }
 
-/** The dates the timeline draws. An unknown purchase time counts as noon. */
+/** The dates the timeline draws. */
 export function timelineDates(item: Details): Pick<Listing, 'purchasedAt' | 'warranty'> {
   const { warranty } = item;
   return {
-    purchasedAt: new Date(`${item.purchasedOn}T${item.purchaseTime ?? '12:00'}:00+07:00`),
+    purchasedAt: moment(item.purchasedOn, item.purchaseTime),
     warranty: warranty && {
       provider: warranty.provider,
-      endsAt: new Date(`${warranty.endsOn}T23:59:59+07:00`),
+      endsAt: endOfDay(warranty.endsOn),
     },
   };
 }

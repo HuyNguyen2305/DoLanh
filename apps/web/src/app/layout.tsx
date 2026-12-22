@@ -11,7 +11,7 @@ import { SiteHeader } from './site-header';
 export const metadata: Metadata = {
   title: { default: vi.name, template: `%s - ${vi.name}` },
   description: vi.description,
-  // Search engines must not list made-up items. Remove together with the sample listings.
+  // Search engines must not list a site that is still being tested. Remove at launch.
   robots: { index: false },
 };
 

@@ -44,11 +44,11 @@ func (s *Service) Routes(api huma.API) {
 		func(ctx context.Context, in *accounts.SessionInput) (*listOutput, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			items, err := s.List(ctx, user.ID)
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			out := &listOutput{}
 			out.Body.Items = items
@@ -63,11 +63,11 @@ func (s *Service) Routes(api huma.API) {
 	}) (*itemOutput, error) {
 		user, err := s.accounts.Authenticate(ctx, in.Token())
 		if err != nil {
-			return nil, httpError(ctx, err)
+			return nil, HTTPError(ctx, err)
 		}
 		item, err := s.Create(ctx, user.ID, in.Body)
 		if err != nil {
-			return nil, httpError(ctx, err)
+			return nil, HTTPError(ctx, err)
 		}
 		return &itemOutput{item}, nil
 	})
@@ -76,16 +76,16 @@ func (s *Service) Routes(api huma.API) {
 		func(ctx context.Context, in *ItemPath) (*itemOutput, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			item, err := s.Get(ctx, user.ID, in.ID)
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			return &itemOutput{item}, nil
 		})
 
-	huma.Register(api, operation("update-item", http.MethodPut, "/items/{id}", "Replace the details of my item", http.StatusNotFound),
+	huma.Register(api, operation("update-item", http.MethodPut, "/items/{id}", "Replace the details of my item", http.StatusNotFound, http.StatusConflict),
 		func(ctx context.Context, in *struct {
 			accounts.SessionInput
 			ID   string `path:"id" format:"uuid"`
@@ -93,23 +93,23 @@ func (s *Service) Routes(api huma.API) {
 		}) (*itemOutput, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			item, err := s.Update(ctx, user.ID, in.ID, in.Body)
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			return &itemOutput{item}, nil
 		})
 
-	huma.Register(api, operation("delete-item", http.MethodDelete, "/items/{id}", "Delete my item", http.StatusNotFound),
+	huma.Register(api, operation("delete-item", http.MethodDelete, "/items/{id}", "Delete my item", http.StatusNotFound, http.StatusConflict),
 		func(ctx context.Context, in *ItemPath) (*struct{}, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			if err := s.Delete(ctx, user.ID, in.ID); err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			return nil, nil
 		})
@@ -145,11 +145,11 @@ func (s *Service) routeFiles(api huma.API) {
 	}) (*fileOutput, error) {
 		user, err := s.accounts.Authenticate(ctx, in.Token())
 		if err != nil {
-			return nil, httpError(ctx, err)
+			return nil, HTTPError(ctx, err)
 		}
 		file, err := s.AddFile(ctx, user.ID, in.ID, in.Kind, in.Name, in.RawBody)
 		if err != nil {
-			return nil, httpError(ctx, err)
+			return nil, HTTPError(ctx, err)
 		}
 		return &fileOutput{file}, nil
 	})
@@ -158,11 +158,11 @@ func (s *Service) routeFiles(api huma.API) {
 		func(ctx context.Context, in *FilePath) (*contentOutput, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			file, data, err := s.ReadFile(ctx, user.ID, in.ID, in.FileID)
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			show := "inline"
 			if !strings.HasPrefix(file.ContentType, "image/") {
@@ -177,21 +177,21 @@ func (s *Service) routeFiles(api huma.API) {
 			}, nil
 		})
 
-	huma.Register(api, operation("delete-file", http.MethodDelete, "/items/{id}/files/{fileId}", "Delete a file of my item", http.StatusNotFound),
+	huma.Register(api, operation("delete-file", http.MethodDelete, "/items/{id}/files/{fileId}", "Delete a file of my item", http.StatusNotFound, http.StatusConflict),
 		func(ctx context.Context, in *FilePath) (*struct{}, error) {
 			user, err := s.accounts.Authenticate(ctx, in.Token())
 			if err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			if err := s.DeleteFile(ctx, user.ID, in.ID, in.FileID); err != nil {
-				return nil, httpError(ctx, err)
+				return nil, HTTPError(ctx, err)
 			}
 			return nil, nil
 		})
 }
 
-// httpError maps the known problems. Huma would put the text of any other error in the response.
-func httpError(ctx context.Context, err error) error {
+// HTTPError maps the known problems. Huma would put the text of any other error in the response.
+func HTTPError(ctx context.Context, err error) error {
 	var field *FieldError
 	switch {
 	case errors.As(err, &field):
@@ -202,12 +202,12 @@ func httpError(ctx context.Context, err error) error {
 		return huma.Error401Unauthorized(err.Error())
 	case errors.Is(err, ErrNotFound):
 		return huma.Error404NotFound(err.Error())
-	case errors.Is(err, ErrTooMany), errors.Is(err, ErrTooManyFiles):
+	case errors.Is(err, ErrTooMany), errors.Is(err, ErrTooManyFiles), errors.Is(err, ErrListed):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, ErrUnsupported):
 		return huma.Error415UnsupportedMediaType(err.Error())
 	default:
-		slog.ErrorContext(ctx, "items request failed", "error", err)
+		slog.ErrorContext(ctx, "request failed", "error", err)
 		return huma.Error500InternalServerError("internal error")
 	}
 }

@@ -17,6 +17,7 @@
     "generate": "npm run generate -w @dolanh/api",
     "test": "npm test -w @dolanh/web",
     "test:e2e": "npm run test:e2e -w @dolanh/web",
+    "seed": "docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U dolanh dolanh < db/seed.sql",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

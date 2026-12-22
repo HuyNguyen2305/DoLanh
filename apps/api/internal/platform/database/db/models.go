@@ -44,6 +44,7 @@ type Item struct {
 	PricePaid    int64
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
+	Listed       bool
 }
 
 type ItemFile struct {
@@ -55,6 +56,28 @@ type ItemFile struct {
 	Size        int32
 	StorageKey  string
 	CreatedAt   time.Time
+}
+
+type Listing struct {
+	ID             pgtype.UUID
+	ItemID         pgtype.UUID
+	SellerID       pgtype.UUID
+	Status         string
+	Price          int64
+	Condition      string
+	Flaws          pgtype.Text
+	Ward           string
+	City           string
+	MustGoBy       pgtype.Date
+	Item           []byte
+	Category       string
+	WarrantyEndsOn pgtype.Date
+	SearchText     string
+	CreatedAt      time.Time
+	PublishedAt    pgtype.Timestamptz
+	ReviewedBy     pgtype.UUID
+	ReviewedAt     pgtype.Timestamptz
+	ReviewNote     pgtype.Text
 }
 
 type LoginCode struct {

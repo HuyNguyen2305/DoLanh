@@ -72,3 +72,6 @@ WHERE id = $1;
 
 -- name: MarkUserVerified :exec
 UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL;
+
+-- name: ListDisplayNames :many
+SELECT id, display_name FROM users WHERE id = ANY (sqlc.arg(ids)::uuid[]);

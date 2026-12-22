@@ -11,8 +11,20 @@ const icons = {
   den: LampDesk,
 } satisfies Record<Category, unknown>;
 
-/** Shown while an item has no photo. Photos arrive together with file uploads. */
-export function Photo({ category, caption }: { category: Category; caption?: string }) {
+/** The photo, or an icon of the category without one. */
+export function Photo({
+  category,
+  src,
+  caption,
+}: {
+  category: Category;
+  src?: string;
+  caption?: string;
+}) {
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element -- the API already made it small
+    return <img src={src} alt="" className={styles.photo} loading="lazy" />;
+  }
   const Icon = icons[category];
   return (
     <div className={styles.photo}>

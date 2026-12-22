@@ -190,6 +190,35 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (User, e
 	return i, err
 }
 
+const listDisplayNames = `-- name: ListDisplayNames :many
+SELECT id, display_name FROM users WHERE id = ANY ($1::uuid[])
+`
+
+type ListDisplayNamesRow struct {
+	ID          pgtype.UUID
+	DisplayName pgtype.Text
+}
+
+func (q *Queries) ListDisplayNames(ctx context.Context, ids []pgtype.UUID) ([]ListDisplayNamesRow, error) {
+	rows, err := q.db.Query(ctx, listDisplayNames, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDisplayNamesRow
+	for rows.Next() {
+		var i ListDisplayNamesRow
+		if err := rows.Scan(&i.ID, &i.DisplayName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockPhone = `-- name: LockPhone :exec
 SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 `

@@ -6,6 +6,7 @@ import { getItems, timelineDates } from '@/features/items/items';
 import styles from '@/features/items/items.module.css';
 import { Photo } from '@/features/listings/photo';
 import { Timeline } from '@/features/listings/timeline';
+import { getOwnListings, statusOf } from '@/features/selling/selling';
 import { formatDate, formatDong } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getUser } from '@/lib/session';
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: vi.items.title };
 export default async function MyItemsPage() {
   const user = await getUser();
   if (!user?.displayName) redirect(signInPath('/do-cua-toi'));
-  const items = await getItems();
+  const [items, listings] = await Promise.all([getItems(), getOwnListings()]);
   return (
     <div className="form-page page">
       <h1>{vi.items.title}</h1>
@@ -28,6 +29,7 @@ export default async function MyItemsPage() {
         <ul className={styles.list}>
           {items.map((item) => {
             const dates = timelineDates(item);
+            const listing = listings.get(item.id);
             const photo = item.files.find((file) => file.kind === 'photo');
             return (
               <li key={item.id}>
@@ -46,13 +48,16 @@ export default async function MyItemsPage() {
                     {formatDong(item.pricePaid)}
                   </p>
                   <Timeline listing={dates} now={new Date()} />
+                  {listing && listing.status !== 'withdrawn' && (
+                    <p className={styles.status}>{vi.sell.status[statusOf(listing)]}</p>
+                  )}
                 </div>
               </li>
             );
           })}
         </ul>
       )}
-      <p>{user.verified ? vi.sellSoon : <Link href="/xac-minh">{vi.verify.link}</Link>}</p>
+      <p>{user.verified ? vi.items.sellHint : <Link href="/xac-minh">{vi.verify.link}</Link>}</p>
     </div>
   );
 }

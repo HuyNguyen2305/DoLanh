@@ -1,21 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { signInPath } from '../../src/lib/next-path';
 import { vi } from '../../src/messages/vi';
-import { newPhone, signIn } from './helpers';
+import { newPhone, png, signIn } from './helpers';
 
 const { fields, wrong } = vi.items;
 const pdf = {
   name: 'phiếu.pdf',
   mimeType: 'application/pdf',
   buffer: Buffer.from('%PDF-1.7\nexample'),
-};
-const png = {
-  name: 'anh.png',
-  mimeType: 'image/png',
-  buffer: Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-    'base64',
-  ),
 };
 
 test('my items need a signed-in user', async ({ page }) => {

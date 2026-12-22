@@ -11,10 +11,11 @@ const env = {
   NOTIFY_PROVIDER: 'fake',
   IDENTITY_PROVIDER: 'fake',
   STORAGE_DIR: path.join(import.meta.dirname, '.next/e2e-files'),
-  DATABASE_URL: 'postgres://dolanh:dolanh@localhost:5433/dolanh?sslmode=disable',
+  DATABASE_URL: 'postgres://dolanh:dolanh@localhost:5433/dolanh_e2e?sslmode=disable',
 };
 
-// Needs the database (docker compose up -d --wait, then goose up) and a finished build (npm run build).
+// The tests make their own database, dolanh_e2e, with the tables of the development one.
+// Needs that one (docker compose up -d --wait, then goose up) and a finished build (npm run build).
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
@@ -25,7 +26,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `go -C ../api run ./cmd/server > "${apiLog}" 2>&1`,
+      command: `node tests/e2e/database.mjs && go -C ../api run ./cmd/server > "${apiLog}" 2>&1`,
       url: 'http://localhost:8181/health',
       env,
       timeout: 120_000,
