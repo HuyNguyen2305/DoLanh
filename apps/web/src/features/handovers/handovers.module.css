@@ -1,0 +1,56 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  background: var(--field);
+  border-radius: 0.75rem;
+}
+
+.request h2 {
+  font-size: 1.125rem;
+}
+
+.request p {
+  margin: 0.75rem 0 0;
+}
+
+.contact {
+  margin: 0.75rem 0 0;
+}
+
+.contact dt {
+  color: var(--muted);
+}
+
+.contact dd {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.step {
+  margin-top: 0.75rem;
+}
+
+.step summary {
+  width: fit-content;
+  padding: 0.5625rem 0;
+  font-weight: 600;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.past {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.past p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}

@@ -19,6 +19,7 @@ var (
 	ErrNotFound = errors.New("item not found")
 	ErrTooMany  = errors.New("too many items")
 	ErrListed   = errors.New("the item is for sale, so it cannot change")
+	ErrHistory  = errors.New("the item came from someone here, so its record stays")
 )
 
 // FieldError says which field of the details is wrong, such as "warranty.endsOn".
@@ -64,8 +65,9 @@ type Coverage struct {
 type Item struct {
 	ID string `json:"id" format:"uuid"`
 	Details
-	Listed bool   `json:"listed" doc:"For sale or in review, so it cannot change"`
-	Files  []File `json:"files" nullable:"false" doc:"Oldest first"`
+	Listed     bool   `json:"listed" doc:"For sale or in review, so it cannot change"`
+	HandedOver bool   `json:"handedOver" doc:"It came from another person here, so its record cannot be deleted"`
+	Files      []File `json:"files" nullable:"false" doc:"Oldest first"`
 }
 
 // Service holds the item rules.

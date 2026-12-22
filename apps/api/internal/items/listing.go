@@ -8,7 +8,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
-// These are for the listings module. The first two join its transaction, so an item and its listing always agree.
+// These are for the listings module. Those with a tx join its transaction, so an item and its listing always agree.
 
 // MarkListed returns the owner's item and stops it from changing until Release.
 func (s *Service) MarkListed(ctx context.Context, tx pgx.Tx, ownerID, id string) (Item, error) {
@@ -34,6 +34,15 @@ func (s *Service) Release(ctx context.Context, tx pgx.Tx, id string) error {
 		return err
 	}
 	return db.New(tx).SetListed(ctx, db.SetListedParams{ID: item, Listed: false})
+}
+
+// Transfer gives the item, its record and its papers to a new owner.
+func (s *Service) Transfer(ctx context.Context, tx pgx.Tx, id, newOwnerID string) error {
+	owner, item, err := toUUIDs(newOwnerID, id)
+	if err != nil {
+		return err
+	}
+	return db.New(tx).TransferItem(ctx, db.TransferItemParams{ID: item, OwnerID: owner})
 }
 
 // ReadPhoto returns a photo without asking who wants it. The caller decides whether it is public.

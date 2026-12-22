@@ -136,6 +136,10 @@ func (s store) withdraw(ctx context.Context, sellerID, id string) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		item, err := db.New(tx).WithdrawListing(ctx, db.WithdrawListingParams{ID: ids[0], SellerID: ids[1]})
 		if errors.Is(err, pgx.ErrNoRows) {
+			row, err := db.New(tx).GetListing(ctx, ids[0])
+			if err == nil && row.SellerID == ids[1] && row.Status == published && row.HeldUntil.Valid {
+				return ErrHeld
+			}
 			return items.ErrNotFound
 		}
 		if err != nil {
@@ -182,6 +186,7 @@ func toListing(row db.Listing) (Listing, error) {
 		Ward: row.Ward, City: row.City, MustGoBy: row.MustGoBy.Time.Format(time.DateOnly),
 		itemID: row.ItemID.String(), sellerID: row.SellerID.String(), status: row.Status, note: row.ReviewNote.String,
 	}
+	l.Held = row.HeldUntil.Valid && row.HeldUntil.Time.After(time.Now())
 	if row.PublishedAt.Valid {
 		l.PublishedAt = &row.PublishedAt.Time
 	}

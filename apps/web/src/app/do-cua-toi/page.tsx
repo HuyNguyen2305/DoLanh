@@ -48,8 +48,10 @@ export default async function MyItemsPage() {
                     {formatDong(item.pricePaid)}
                   </p>
                   <Timeline listing={dates} now={new Date()} />
-                  {listing && listing.status !== 'withdrawn' && (
-                    <p className={styles.status}>{vi.sell.status[statusOf(listing)]}</p>
+                  {listing && !['withdrawn', 'sold'].includes(listing.status) && (
+                    <p className={styles.status}>
+                      {listing.held ? vi.listing.held : vi.sell.status[statusOf(listing)]}
+                    </p>
                   )}
                 </div>
               </li>

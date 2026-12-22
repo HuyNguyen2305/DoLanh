@@ -78,6 +78,7 @@ type Listing struct {
 	MustGoBy    string     `json:"mustGoBy"`
 	PublishedAt *time.Time `json:"publishedAt,omitempty"`
 	SellerName  string     `json:"sellerName"`
+	Held        bool       `json:"held" doc:"Someone is about to collect it, so it cannot be reserved now"`
 	Item        PublicItem `json:"item"`
 
 	itemID, sellerID, status, note string
@@ -87,7 +88,7 @@ type Listing struct {
 type OwnListing struct {
 	Listing
 	ItemID     string `json:"itemId" format:"uuid"`
-	Status     string `json:"status" enum:"in_review,rejected,published,withdrawn"`
+	Status     string `json:"status" enum:"in_review,rejected,published,withdrawn,sold"`
 	ReviewNote string `json:"reviewNote,omitempty" doc:"Why it was rejected"`
 }
 
@@ -221,9 +222,9 @@ func (s *Service) addNames(ctx context.Context, listings []Listing) error {
 	for i, l := range listings {
 		ids[i] = l.sellerID
 	}
-	names, err := s.accounts.Names(ctx, ids)
+	sellers, err := s.accounts.Contacts(ctx, ids)
 	for i := range listings {
-		listings[i].SellerName = names[listings[i].sellerID]
+		listings[i].SellerName = sellers[listings[i].sellerID].Name
 	}
 	return err
 }

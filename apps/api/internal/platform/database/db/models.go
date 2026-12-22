@@ -20,6 +20,23 @@ type Coverage struct {
 	Transferable bool
 }
 
+type Hold struct {
+	ID                pgtype.UUID
+	ListingID         pgtype.UUID
+	SellerID          pgtype.UUID
+	BuyerID           pgtype.UUID
+	Status            string
+	ItemName          string
+	Price             int64
+	PickupAt          time.Time
+	ExpiresAt         time.Time
+	Address           pgtype.Text
+	SellerConfirmedAt pgtype.Timestamptz
+	BuyerConfirmedAt  pgtype.Timestamptz
+	CreatedAt         time.Time
+	CompletedAt       pgtype.Timestamptz
+}
+
 type IdentityCheck struct {
 	ID                pgtype.UUID
 	UserID            pgtype.UUID
@@ -45,6 +62,7 @@ type Item struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	Listed       bool
+	HandedOverAt pgtype.Timestamptz
 }
 
 type ItemFile struct {
@@ -78,6 +96,7 @@ type Listing struct {
 	ReviewedBy     pgtype.UUID
 	ReviewedAt     pgtype.Timestamptz
 	ReviewNote     pgtype.Text
+	HeldUntil      pgtype.Timestamptz
 }
 
 type LoginCode struct {

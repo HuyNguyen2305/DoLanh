@@ -50,3 +50,21 @@ export const png = {
     'base64',
   ),
 };
+
+/** Signs in a verified seller and records a lamp with a photo. Ends on the item's page. */
+export async function sellerWithItem(page: Page, name: string) {
+  const { fields } = vi.items;
+  await signIn(page, newPhone(), 'Cô Hạnh');
+  await page.goto('/xac-minh');
+  await page.getByRole('button', { name: vi.verify.start }).click();
+  await expect(page.getByText(vi.verify.done)).toBeVisible();
+  await page.goto('/do-cua-toi/them');
+  await page.getByRole('radio', { name: vi.categories.den }).check();
+  await page.getByLabel(fields.name).fill(name);
+  await page.getByLabel(fields.purchasedOn).fill('2026-01-01');
+  await page.getByLabel(fields.pricePaid).fill('4.000.000');
+  await page.getByRole('button', { name: vi.items.save }).click();
+  await expect(page.getByText(vi.sell.needsPhoto)).toBeVisible();
+  await page.getByLabel(vi.files.addPhotos).setInputFiles(png);
+  await page.getByRole('link', { name: vi.sell.start }).click();
+}

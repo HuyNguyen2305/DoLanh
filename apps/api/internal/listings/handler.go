@@ -142,7 +142,7 @@ func (s *Service) routeSeller(api huma.API) {
 			return out, nil
 		})
 
-	huma.Register(api, operation("withdraw-listing", http.MethodPost, "/listings/{id}/withdraw", "Take my listing down", http.StatusNotFound),
+	huma.Register(api, operation("withdraw-listing", http.MethodPost, "/listings/{id}/withdraw", "Take my listing down", http.StatusNotFound, http.StatusConflict),
 		func(ctx context.Context, in *struct {
 			accounts.SessionInput
 			ID string `path:"id" format:"uuid"`
@@ -207,7 +207,7 @@ func httpError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, ErrNotVerified), errors.Is(err, ErrNotAdmin):
 		return huma.Error403Forbidden(err.Error())
-	case errors.Is(err, ErrNotWaiting):
+	case errors.Is(err, ErrNotWaiting), errors.Is(err, ErrHeld):
 		return huma.Error409Conflict(err.Error())
 	default:
 		return items.HTTPError(ctx, err)

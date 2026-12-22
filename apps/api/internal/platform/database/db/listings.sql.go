@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -14,7 +15,7 @@ import (
 const createListing = `-- name: CreateListing :one
 INSERT INTO listings (item_id, seller_id, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-RETURNING id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note
+RETURNING id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until
 `
 
 type CreateListingParams struct {
@@ -68,12 +69,13 @@ func (q *Queries) CreateListing(ctx context.Context, arg CreateListingParams) (L
 		&i.ReviewedBy,
 		&i.ReviewedAt,
 		&i.ReviewNote,
+		&i.HeldUntil,
 	)
 	return i, err
 }
 
 const getListing = `-- name: GetListing :one
-SELECT id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note FROM listings WHERE id = $1
+SELECT id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until FROM listings WHERE id = $1
 `
 
 func (q *Queries) GetListing(ctx context.Context, id pgtype.UUID) (Listing, error) {
@@ -99,12 +101,57 @@ func (q *Queries) GetListing(ctx context.Context, id pgtype.UUID) (Listing, erro
 		&i.ReviewedBy,
 		&i.ReviewedAt,
 		&i.ReviewNote,
+		&i.HeldUntil,
 	)
 	return i, err
 }
 
+const holdListing = `-- name: HoldListing :execrows
+UPDATE listings SET held_until = $1::timestamptz
+WHERE id = $2 AND status = 'published' AND (held_until IS NULL OR held_until <= now())
+`
+
+type HoldListingParams struct {
+	Until time.Time
+	ID    pgtype.UUID
+}
+
+// Only one buyer can win, because the row changes only while nobody holds it.
+func (q *Queries) HoldListing(ctx context.Context, arg HoldListingParams) (int64, error) {
+	result, err := q.db.Exec(ctx, holdListing, arg.Until, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const listAvailable = `-- name: ListAvailable :many
+SELECT id FROM listings
+WHERE id = ANY ($1::uuid[]) AND status = 'published' AND (held_until IS NULL OR held_until <= now())
+`
+
+func (q *Queries) ListAvailable(ctx context.Context, ids []pgtype.UUID) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, listAvailable, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pgtype.UUID
+	for rows.Next() {
+		var id pgtype.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listForReview = `-- name: ListForReview :many
-SELECT id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note FROM listings WHERE status = 'in_review' ORDER BY created_at LIMIT 50
+SELECT id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until FROM listings WHERE status = 'in_review' ORDER BY created_at LIMIT 50
 `
 
 func (q *Queries) ListForReview(ctx context.Context) ([]Listing, error) {
@@ -136,6 +183,7 @@ func (q *Queries) ListForReview(ctx context.Context) ([]Listing, error) {
 			&i.ReviewedBy,
 			&i.ReviewedAt,
 			&i.ReviewNote,
+			&i.HeldUntil,
 		); err != nil {
 			return nil, err
 		}
@@ -148,7 +196,7 @@ func (q *Queries) ListForReview(ctx context.Context) ([]Listing, error) {
 }
 
 const listOwnListings = `-- name: ListOwnListings :many
-SELECT DISTINCT ON (item_id) id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note FROM listings WHERE seller_id = $1 ORDER BY item_id, id DESC
+SELECT DISTINCT ON (item_id) id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until FROM listings WHERE seller_id = $1 ORDER BY item_id, id DESC
 `
 
 // The latest listing of each item.
@@ -181,6 +229,7 @@ func (q *Queries) ListOwnListings(ctx context.Context, sellerID pgtype.UUID) ([]
 			&i.ReviewedBy,
 			&i.ReviewedAt,
 			&i.ReviewNote,
+			&i.HeldUntil,
 		); err != nil {
 			return nil, err
 		}
@@ -190,6 +239,17 @@ func (q *Queries) ListOwnListings(ctx context.Context, sellerID pgtype.UUID) ([]
 		return nil, err
 	}
 	return items, nil
+}
+
+const markSold = `-- name: MarkSold :one
+UPDATE listings SET status = 'sold', held_until = NULL WHERE id = $1 RETURNING item_id
+`
+
+func (q *Queries) MarkSold(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, markSold, id)
+	var item_id pgtype.UUID
+	err := row.Scan(&item_id)
+	return item_id, err
 }
 
 const reviewListing = `-- name: ReviewListing :one
@@ -220,7 +280,7 @@ func (q *Queries) ReviewListing(ctx context.Context, arg ReviewListingParams) (p
 }
 
 const searchListings = `-- name: SearchListings :many
-SELECT listings.id, listings.item_id, listings.seller_id, listings.status, listings.price, listings.condition, listings.flaws, listings.ward, listings.city, listings.must_go_by, listings.item, listings.category, listings.warranty_ends_on, listings.search_text, listings.created_at, listings.published_at, listings.reviewed_by, listings.reviewed_at, listings.review_note, count(*) OVER () AS total
+SELECT listings.id, listings.item_id, listings.seller_id, listings.status, listings.price, listings.condition, listings.flaws, listings.ward, listings.city, listings.must_go_by, listings.item, listings.category, listings.warranty_ends_on, listings.search_text, listings.created_at, listings.published_at, listings.reviewed_by, listings.reviewed_at, listings.review_note, listings.held_until, count(*) OVER () AS total
 FROM listings
 WHERE status = 'published'
     AND must_go_by >= (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
@@ -291,6 +351,7 @@ func (q *Queries) SearchListings(ctx context.Context, arg SearchListingsParams) 
 			&i.Listing.ReviewedBy,
 			&i.Listing.ReviewedAt,
 			&i.Listing.ReviewNote,
+			&i.Listing.HeldUntil,
 			&i.Total,
 		); err != nil {
 			return nil, err
@@ -303,9 +364,24 @@ func (q *Queries) SearchListings(ctx context.Context, arg SearchListingsParams) 
 	return items, nil
 }
 
+const setHeldUntil = `-- name: SetHeldUntil :exec
+UPDATE listings SET held_until = $1 WHERE id = $2
+`
+
+type SetHeldUntilParams struct {
+	Until pgtype.Timestamptz
+	ID    pgtype.UUID
+}
+
+func (q *Queries) SetHeldUntil(ctx context.Context, arg SetHeldUntilParams) error {
+	_, err := q.db.Exec(ctx, setHeldUntil, arg.Until, arg.ID)
+	return err
+}
+
 const withdrawListing = `-- name: WithdrawListing :one
 UPDATE listings SET status = 'withdrawn'
 WHERE id = $1 AND seller_id = $2 AND status IN ('in_review', 'published')
+    AND (held_until IS NULL OR held_until <= now())
 RETURNING item_id
 `
 

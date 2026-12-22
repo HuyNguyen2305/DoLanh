@@ -15,6 +15,7 @@ test('what the API sends becomes what the pages show', () => {
     city: 'TP. Hồ Chí Minh',
     mustGoBy: '2026-12-31',
     sellerName: 'Chị Hoa',
+    held: false,
     item: {
       category: 'sofa',
       name: 'Sofa vải',

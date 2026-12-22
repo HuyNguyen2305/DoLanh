@@ -15,12 +15,13 @@
 - 2026-12-22: item records: purchase, warranty and insurance, in the API and on the website under "Đồ của tôi".
 - 2026-12-22: photos and papers for items, kept on the local disk for now.
 - 2026-12-22: listings: sell an item, review by an admin, search in the database, and real items in the shop instead of samples.
+- 2026-12-22: reserving: ask for a pickup time, accept and share the address, confirm the handover, and the item moves to its new owner.
 
 ## Next
 
 1. Finish Obsidian: it is installed, but its settings are in `vault`, not `docs`.
 2. Check demand: ask 5 to 10 landlords whether they would use this.
-3. Reserving: hold an item, agree on a pickup time, and share the address. Then messages, and telling sellers when a listing is approved.
+3. Telling people when something needs them (a request, an answer, an approved listing), then messages.
 
 ## Blocked or waiting
 

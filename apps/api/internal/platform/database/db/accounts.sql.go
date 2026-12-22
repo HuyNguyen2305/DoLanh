@@ -190,25 +190,26 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (User, e
 	return i, err
 }
 
-const listDisplayNames = `-- name: ListDisplayNames :many
-SELECT id, display_name FROM users WHERE id = ANY ($1::uuid[])
+const listContacts = `-- name: ListContacts :many
+SELECT id, display_name, phone FROM users WHERE id = ANY ($1::uuid[])
 `
 
-type ListDisplayNamesRow struct {
+type ListContactsRow struct {
 	ID          pgtype.UUID
 	DisplayName pgtype.Text
+	Phone       string
 }
 
-func (q *Queries) ListDisplayNames(ctx context.Context, ids []pgtype.UUID) ([]ListDisplayNamesRow, error) {
-	rows, err := q.db.Query(ctx, listDisplayNames, ids)
+func (q *Queries) ListContacts(ctx context.Context, ids []pgtype.UUID) ([]ListContactsRow, error) {
+	rows, err := q.db.Query(ctx, listContacts, ids)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListDisplayNamesRow
+	var items []ListContactsRow
 	for rows.Next() {
-		var i ListDisplayNamesRow
-		if err := rows.Scan(&i.ID, &i.DisplayName); err != nil {
+		var i ListContactsRow
+		if err := rows.Scan(&i.ID, &i.DisplayName, &i.Phone); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

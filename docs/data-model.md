@@ -13,8 +13,7 @@ An item keeps its record for life. A listing is one attempt to pass it on.
 | `item_files`                | photos, receipts, warranty cards, policies, manuals                                                 | items      |
 | `listings`                  | item, seller, price, condition, flaws, ward, must go by, status, copy of the public details, review | listings   |
 | `conversations`, `messages` | buyer, seller, text, sent at                                                                        | messages   |
-| `holds`                     | listing, buyer, pick-up time, expires at                                                            | handovers  |
-| `handovers`                 | buyer, agreed price, both confirmations, completed at                                               | handovers  |
+| `holds`                     | listing, buyer, seller, price, pick-up time, expires at, address while accepted, both confirmations | handovers  |
 | `reports`, `audit_log`      | who, what, when, action taken                                                                       | moderation |
 
-The states of a listing are in [the decision about listings](decisions/0009-listings.md). Holds and handovers will add to them.
+The states of a listing are in [the decision about listings](decisions/0009-listings.md). Those of a hold are in [holds and handovers](decisions/0010-holds-and-handovers.md).

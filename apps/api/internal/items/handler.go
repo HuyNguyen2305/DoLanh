@@ -202,7 +202,7 @@ func HTTPError(ctx context.Context, err error) error {
 		return huma.Error401Unauthorized(err.Error())
 	case errors.Is(err, ErrNotFound):
 		return huma.Error404NotFound(err.Error())
-	case errors.Is(err, ErrTooMany), errors.Is(err, ErrTooManyFiles), errors.Is(err, ErrListed):
+	case errors.Is(err, ErrTooMany), errors.Is(err, ErrTooManyFiles), errors.Is(err, ErrListed), errors.Is(err, ErrHistory):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, ErrUnsupported):
 		return huma.Error415UnsupportedMediaType(err.Error())

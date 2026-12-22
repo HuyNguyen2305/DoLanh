@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/accounts"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/handovers"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/listings"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/httpserver"
@@ -19,5 +20,6 @@ import (
 func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provider, files storage.Files) http.Handler {
 	users := accounts.NewService(pool, sender, provider)
 	things := items.NewService(pool, users, files)
-	return httpserver.New(pool.Ping, users.Routes, things.Routes, listings.NewService(pool, users, things).Routes)
+	shop := listings.NewService(pool, users, things)
+	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, handovers.NewService(pool, users, shop).Routes)
 }

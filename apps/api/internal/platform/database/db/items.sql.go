@@ -338,7 +338,7 @@ func (q *Queries) ListFiles(ctx context.Context, arg ListFilesParams) ([]ItemFil
 }
 
 const listItems = `-- name: ListItems :many
-SELECT id, owner_id, category, name, brand, model, size, material, purchased_on, purchase_time, price_paid, created_at, updated_at, listed FROM items
+SELECT id, owner_id, category, name, brand, model, size, material, purchased_on, purchase_time, price_paid, created_at, updated_at, listed, handed_over_at FROM items
 WHERE owner_id = $1 AND ($2::uuid IS NULL OR id = $2)
 ORDER BY created_at DESC, id DESC
 `
@@ -373,6 +373,7 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Listed,
+			&i.HandedOverAt,
 		); err != nil {
 			return nil, err
 		}
@@ -385,7 +386,7 @@ func (q *Queries) ListItems(ctx context.Context, arg ListItemsParams) ([]Item, e
 }
 
 const lockItem = `-- name: LockItem :one
-SELECT id, listed FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE
+SELECT id, listed, handed_over_at FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE
 `
 
 type LockItemParams struct {
@@ -394,15 +395,16 @@ type LockItemParams struct {
 }
 
 type LockItemRow struct {
-	ID     pgtype.UUID
-	Listed bool
+	ID           pgtype.UUID
+	Listed       bool
+	HandedOverAt pgtype.Timestamptz
 }
 
 // Holds the item still while its files change. Returns nothing if it is not the owner's.
 func (q *Queries) LockItem(ctx context.Context, arg LockItemParams) (LockItemRow, error) {
 	row := q.db.QueryRow(ctx, lockItem, arg.ID, arg.OwnerID)
 	var i LockItemRow
-	err := row.Scan(&i.ID, &i.Listed)
+	err := row.Scan(&i.ID, &i.Listed, &i.HandedOverAt)
 	return i, err
 }
 
@@ -417,6 +419,20 @@ type SetListedParams struct {
 
 func (q *Queries) SetListed(ctx context.Context, arg SetListedParams) error {
 	_, err := q.db.Exec(ctx, setListed, arg.ID, arg.Listed)
+	return err
+}
+
+const transferItem = `-- name: TransferItem :exec
+UPDATE items SET owner_id = $2, listed = false, handed_over_at = now(), updated_at = now() WHERE id = $1
+`
+
+type TransferItemParams struct {
+	ID      pgtype.UUID
+	OwnerID pgtype.UUID
+}
+
+func (q *Queries) TransferItem(ctx context.Context, arg TransferItemParams) error {
+	_, err := q.db.Exec(ctx, transferItem, arg.ID, arg.OwnerID)
 	return err
 }
 

@@ -2,6 +2,7 @@ import { MapPin, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { RequestForm } from '@/features/handovers/forms';
 import { Facts, Gallery } from '@/features/listings/facts';
 import styles from '@/features/listings/listings.module.css';
 import { categoryHref, getListing } from '@/features/listings/listings';
@@ -9,7 +10,7 @@ import { Photo } from '@/features/listings/photo';
 import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
-import { formatDate, formatDong } from '@/lib/format';
+import { formatDate, formatDong, todayInVietnam } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getViewer } from '@/lib/session';
 import { vi } from '@/messages/vi';
@@ -37,11 +38,11 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
 
   const reserving = (await searchParams).giu === '1';
   const reservePath = `/do/${listing.id}?giu=1`;
-  let reserveMessage: string | undefined;
+  let down = false;
   if (reserving) {
     const viewer = await getViewer();
-    if (viewer === null) redirect(signInPath(reservePath));
-    reserveMessage = viewer ? vi.listing.reserveSoon : vi.systemDown;
+    down = viewer === undefined;
+    if (!down && !viewer?.displayName) redirect(signInPath(reservePath));
   }
 
   const saved = (await getSavedIds()).includes(listing.id);
@@ -66,10 +67,16 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
           </p>
           <p className={styles.meta}>{vi.listing.addressLater}</p>
           <p className={styles.deadline}>{vi.listing.mustGoBy(formatDate(listing.mustGoBy))}</p>
-          {reserveMessage ? (
-            <p role="alert" className={styles.notice}>
-              {reserveMessage}
+          {listing.held || down ? (
+            <p role={down ? 'alert' : undefined} className={styles.notice}>
+              {listing.held ? vi.listing.heldNote : vi.systemDown}
             </p>
+          ) : reserving ? (
+            <RequestForm
+              listingId={listing.id}
+              firstDay={todayInVietnam()}
+              lastDay={todayInVietnam(listing.mustGoBy)}
+            />
           ) : (
             <Link href={reservePath} className="button" prefetch={false}>
               {vi.listing.reserve}

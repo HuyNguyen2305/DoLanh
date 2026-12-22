@@ -41,7 +41,7 @@ ORDER BY item_files.created_at, item_files.id;
 
 -- Holds the item still while its files change. Returns nothing if it is not the owner's.
 -- name: LockItem :one
-SELECT id, listed FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE;
+SELECT id, listed, handed_over_at FROM items WHERE id = $1 AND owner_id = $2 FOR UPDATE;
 
 -- name: SetListed :exec
 UPDATE items SET listed = $2 WHERE id = $1;
@@ -72,3 +72,6 @@ RETURNING item_files.storage_key;
 
 -- name: DeleteItemFiles :many
 DELETE FROM item_files WHERE item_id = $1 RETURNING storage_key;
+
+-- name: TransferItem :exec
+UPDATE items SET owner_id = $2, listed = false, handed_over_at = now(), updated_at = now() WHERE id = $1;

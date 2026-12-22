@@ -6,8 +6,20 @@ const date = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
   timeZone,
 });
+const dateTime = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone,
+});
 export const formatDong = (amount: number) => money.format(amount);
 export const formatDate = (value: Date) => date.format(value);
+export const formatDateTime = (value: string) => dateTime.format(new Date(value));
+
+/** +84901234567 as people write it: 0901234567. */
+export const localPhone = (phone: string) => phone.replace(/^\+84/, '0');
 
 /** Full calendar months between two moments, as seen in Vietnam. Never negative. */
 export function monthsBetween(from: Date, to: Date): number {

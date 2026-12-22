@@ -29,4 +29,6 @@ export type Listing = {
   city: string;
   mustGoBy: Date;
   sellerName: string;
+  /** Someone is about to collect it. */
+  held: boolean;
 };

@@ -144,13 +144,19 @@ func (s store) delete(ctx context.Context, ownerID, itemID string) (keys []strin
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// The lock keeps an upload from adding a file that nobody would then delete.
-		if err := lockUnlisted(ctx, q, id, owner); err != nil {
-			return err
+		row, err := q.LockItem(ctx, db.LockItemParams{ID: id, OwnerID: owner})
+		switch {
+		case err != nil:
+			return notFound(err)
+		case row.Listed:
+			return ErrListed
+		case row.HandedOverAt.Valid:
+			return ErrHistory
 		}
 		if keys, err = q.DeleteItemFiles(ctx, id); err != nil {
 			return err
 		}
-		_, err := q.DeleteItem(ctx, db.DeleteItemParams{ID: id, OwnerID: owner})
+		_, err = q.DeleteItem(ctx, db.DeleteItemParams{ID: id, OwnerID: owner})
 		return err
 	})
 	return keys, err
@@ -243,7 +249,7 @@ func createCoverages(ctx context.Context, q *db.Queries, itemID pgtype.UUID, d D
 }
 
 func toItem(row db.Item) Item {
-	item := Item{ID: row.ID.String(), Listed: row.Listed, Files: []File{}, Details: Details{
+	item := Item{ID: row.ID.String(), Listed: row.Listed, HandedOver: row.HandedOverAt.Valid, Files: []File{}, Details: Details{
 		Category: row.Category, Name: row.Name, Brand: row.Brand.String, Model: row.Model.String,
 		Size: row.Size.String, Material: row.Material.String,
 		PurchasedOn: row.PurchasedOn.Time.Format(time.DateOnly), PricePaid: row.PricePaid,

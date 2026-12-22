@@ -49,7 +49,7 @@ export default async function MyItemPage({ params }: PageProps<'/do-cua-toi/[id]
           <PhotoSection item={item} />
           <PaperSection item={item} />
           <ItemForm item={item} today={todayInVietnam()} />
-          <DeleteForm id={item.id} />
+          {!item.handedOver && <DeleteForm id={item.id} />}
         </>
       )}
     </div>
@@ -60,19 +60,24 @@ function ListedPanel({ listing }: { listing: OwnListing }) {
   const status = statusOf(listing);
   return (
     <section className={styles.panel}>
-      <h2>{vi.sell.status[status]}</h2>
+      <h2>{listing.held ? vi.listing.held : vi.sell.status[status]}</h2>
       <p>
         {formatDong(listing.price)}, {listing.ward}.{' '}
         {vi.listing.mustGoBy(formatDate(endOfDay(listing.mustGoBy)))}.
       </p>
-      <p>{vi.sell.explain[status]}</p>
+      <p>{listing.held ? vi.sell.heldFirst : vi.sell.explain[status]}</p>
+      {status === 'published' && (
+        <p>
+          <Link href="/dat-giu">{vi.hold.title}</Link>
+        </p>
+      )}
       <div>
         {status === 'published' && (
           <Link href={`/do/${listing.id}`} className="button">
             {vi.sell.view}
           </Link>
         )}
-        <WithdrawForm id={listing.id} />
+        {!listing.held && <WithdrawForm id={listing.id} />}
       </div>
     </section>
   );

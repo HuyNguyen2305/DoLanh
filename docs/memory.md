@@ -20,6 +20,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Anyone signed in can record items, and only the owner sees them. See [item records](decisions/0007-item-records.md).
 - Photos lose their hidden location when uploaded. Papers are private. Files are on the local disk until a host is chosen. See [photos and papers](decisions/0008-photos-and-papers.md).
 - An admin approves every listing before it appears, and a listed item cannot change. See [listings](decisions/0009-listings.md).
+- A hold lasts until 24 hours after the pickup time. When both confirm the handover, the item and its papers become the buyer's. See [holds and handovers](decisions/0010-holds-and-handovers.md).
 
 ## Working style
 

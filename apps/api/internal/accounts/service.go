@@ -118,9 +118,12 @@ func (s *Service) SetName(ctx context.Context, userID, name string) (User, error
 	return s.store.setName(ctx, userID, name)
 }
 
-// Names returns the display names of these users. Someone without a name is left out.
-func (s *Service) Names(ctx context.Context, ids []string) (map[string]string, error) {
-	return s.store.names(ctx, ids)
+// Contact is how to reach someone. Show the phone only to people who agreed to meet.
+type Contact struct{ Name, Phone string }
+
+// Contacts returns how to reach these users, by their id.
+func (s *Service) Contacts(ctx context.Context, ids []string) (map[string]Contact, error) {
+	return s.store.contacts(ctx, ids)
 }
 
 func hash(s string) []byte {

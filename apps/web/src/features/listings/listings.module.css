@@ -398,6 +398,18 @@ img.photo {
   text-align: left;
 }
 
+/* On the photo, so held cards keep the size of the others. */
+.held {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--sun);
+  border-radius: 0.375rem;
+}
+
 /* More than one page of results */
 .pages {
   display: flex;

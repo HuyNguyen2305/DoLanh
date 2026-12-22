@@ -105,21 +105,19 @@ func (s store) setName(ctx context.Context, userID, name string) (User, error) {
 	return toUser(row), err
 }
 
-func (s store) names(ctx context.Context, userIDs []string) (map[string]string, error) {
+func (s store) contacts(ctx context.Context, userIDs []string) (map[string]Contact, error) {
 	ids := make([]pgtype.UUID, len(userIDs))
 	for i, id := range userIDs {
 		if err := ids[i].Scan(id); err != nil {
 			return nil, err
 		}
 	}
-	rows, err := db.New(s.pool).ListDisplayNames(ctx, ids)
-	names := map[string]string{}
+	rows, err := db.New(s.pool).ListContacts(ctx, ids)
+	found := map[string]Contact{}
 	for _, row := range rows {
-		if row.DisplayName.Valid {
-			names[row.ID.String()] = row.DisplayName.String
-		}
+		found[row.ID.String()] = Contact{Name: row.DisplayName.String, Phone: row.Phone}
 	}
-	return names, err
+	return found, err
 }
 
 func toUser(row db.User) User {

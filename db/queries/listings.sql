@@ -33,6 +33,7 @@ SELECT * FROM listings WHERE status = 'in_review' ORDER BY created_at LIMIT 50;
 -- name: WithdrawListing :one
 UPDATE listings SET status = 'withdrawn'
 WHERE id = $1 AND seller_id = $2 AND status IN ('in_review', 'published')
+    AND (held_until IS NULL OR held_until <= now())
 RETURNING item_id;
 
 -- name: ReviewListing :one
@@ -41,3 +42,18 @@ SET status = sqlc.arg(status), review_note = sqlc.arg(note), reviewed_by = sqlc.
     published_at = CASE WHEN sqlc.arg(status) = 'published' THEN now() END
 WHERE id = sqlc.arg(id) AND status = 'in_review'
 RETURNING item_id;
+
+-- Only one buyer can win, because the row changes only while nobody holds it.
+-- name: HoldListing :execrows
+UPDATE listings SET held_until = sqlc.arg(until)::timestamptz
+WHERE id = sqlc.arg(id) AND status = 'published' AND (held_until IS NULL OR held_until <= now());
+
+-- name: SetHeldUntil :exec
+UPDATE listings SET held_until = sqlc.narg(until) WHERE id = sqlc.arg(id);
+
+-- name: MarkSold :one
+UPDATE listings SET status = 'sold', held_until = NULL WHERE id = $1 RETURNING item_id;
+
+-- name: ListAvailable :many
+SELECT id FROM listings
+WHERE id = ANY (sqlc.arg(ids)::uuid[]) AND status = 'published' AND (held_until IS NULL OR held_until <= now());

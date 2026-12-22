@@ -92,7 +92,9 @@ export const vi = {
     addressLater: 'Địa chỉ chính xác chỉ được gửi cho người đã đặt giữ.',
     mustGoBy: (date: string) => `Cần chuyển đi trước ${date}`,
     reserve: 'Đặt giữ món này',
-    reserveSoon: 'Tính năng đặt giữ đang được xây dựng và sẽ sớm mở.',
+    held: 'Đang có người giữ',
+    heldNote:
+      'Món này đang có người giữ. Nếu họ không đến lấy, bạn sẽ đặt giữ được. Hãy lưu lại để xem sau.',
     seller: (name: string) => `Người bán: ${name}`,
     record: 'Lý lịch món đồ',
   },
@@ -170,6 +172,7 @@ export const vi = {
     submit: 'Gửi để duyệt',
     sending: 'Đang gửi…',
     withdraw: 'Gỡ tin',
+    heldFirst: 'Đang có người giữ món này. Muốn gỡ tin, hãy hủy giữ trước.',
     view: 'Xem tin',
     rejected: (note: string) => `Tin trước chưa được duyệt: ${note}`,
     status: {
@@ -178,6 +181,7 @@ export const vi = {
       expired: 'Đã hết hạn',
       rejected: 'Chưa được duyệt',
       withdrawn: 'Đã gỡ',
+      sold: 'Đã bán',
     },
     explain: {
       in_review: 'Chúng tôi đang xem tin của bạn. Muốn sửa, hãy gỡ tin rồi gửi lại.',
@@ -185,6 +189,67 @@ export const vi = {
       expired: 'Tin đã ẩn vì qua ngày cần chuyển đi. Gỡ tin để đăng lại với ngày mới.',
       rejected: '',
       withdrawn: '',
+      sold: '',
+    },
+  },
+  hold: {
+    title: 'Đặt giữ và hẹn lấy',
+    link: (n: number) => (n > 0 ? `Đặt giữ và hẹn lấy (${n} việc cần làm)` : 'Đặt giữ và hẹn lấy'),
+    empty:
+      'Chưa có gì ở đây. Khi bạn đặt giữ một món, hoặc có người muốn mua đồ của bạn, bạn sẽ thấy ở trang này.',
+    when: 'Bạn muốn đến lấy lúc nào?',
+    day: 'Ngày',
+    time: 'Giờ',
+    requestNote:
+      'Người bán sẽ trả lời yêu cầu. Khi họ đồng ý, bạn thấy địa chỉ và hai bên thấy số điện thoại của nhau. Bạn trả tiền khi nhận đồ.',
+    send: 'Gửi yêu cầu giữ',
+    wrongTime: 'Hãy chọn một giờ sắp tới, không muộn hơn ngày cần chuyển đi.',
+    own: 'Đây là món đồ của bạn.',
+    gone: 'Món này không còn được bán.',
+    taken: 'Món này vừa có người giữ, hoặc bạn đã gửi yêu cầu rồi. Xem trong trang Tài khoản.',
+    tooMany: 'Bạn đang có 10 yêu cầu chưa xong. Hãy rút bớt trước khi gửi thêm.',
+    with: {
+      buyer: (name: string) => `Người bán: ${name}`,
+      seller: (name: string) => `Người mua: ${name}`,
+    },
+    pickup: (when: string) => `Hẹn lấy: ${when}`,
+    waiting: 'Đang chờ người bán trả lời.',
+    unavailable:
+      'Món này đang được giữ cho người khác hoặc không còn bán. Yêu cầu của bạn tự hết khi đến giờ hẹn.',
+    alreadyHeld: 'Bạn đang giữ món này cho người khác, hoặc tin đã được gỡ.',
+    takeBack: 'Rút yêu cầu',
+    address: 'Địa chỉ lấy đồ',
+    addressNeeded: 'Hãy nhập địa chỉ, tối đa 200 ký tự.',
+    acceptNote:
+      'Chỉ người mua này thấy địa chỉ, và hai bên thấy số điện thoại của nhau cho đến khi xong.',
+    accept: 'Đồng ý giữ',
+    decline: 'Từ chối',
+    phoneOf: (name: string) => `Số điện thoại của ${name}`,
+    until: (when: string) => `Giữ đến ${when}. Sau đó món đồ tự mở bán lại.`,
+    confirm: { buyer: 'Tôi đã nhận món đồ', seller: 'Tôi đã giao món đồ' },
+    confirmWarning: {
+      buyer:
+        'Chỉ xác nhận khi bạn đã xem và nhận món đồ. Khi cả hai bên xác nhận, món đồ cùng hóa đơn và giấy tờ chuyển sang mục Đồ của tôi.',
+      seller:
+        'Khi cả hai bên xác nhận, món đồ cùng ảnh, hóa đơn và giấy tờ bạn đã tải lên chuyển hẳn cho người mua. Bạn sẽ không còn xem được. Việc này không hoàn tác được.',
+    },
+    otherConfirmed: (name: string) => `${name} đã xác nhận giao nhận xong.`,
+    iConfirmed: (name: string) => `Bạn đã xác nhận. Đang chờ ${name} xác nhận.`,
+    cancel: 'Hủy giữ',
+    cancelWarning:
+      'Món đồ sẽ mở bán lại ngay, và người kia không còn thấy địa chỉ hay số điện thoại.',
+    cancelAfterConfirm:
+      'Người kia đã báo giao nhận xong. Chỉ hủy nếu món đồ thật sự chưa được giao. Món đồ sẽ mở bán lại ngay.',
+    sure: { decline: 'Từ chối', cancel: 'Đúng, hủy giữ', confirm: 'Đúng, xác nhận' },
+    past: 'Đã xong',
+    nowYours: 'Xem trong Đồ của tôi',
+    status: {
+      requested: 'Đang chờ',
+      accepted: 'Đang giữ',
+      declined: 'Người bán đã từ chối',
+      cancelled: 'Đã hủy',
+      expired: 'Đã hết hạn',
+      completed: 'Đã giao nhận xong',
     },
   },
   review: {

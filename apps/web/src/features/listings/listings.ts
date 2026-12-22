@@ -81,6 +81,7 @@ export function toListing({ item, ...listing }: ApiListing): Listing {
     city: listing.city,
     mustGoBy: endOfDay(listing.mustGoBy),
     sellerName: listing.sellerName,
+    held: listing.held,
   };
 }
 

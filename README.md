@@ -2,7 +2,7 @@
 
 A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
 
-**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. Nothing can be reserved or paid for yet.
+**Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. Payment happens in person, not on the website.
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |
@@ -59,6 +59,8 @@ docker compose exec db psql -U dolanh dolanh -c "UPDATE users SET role = 'admin'
 ```
 
 Then open http://localhost:2305/quan-tri.
+
+To try reserving you need two accounts, because the made-up sellers cannot sign in. Use a private window for the second one, with any other mobile number.
 
 If your `.env` is older than `.env.example`, copy any missing lines across.
 

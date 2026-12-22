@@ -1,27 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { vi } from '../../src/messages/vi';
 import { sql } from './database.mjs';
-import { newPhone, png, signIn } from './helpers';
+import { newPhone, sellerWithItem, signIn } from './helpers';
 
-const { fields } = vi.items;
 const lastDay = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
-/** Signs in a verified seller and records a lamp with a photo. Ends on the item's page. */
-async function sellerWithItem(page: Page, name: string) {
-  await signIn(page, newPhone(), 'Cô Hạnh');
-  await page.goto('/xac-minh');
-  await page.getByRole('button', { name: vi.verify.start }).click();
-  await expect(page.getByText(vi.verify.done)).toBeVisible();
-  await page.goto('/do-cua-toi/them');
-  await page.getByRole('radio', { name: vi.categories.den }).check();
-  await page.getByLabel(fields.name).fill(name);
-  await page.getByLabel(fields.purchasedOn).fill('2026-01-01');
-  await page.getByLabel(fields.pricePaid).fill('4.000.000');
-  await page.getByRole('button', { name: vi.items.save }).click();
-  await expect(page.getByText(vi.sell.needsPhoto)).toBeVisible();
-  await page.getByLabel(vi.files.addPhotos).setInputFiles(png);
-  await page.getByRole('link', { name: vi.sell.start }).click();
-}
 
 async function submit(page: Page, price = '3.000.000') {
   await page.getByLabel(vi.sell.price).fill(price);

@@ -14,6 +14,7 @@ export function ListingGrid({ listings, savedIds }: { listings: Listing[]; saved
       {listings.map((listing) => (
         <li key={listing.id} className={styles.card}>
           <Photo category={listing.category} src={listing.photos[0]} />
+          {listing.held && <span className={styles.held}>{vi.listing.held}</span>}
           <h2>
             <Link href={`/do/${listing.id}`}>{listing.title}</Link>
           </h2>

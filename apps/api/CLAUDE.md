@@ -28,7 +28,7 @@ An endpoint for signed-in users embeds `accounts.SessionInput` and calls `accoun
 | items | items, coverages, item_files | accounts, platform/storage |
 | listings | listings | accounts, items |
 | messages | conversations, messages | accounts, listings, platform/notify |
-| handovers | holds, handovers | accounts, items, listings, messages |
+| handovers | holds | accounts, items, listings |
 | moderation | reports, audit_log | accounts |
 
 Go does not allow import circles. If a new link would create one, define a small interface in the module that needs it.

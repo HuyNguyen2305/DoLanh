@@ -77,6 +77,7 @@ export async function withdrawListing(id: string): Promise<string | undefined> {
     return vi.systemDown;
   }
   if (status === 401) redirect(signInPath('/do-cua-toi'));
+  if (status === 409) return vi.sell.heldFirst;
   // 404 means it is no longer up, which is what the seller wanted.
   if (status !== 204 && status !== 404) {
     console.error('Withdrawing a listing failed', status);

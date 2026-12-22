@@ -79,7 +79,7 @@ test('reserving asks for sign-in and returns to the same item', async ({ page })
   await expect(page).toHaveURL(/\/dang-nhap\?tiep=/);
   await signIn(page, newPhone(), 'Chị Mai', page.url());
   await expect(page).toHaveURL('/do/00000000-0000-4000-8000-000000000001?giu=1');
-  await expect(page.getByText(vi.listing.reserveSoon)).toBeVisible();
+  await expect(page.getByRole('heading', { name: vi.hold.when })).toBeVisible();
 });
 
 test('selling leads through sign-in and verification', async ({ page }) => {
