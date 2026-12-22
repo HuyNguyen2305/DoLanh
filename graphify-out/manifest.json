@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/features/messages/live.tsx": {
-    "mtime": 1797930881.753757,
-    "seen": 1797931472.114085,
-    "ast_hash": "ee2a9ea0fd6d4eac8d3504f2cd7b71c6",
+    "mtime": 1797934828.3494837,
+    "seen": 1797935209.5119145,
+    "ast_hash": "3e4a9283de1b0a218d65ef3c1bd5771a",
     "semantic_hash": ""
   },
   "apps/web/src/features/messages/message-form.tsx": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "apps/web/tests/e2e/messages.spec.ts": {
-    "mtime": 1797931584.8002365,
-    "seen": 1797931702.6922963,
-    "ast_hash": "221e6142a46777697a0b7aeb233d3de0",
+    "mtime": 1797934782.4564936,
+    "seen": 1797935209.5119145,
+    "ast_hash": "8dd3a44d6104fe7db70bfda27013d87b",
     "semantic_hash": ""
   },
   "db/migrations/00009_create_messages.sql": {

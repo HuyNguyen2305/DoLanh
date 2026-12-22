@@ -1,7 +1,7 @@
 # Graph Report - DoLanh  (2026-12-22)
 
 ## Corpus Check
-- 249 files · ~88,485 words
+- 249 files · ~88,552 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: .css 8, (none) 3, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9ab083a9`
+- Built from commit: `9f8ec07c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -311,16 +311,16 @@ Nodes (3): Architecture, 0004: Sign-in by phone, 0008: Photos and papers
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Files` connect `Files` to `client`, `architecture.md`, `Service`, `Service`, `app.go`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **What connects `github.com/HuyNguyen2305/DoLanh/apps/api` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06585365853658537 - nodes in this community are weakly interconnected._
 - **Why does `0008: Photos and papers` connect `architecture.md` to `Files`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `sql` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `Provider` connect `Service` to `index.md`, `Result`, `app.go`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `next` be split into smaller, more focused modules?**
   _Cohesion score 0.10676532769556026 - nodes in this community are weakly interconnected._

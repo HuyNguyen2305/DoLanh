@@ -54,6 +54,11 @@ test('a buyer and a seller write to each other without reloading', async ({
     sql(`INSERT INTO messages (conversation_id, sender_id, body)
       SELECT id, seller_id, 'Dòng ${i}' FROM conversations WHERE item_name = '${name}'`);
   }
+  // On a slow page the browser goes back to the old place late, and must not win.
+  await buyer.route('**/*.woff2', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await buyer.reload();
   const send = buyer.getByRole('button', { name: vi.chat.send });
   await expect
