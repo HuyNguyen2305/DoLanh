@@ -23,10 +23,11 @@
 - 2026-12-23: moved the Obsidian settings to `docs`, so the project notes open as the vault.
 - 2026-12-23: listings appear at once, without an admin approving them first.
 - 2026-12-23: an admin home page at `/quan-tri` with waiting reports, the newest listings and suspended accounts.
+- 2026-12-23: admins get a notification on the website when someone sends a report.
 
 ## Next
 
-1. Check demand: ask 5 to 10 landlords whether they would use this.
+1. Check demand: ask 5 to 10 people who recently sold or bought used furniture whether they would use this.
 2. News by Zalo or SMS, which needs the accounts below.
 
 ## Blocked or waiting

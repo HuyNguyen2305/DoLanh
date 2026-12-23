@@ -16,5 +16,6 @@ export async function getNotifications(): Promise<Notification[]> {
 /** Where the person can act on it. A sold item is no longer the seller's, so listings lead to the list. */
 export function notificationHref(kind: Notification['kind']): string {
   if (kind === 'message_received') return '/tin-nhan';
+  if (kind === 'report_received') return '/quan-tri/bao-cao';
   return kind.startsWith('listing_') ? '/do-cua-toi' : '/dat-giu';
 }

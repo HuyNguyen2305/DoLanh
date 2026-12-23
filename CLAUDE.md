@@ -1,6 +1,6 @@
 # Đồ Lành
 
-Marketplace where landlords in Vietnam pass on nearly new furniture. Each item carries its purchase date and time, warranty, insurance and papers to its next owner.
+Marketplace where people in Vietnam sell nearly new furniture to each other. Each item carries its purchase date and time, warranty, insurance and papers to its next owner.
 
 ## Map
 

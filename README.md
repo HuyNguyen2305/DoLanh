@@ -1,6 +1,6 @@
 # Đồ Lành
 
-A marketplace for passing on nearly new furniture and appliances from rental homes in Vietnam.
+A marketplace where people in Vietnam sell nearly new furniture and appliances to each other.
 
 **Status:** the foundation runs: API, database and a placeholder website. People can sign in by phone, with a fake code sender. Payment happens in person, not on the website.
 

@@ -174,6 +174,39 @@ func moderationTests(run func(string, func(client, string))) {
 		c.want(201, "POST", "/listings", seller, draft(itemID))
 	})
 
+	run("every admin but the reporter hears about a report", func(c client, phone string) {
+		seller, itemID, listing := c.published(phone)
+		buyer, admin := c.buyer(one, phone), c.admin(phone)
+		reporter := c.buyer(two, phone)
+		c.exec("UPDATE users SET role = 'admin' WHERE id = $1", c.me(reporter))
+		told := func(who string) int {
+			c.t.Helper()
+			// Other tests report too, so only this item's news counts.
+			return c.count("SELECT count(*) FROM notifications WHERE user_id = $1 AND kind = 'report_received' AND listing_id = $2 AND read_at IS NULL", c.me(who), listing)
+		}
+		c.report(204, reporter, "listing", listing)
+		if told(admin) != 1 || told(reporter) != 0 || told(seller) != 0 {
+			c.t.Fatalf("got %d, %d, %d", told(admin), told(reporter), told(seller))
+		}
+		c.report(204, buyer, "listing", listing)
+		if told(admin) != 1 || told(reporter) != 1 {
+			c.t.Fatalf("the second report: got %d, %d", told(admin), told(reporter))
+		}
+		if got := c.news(admin); !strings.Contains(got, "report_received*") {
+			c.t.Fatalf("got %q", got)
+		}
+
+		// The item can be gone by the time someone reports what was said about it.
+		chat := c.write(buyer, listing, "Alo")
+		c.want(204, "POST", "/listings/"+listing+"/withdraw", seller, nil)
+		c.want(204, "DELETE", "/items/"+itemID, seller, nil)
+		before := c.count("SELECT count(*) FROM notifications WHERE user_id = $1 AND listing_id IS NULL", c.me(admin))
+		c.report(204, buyer, "conversation", chat)
+		if n := c.count("SELECT count(*) FROM notifications WHERE user_id = $1 AND listing_id IS NULL", c.me(admin)); n <= before {
+			c.t.Fatal("no news about a deleted item")
+		}
+	})
+
 	run("a report outlives the item", func(c client, phone string) {
 		seller, itemID, listing := c.published(phone)
 		admin := c.admin(phone)

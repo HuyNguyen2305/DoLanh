@@ -15,6 +15,7 @@ import (
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/items"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/listings"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/messages"
+	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/notifications"
 	"github.com/HuyNguyen2305/DoLanh/apps/api/internal/platform/database/db"
 )
 
@@ -98,11 +99,12 @@ type Service struct {
 	listings *listings.Service
 	holds    *handovers.Service
 	chats    *messages.Service
+	news     *notifications.Service
 }
 
 // NewService connects the rules to the database and the modules an admin acts on.
-func NewService(pool *pgxpool.Pool, accounts *accounts.Service, listings *listings.Service, holds *handovers.Service, chats *messages.Service) *Service {
-	return &Service{pool: pool, accounts: accounts, listings: listings, holds: holds, chats: chats}
+func NewService(pool *pgxpool.Pool, accounts *accounts.Service, listings *listings.Service, holds *handovers.Service, chats *messages.Service, news *notifications.Service) *Service {
+	return &Service{pool: pool, accounts: accounts, listings: listings, holds: holds, chats: chats, news: news}
 }
 
 // Report tells the admins about a public listing, or about a conversation or hold the reporter is part of.
@@ -159,11 +161,28 @@ func (s *Service) Report(ctx context.Context, reporterID string, d NewReport) er
 	if n >= maxPerDay {
 		return ErrTooMany
 	}
-	added, err := q.CreateReport(ctx, r)
-	if err == nil && added == 0 {
-		return ErrReported
-	}
-	return err
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		added, err := db.New(tx).CreateReport(ctx, r)
+		if err != nil {
+			return err
+		}
+		if added == 0 {
+			return ErrReported
+		}
+		admins, err := s.accounts.Admins(ctx, tx)
+		if err != nil {
+			return err
+		}
+		for _, admin := range admins {
+			if admin == r.ReporterID {
+				continue
+			}
+			if err := s.news.Add(ctx, tx, admin, r.ListingID, notifications.ReportReceived, r.ItemName); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // Waiting returns what was reported and not decided yet, the longest waiting first.

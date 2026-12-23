@@ -103,6 +103,10 @@ UPDATE users SET suspended_for = sqlc.arg(reason)::text WHERE id = sqlc.arg(id) 
 -- name: RestoreUser :execrows
 UPDATE users SET suspended_for = NULL WHERE id = $1 AND suspended_for IS NOT NULL;
 
+-- Always in the same order, so two reports at once cannot block each other.
+-- name: ListAdmins :many
+SELECT id FROM users WHERE role = 'admin' ORDER BY id;
+
 -- name: ListSuspended :many
 SELECT * FROM users WHERE suspended_for IS NOT NULL ORDER BY display_name, id;
 

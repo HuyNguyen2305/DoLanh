@@ -99,6 +99,11 @@ func (s *Service) Restore(ctx context.Context, tx pgx.Tx, id pgtype.UUID) error 
 	return err
 }
 
+// Admins returns the ids of all admins.
+func (s *Service) Admins(ctx context.Context, tx pgx.Tx) ([]pgtype.UUID, error) {
+	return db.New(tx).ListAdmins(ctx)
+}
+
 // Suspended returns everyone who is suspended.
 func (s *Service) Suspended(ctx context.Context) ([]User, error) {
 	rows, err := db.New(s.store.pool).ListSuspended(ctx)
