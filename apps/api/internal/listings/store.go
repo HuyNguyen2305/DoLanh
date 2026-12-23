@@ -122,14 +122,6 @@ func (s store) own(ctx context.Context, sellerID string) ([]Listing, error) {
 	return toListings(rows)
 }
 
-func (s store) waiting(ctx context.Context) ([]Listing, error) {
-	rows, err := db.New(s.pool).ListForReview(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return toListings(rows)
-}
-
 func (s store) withdraw(ctx context.Context, sellerID, id string) error {
 	ids, err := toUUIDs(id, sellerID)
 	if err != nil {
@@ -148,32 +140,6 @@ func (s store) withdraw(ctx context.Context, sellerID, id string) error {
 			return err
 		}
 		return s.items.Release(ctx, tx, item.String())
-	})
-}
-
-func (s store) review(ctx context.Context, adminID, id, status, note string) error {
-	ids, err := toUUIDs(id, adminID)
-	if err != nil {
-		return err
-	}
-	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		row, err := db.New(tx).ReviewListing(ctx, db.ReviewListingParams{
-			ID: ids[0], Reviewer: ids[1], Status: status, Note: toText(note),
-		})
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotWaiting
-		}
-		if err != nil {
-			return err
-		}
-		if status == published {
-			return s.news.Add(ctx, tx, row.SellerID, ids[0], notifications.ListingApproved, row.ItemName)
-		}
-		if err := s.news.Add(ctx, tx, row.SellerID, ids[0], notifications.ListingRejected, row.ItemName); err != nil {
-			return err
-		}
-		// Rejected, so the seller can correct the item and try again.
-		return s.items.Release(ctx, tx, row.ItemID.String())
 	})
 }
 

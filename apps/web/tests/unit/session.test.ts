@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const jar = vi.hoisted(() => new Map<string, string>());
 vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ 'x-forwarded-for': '203.0.113.9' }),
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined),
     set: (name: string, value: string) => jar.set(name, value),
@@ -81,6 +82,12 @@ test.each([
   answer(status);
   const state = await signIn({ phone: '' }, form({ intent: 'send', phone: '0901' }));
   expect(state).toEqual({ phone: '0901', error });
+});
+
+test("asking for a code passes on the visitor's address", async () => {
+  const fetch = answer(200, { challenge: 'c1' });
+  await signIn({ phone: '' }, form({ intent: 'send', phone: '0901' }));
+  expect(fetch.mock.calls[0]![0].headers.get('X-Forwarded-For')).toBe('203.0.113.9');
 });
 
 test('a refused resend keeps the code that was already sent', async () => {

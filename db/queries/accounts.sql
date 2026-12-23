@@ -1,17 +1,20 @@
--- name: LockPhone :exec
-SELECT pg_advisory_xact_lock(hashtextextended(sqlc.arg(phone)::text, 0));
+-- name: LockLoginCodes :exec
+SELECT pg_advisory_xact_lock(hashtextextended('login_codes', 0));
 
 -- name: CountLoginCodes :one
 SELECT
-    count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS last_minute,
-    count(*) FILTER (WHERE created_at > now() - interval '1 hour') AS last_hour,
-    count(*) FILTER (WHERE created_at > now() - interval '1 day') AS last_day
+    count(*) FILTER (WHERE phone = $1 AND created_at > now() - interval '1 minute') AS phone_minute,
+    count(*) FILTER (WHERE phone = $1 AND created_at > now() - interval '1 hour') AS phone_hour,
+    count(*) FILTER (WHERE phone = $1) AS phone_day,
+    count(*) FILTER (WHERE visitor = $2 AND created_at > now() - interval '1 hour') AS visitor_hour,
+    count(*) FILTER (WHERE visitor = $2) AS visitor_day,
+    count(*) AS total_day
 FROM login_codes
-WHERE phone = $1;
+WHERE created_at > now() - interval '1 day';
 
 -- name: CreateLoginCode :exec
-INSERT INTO login_codes (challenge_hash, code_hash, phone, expires_at)
-VALUES ($1, $2, $3, now() + interval '5 minutes');
+INSERT INTO login_codes (challenge_hash, code_hash, phone, visitor, expires_at)
+VALUES ($1, $2, $3, $4, now() + interval '5 minutes');
 
 -- name: DeleteOldLoginCodes :exec
 DELETE FROM login_codes WHERE created_at < now() - interval '1 day';

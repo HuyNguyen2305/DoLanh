@@ -80,6 +80,7 @@ export function toListing({ item, ...listing }: ApiListing): Listing {
     ward: listing.ward,
     city: listing.city,
     mustGoBy: endOfDay(listing.mustGoBy),
+    publishedAt: listing.publishedAt,
     sellerName: listing.sellerName,
     held: listing.held,
   };

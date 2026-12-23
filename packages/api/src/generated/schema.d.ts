@@ -4,40 +4,6 @@
  */
 
 export interface paths {
-    "/admin/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the listings that wait for review */
-        get: operations["list-waiting-listings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/listings/{id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Publish or reject a listing */
-        post: operations["review-listing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/reports": {
         parameters: {
             query?: never;
@@ -409,7 +375,7 @@ export interface paths {
         /** Search what is for sale */
         get: operations["find-listings"];
         put?: never;
-        /** Put my item up for review */
+        /** Put my item up for sale */
         post: operations["submit-listing"];
         delete?: never;
         options?: never;
@@ -475,7 +441,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a photo. A session is needed only before the listing is published */
+        /** Get a photo. Admins also see those of listings that are no longer for sale */
         get: operations["get-listing-photo"];
         put?: never;
         post?: never;
@@ -744,6 +710,15 @@ export interface components {
             readonly $schema?: string;
             /** @enum {string} */
             result: "verified" | "refused";
+        };
+        CodeInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CodeInputBody.json
+             */
+            readonly $schema?: string;
+            phone: string;
         };
         CodeOutputBody: {
             /**
@@ -1031,7 +1006,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             insurance?: components["schemas"]["Coverage"];
-            /** @description For sale or in review, so it cannot change */
+            /** @description For sale, so it cannot change */
             listed: boolean;
             material?: string;
             model?: string;
@@ -1154,7 +1129,7 @@ export interface components {
             id: string;
             itemName: string;
             /** @enum {string} */
-            kind: "listing_approved" | "listing_rejected" | "listing_removed" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received";
+            kind: "listing_removed" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received";
             read: boolean;
         };
         OwnListing: {
@@ -1180,11 +1155,11 @@ export interface components {
             price: number;
             /** Format: date-time */
             publishedAt?: string;
-            /** @description Why it was rejected */
+            /** @description Why an admin took it down */
             reviewNote?: string;
             sellerName: string;
             /** @enum {string} */
-            status: "in_review" | "rejected" | "published" | "withdrawn" | "sold";
+            status: "rejected" | "published" | "withdrawn" | "sold";
             ward: string;
         };
         OwnOutputBody: {
@@ -1296,15 +1271,6 @@ export interface components {
             /** @description At most 100, the longest waiting first */
             reports: components["schemas"]["Summary"][];
         };
-        "Request-codeRequest": {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/schemas/Request-codeRequest.json
-             */
-            readonly $schema?: string;
-            phone: string;
-        };
         "Request-holdRequest": {
             /**
              * Format: uri
@@ -1314,17 +1280,6 @@ export interface components {
             readonly $schema?: string;
             /** Format: date-time */
             pickupAt: string;
-        };
-        "Review-listingRequest": {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/schemas/Review-listingRequest.json
-             */
-            readonly $schema?: string;
-            approve: boolean;
-            /** @description Why it is rejected. The seller reads this */
-            note?: string;
         };
         Said: {
             body: string;
@@ -1432,15 +1387,6 @@ export interface components {
             /** @description Passed an identity check, so may publish */
             verified: boolean;
         };
-        WaitingOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/schemas/WaitingOutputBody.json
-             */
-            readonly $schema?: string;
-            listings: components["schemas"]["Listing"][];
-        };
     };
     responses: never;
     parameters: never;
@@ -1450,131 +1396,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    "list-waiting-listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WaitingOutputBody"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "review-listing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Review-listingRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "list-reports": {
         parameters: {
             query?: never;
@@ -1906,7 +1727,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Request-codeRequest"];
+                "application/json": components["schemas"]["CodeInputBody"];
             };
         };
         responses: {

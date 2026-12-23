@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api';
 import { passFile } from '@/lib/pass-file';
 
-/** A photo of a listing. Before it is published only the seller and admins get it. */
+/** A photo of a listing. Once it is no longer for sale only admins get it. */
 export async function GET(_request: Request, { params }: RouteContext<'/do/[id]/anh/[photoId]'>) {
   const path = await params;
   return passFile((token) =>

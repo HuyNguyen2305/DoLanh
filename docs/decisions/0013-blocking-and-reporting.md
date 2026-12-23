@@ -18,10 +18,12 @@
 
 ## What an admin can do
 
+The admin home page, `/quan-tri`, shows how many reports wait, the newest listings and who is suspended. Only admins see a link to it. Guests are asked to sign in, and everyone else gets "not found". To take down a listing nobody reported, the admin reports it first, so there is always a record.
+
 One decision closes every open report about the same thing. Admins see who sells, and both phone numbers, so they can call. The reason is written down, and read by the seller whose listing goes or by the suspended person.
 
 - **Close** the report and change nothing.
-- **Take the listing down.** Open requests and holds end. The seller can correct the item and send it in for review again.
+- **Take the listing down.** Open requests and holds end. The seller can put the item up again at once, so suspend a scammer as well.
 - **Settle a hold:** the item is the buyer's, or the hold ends and the listing is taken down. The first needs a confirmation from one of the two, so an admin alone cannot give an item away.
 - **Suspend** one of the people. They can still sign in, see their items and finish a handover, but not sell, reserve or write. Their listings are taken down. Requests and holds that nobody confirmed end, and the other people are told. An admin can lift it. Admins cannot be suspended.
 

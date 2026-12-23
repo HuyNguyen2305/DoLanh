@@ -102,7 +102,7 @@ export async function restore(id: string): Promise<string | undefined> {
     console.error('Restoring an account failed', error);
     return vi.systemDown;
   }
-  if (status === 401) redirect(signInPath('/quan-tri/bao-cao'));
+  if (status === 401) redirect(signInPath('/quan-tri'));
   if (status !== 204 && status !== 404) {
     console.error('Restoring an account failed', status);
     return vi.systemDown;

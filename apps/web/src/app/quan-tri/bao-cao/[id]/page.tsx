@@ -34,6 +34,7 @@ export default async function CasePage({ params }: PageProps<'/quan-tri/bao-cao/
   return (
     <div className={`form-page page ${styles.case}`}>
       <nav className="breadcrumb" aria-label={vi.listing.path}>
+        <Link href="/quan-tri">{vi.admin.title}</Link>
         <Link href="/quan-tri/bao-cao">{vi.report.list}</Link>
       </nav>
       <h1>{found.itemName}</h1>

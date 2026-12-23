@@ -8,7 +8,7 @@
 
 | Who              | Is told when                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------- |
-| Seller           | their listing is approved or rejected, someone asks to hold an item                         |
+| Seller           | an admin takes their listing down, someone asks to hold an item                             |
 | Buyer            | the seller accepts or declines                                                              |
 | The other person | a request or hold is cancelled, the first side confirms a handover, a handover is completed |
 
@@ -18,7 +18,7 @@
 - Opening the page marks what it showed as read. News that arrives meanwhile stays unread.
 - The count is asked for on every page, and when the tab is shown again. It is not live.
 
-**Left out for now:** a hold that runs out of time (nothing runs at that moment), telling admins about new listings, telling other waiting buyers that an item is held, sold or taken down, and deleting old news. The first needs the background worker, which Zalo and SMS will need too.
+**Left out for now:** a hold that runs out of time (nothing runs at that moment), telling other waiting buyers that an item is held, sold or taken down, and deleting old news. The first needs the background worker, which Zalo and SMS will need too.
 
 ## Locked records
 

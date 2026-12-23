@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -23,6 +24,44 @@ func (in SessionInput) Token() string {
 }
 
 type userOutput struct{ Body User }
+
+type codeInput struct {
+	Body struct {
+		Phone string `json:"phone" maxLength:"30"`
+	}
+	visitor string
+}
+
+// Resolve notes who is asking. Huma calls it before the handler.
+func (in *codeInput) Resolve(ctx huma.Context) []error {
+	var forwarded []string
+	ctx.EachHeader(func(name, value string) {
+		if name == "X-Forwarded-For" {
+			forwarded = append(forwarded, value)
+		}
+	})
+	in.visitor = visitor(ctx.RemoteAddr(), strings.Join(forwarded, ","))
+	return nil
+}
+
+// visitor returns the address to count codes by. Only our own network, where the website runs, may pass one on.
+// The last address is the one our side added. A visitor can make up those before it.
+func visitor(peer, forwarded string) string {
+	from, _ := netip.ParseAddrPort(peer)
+	addr := from.Addr().Unmap()
+	if addr.IsLoopback() || addr.IsPrivate() {
+		last := forwarded[strings.LastIndex(forwarded, ",")+1:]
+		if passedOn, err := netip.ParseAddr(strings.TrimSpace(last)); err == nil {
+			addr = passedOn.Unmap()
+		}
+	}
+	if addr.Is6() {
+		// One home or phone gets a whole /64 and can change address within it.
+		network, _ := addr.Prefix(64)
+		return network.String()
+	}
+	return addr.String()
+}
 
 type codeOutput struct {
 	Body struct {
@@ -43,12 +82,8 @@ func (s *Service) Routes(api huma.API) {
 		Path:        "/auth/codes",
 		Summary:     "Send a sign-in code to a phone",
 		Errors:      []int{http.StatusTooManyRequests, http.StatusServiceUnavailable},
-	}, func(ctx context.Context, in *struct {
-		Body struct {
-			Phone string `json:"phone" maxLength:"30"`
-		}
-	}) (*codeOutput, error) {
-		challenge, err := s.RequestCode(ctx, in.Body.Phone)
+	}, func(ctx context.Context, in *codeInput) (*codeOutput, error) {
+		challenge, err := s.RequestCode(ctx, in.Body.Phone, in.visitor)
 		if err != nil {
 			return nil, httpError(ctx, err)
 		}
@@ -180,6 +215,9 @@ func httpError(ctx context.Context, err error) error {
 	case errors.Is(err, ErrCheckUnavailable):
 		slog.ErrorContext(ctx, "identity check failed", "error", err)
 		return huma.Error503ServiceUnavailable(ErrCheckUnavailable.Error())
+	case errors.Is(err, ErrDailyTotal):
+		slog.ErrorContext(ctx, "daily total of sign-in codes reached")
+		return huma.Error503ServiceUnavailable(ErrDailyTotal.Error())
 	case errors.Is(err, ErrSendFailed):
 		slog.ErrorContext(ctx, "sign-in code not sent", "error", err)
 		return huma.Error503ServiceUnavailable(ErrSendFailed.Error())

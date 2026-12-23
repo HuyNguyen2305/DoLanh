@@ -52,15 +52,13 @@ Seller verification is also a fake: it approves everyone except phone numbers en
 
 `npm run seed` fills the shop with eight made-up items. Run it again to start them afresh. Your own items stay.
 
-A new listing appears only after an admin approves it. To make yourself an admin, sign in once and then run this with your own number:
+A new listing appears at once. Admins decide on reports. To make yourself an admin, sign in once and then run this with your own number:
 
 ```powershell
 docker compose exec db psql -U dolanh dolanh -c "UPDATE users SET role = 'admin' WHERE phone = '+84901234567'"
 ```
 
-Then open http://localhost:2305/quan-tri.
-
-Reports are decided at `/quan-tri/bao-cao`, which only admins can open.
+Then open http://localhost:2305/quan-tri, which only admins can open.
 
 To try reserving you need two accounts, because the made-up sellers cannot sign in. Use a private window for the second one, with any other mobile number.
 

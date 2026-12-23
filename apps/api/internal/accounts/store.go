@@ -16,30 +16,39 @@ const (
 	maxCodesPerMinute = 1
 	maxCodesPerHour   = 5
 	maxCodesPerDay    = 10
+	// Higher than for a phone, because mobile networks put many customers behind one address.
+	maxVisitorCodesPerHour = 20
+	maxVisitorCodesPerDay  = 50
+	// Caps what one day can cost.
+	maxTotalCodesPerDay = 500
 )
 
 type store struct{ pool *pgxpool.Pool }
 
-func (s store) saveCode(ctx context.Context, phone string, challengeHash, codeHash []byte) error {
+func (s store) saveCode(ctx context.Context, phone, visitor string, challengeHash, codeHash []byte) error {
 	// shortcut: old rows are removed here, move this to the worker once it exists.
 	if err := db.New(s.pool).DeleteOldLoginCodes(ctx); err != nil {
 		return err
 	}
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
-		// One request per phone at a time, or parallel requests would all pass the count.
-		if err := q.LockPhone(ctx, phone); err != nil {
+		// One request at a time, or parallel requests would all pass the count.
+		if err := q.LockLoginCodes(ctx); err != nil {
 			return err
 		}
-		n, err := q.CountLoginCodes(ctx, phone)
+		n, err := q.CountLoginCodes(ctx, db.CountLoginCodesParams{Phone: phone, Visitor: visitor})
 		if err != nil {
 			return err
 		}
-		if n.LastMinute >= maxCodesPerMinute || n.LastHour >= maxCodesPerHour || n.LastDay >= maxCodesPerDay {
+		if n.PhoneMinute >= maxCodesPerMinute || n.PhoneHour >= maxCodesPerHour || n.PhoneDay >= maxCodesPerDay ||
+			n.VisitorHour >= maxVisitorCodesPerHour || n.VisitorDay >= maxVisitorCodesPerDay {
 			return ErrTooManyCodes
 		}
+		if n.TotalDay >= maxTotalCodesPerDay {
+			return ErrDailyTotal
+		}
 		return q.CreateLoginCode(ctx, db.CreateLoginCodeParams{
-			ChallengeHash: challengeHash, CodeHash: codeHash, Phone: phone,
+			ChallengeHash: challengeHash, CodeHash: codeHash, Phone: phone, Visitor: visitor,
 		})
 	})
 }

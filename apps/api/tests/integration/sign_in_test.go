@@ -38,11 +38,13 @@ func (i *inbox) SendCode(_ context.Context, phone, code string) error {
 }
 
 type client struct {
-	t     *testing.T
-	api   http.Handler
-	pool  *pgxpool.Pool
-	inbox *inbox
-	files storage.Files
+	t         *testing.T
+	api       http.Handler
+	pool      *pgxpool.Pool
+	inbox     *inbox
+	files     storage.Files
+	peer      string // Who connects to the API: a visitor, or the website when forwarded is set.
+	forwarded string
 }
 
 type body map[string]any
@@ -57,6 +59,12 @@ func (c client) call(method, path, token string, in body) (int, body, string) {
 	req.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if c.peer != "" {
+		req.RemoteAddr = c.peer
+	}
+	if c.forwarded != "" {
+		req.Header.Set("X-Forwarded-For", c.forwarded)
 	}
 	rec := httptest.NewRecorder()
 	c.api.ServeHTTP(rec, req)
@@ -130,8 +138,9 @@ func inParallel(n int, f func() int) map[int]int {
 	return counts
 }
 
-func TestSignIn(t *testing.T) {
-	t.Parallel()
+// openMigrated returns a new database with every table.
+func openMigrated(t *testing.T) *pgxpool.Pool {
+	t.Helper()
 	url := startDatabase(t)
 	db, err := sql.Open("pgx", url)
 	if err != nil {
@@ -146,6 +155,12 @@ func TestSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
+	return pool
+}
+
+func TestSignIn(t *testing.T) {
+	t.Parallel()
+	pool := openMigrated(t)
 
 	var phones atomic.Int64
 	run := func(name string, f func(c client, phone string)) {
@@ -157,8 +172,13 @@ func TestSignIn(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = files.Close() })
-			c := client{t, app.New(pool, in, identity.Fake{}, files), pool, in, files}
-			f(c, fmt.Sprintf("+8490%07d", phones.Add(1)))
+			n := phones.Add(1)
+			// Each test is its own visitor, because codes are limited per visitor.
+			c := client{
+				t: t, api: app.New(pool, in, identity.Fake{}, files), pool: pool, inbox: in, files: files,
+				peer: fmt.Sprintf("198.18.%d.%d:5000", n/256, n%256),
+			}
+			f(c, fmt.Sprintf("+8490%07d", n))
 		})
 	}
 
@@ -267,6 +287,31 @@ func TestSignIn(t *testing.T) {
 		later("61 minutes", 429) // Ten in the last day.
 	})
 
+	run("codes are limited per visitor", func(c client, phone string) {
+		c.forwarded = strings.TrimSuffix(c.peer, ":5000")
+		c.peer = "127.0.0.1:5000" // The website.
+		var asked atomic.Int64
+		ask := func() int {
+			other := fmt.Sprintf("+8492%s%02d", phone[len(phone)-5:], asked.Add(1))
+			status, _, _ := c.call("POST", "/auth/codes", "", body{"phone": other})
+			return status
+		}
+		if got := inParallel(25, ask); got[200] != 20 || got[429] != 5 {
+			c.t.Fatalf("parallel requests: got %v", got)
+		}
+		later := func(accepted int) {
+			c.t.Helper()
+			c.exec("UPDATE login_codes SET created_at = created_at - interval '61 minutes' WHERE visitor = $1", c.forwarded)
+			if got := inParallel(25, ask); got[200] != accepted {
+				c.t.Fatalf("an hour later: got %v", got)
+			}
+		}
+		later(20)
+		later(10) // Fifty in the last day.
+		c.forwarded = "203.0.113.9"
+		c.requestCode(phone)
+	})
+
 	run("old codes are deleted", func(c client, phone string) {
 		c.requestCode(phone)
 		c.exec("UPDATE login_codes SET created_at = now() - interval '25 hours' WHERE phone = $1", phone)
@@ -316,6 +361,18 @@ func TestSignIn(t *testing.T) {
 	})
 }
 
+func TestCodesHaveADailyTotal(t *testing.T) {
+	t.Parallel()
+	pool := openMigrated(t)
+	c := client{t: t, api: app.New(pool, &inbox{}, nil, nil), pool: pool}
+	c.exec(`INSERT INTO login_codes (challenge_hash, code_hash, phone, visitor, expires_at)
+		SELECT n::text::bytea, '', 'phone ' || n, 'visitor ' || n, now() FROM generate_series(1, 499) n`)
+	c.want(200, "POST", "/auth/codes", "", body{"phone": "0901234567"})
+	c.want(503, "POST", "/auth/codes", "", body{"phone": "0901234568"})
+	c.exec("UPDATE login_codes SET created_at = now() - interval '25 hours' WHERE phone = 'phone 1'")
+	c.want(200, "POST", "/auth/codes", "", body{"phone": "0901234568"})
+}
+
 func TestDatabaseErrorsStayPrivate(t *testing.T) {
 	t.Parallel()
 	pool, err := database.Open(t.Context(), startDatabase(t)) // No migrations, so every query fails.
@@ -323,7 +380,7 @@ func TestDatabaseErrorsStayPrivate(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	c := client{t, app.New(pool, &inbox{}, nil, nil), pool, nil, nil}
+	c := client{t: t, api: app.New(pool, &inbox{}, nil, nil), pool: pool}
 	status, _, raw := c.call("POST", "/auth/codes", "", body{"phone": "0901234567"})
 	if status != 500 || strings.Contains(raw, "login_codes") {
 		t.Fatalf("got %d %s", status, raw)

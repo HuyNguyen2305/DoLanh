@@ -21,16 +21,13 @@ import (
 var (
 	ErrNotVerified = errors.New("only verified sellers with a name can sell")
 	ErrNotAdmin    = errors.New("only admins can do this")
-	ErrNotWaiting  = errors.New("the listing is no longer waiting for review")
 )
 
 const (
 	city        = "TP. Hồ Chí Minh" // The first version covers one city.
 	maxDays     = 90
 	pageSize    = 24
-	inReview    = "in_review"
 	published   = "published"
-	rejected    = "rejected"
 	maxNoteRune = 500
 )
 
@@ -51,7 +48,7 @@ type PublicCoverage struct {
 	Transferable bool   `json:"transferable"`
 }
 
-// PublicItem is what the public sees of an item. It is stored as it was reviewed.
+// PublicItem is what the public sees of an item. It is stored as it was when the seller put it up.
 type PublicItem struct {
 	Category     string          `json:"category" enum:"sofa,ban-ghe,giuong,tu-lanh,may-giat,den"`
 	Name         string          `json:"name"`
@@ -89,8 +86,8 @@ type Listing struct {
 type OwnListing struct {
 	Listing
 	ItemID     string `json:"itemId" format:"uuid"`
-	Status     string `json:"status" enum:"in_review,rejected,published,withdrawn,sold"`
-	ReviewNote string `json:"reviewNote,omitempty" doc:"Why it was rejected"`
+	Status     string `json:"status" enum:"rejected,published,withdrawn,sold"`
+	ReviewNote string `json:"reviewNote,omitempty" doc:"Why an admin took it down"`
 }
 
 // Search says which listings to show. Empty fields do not filter.
@@ -116,7 +113,7 @@ func NewService(pool *pgxpool.Pool, accounts *accounts.Service, items *items.Ser
 	return &Service{store: store{pool, items, news}, accounts: accounts, items: items}
 }
 
-// Submit puts an item up for review. It appears in public only after an admin approves it.
+// Submit puts an item up for sale. Everyone sees it at once.
 func (s *Service) Submit(ctx context.Context, seller accounts.User, d Draft) (OwnListing, error) {
 	if seller.Suspension != "" {
 		return OwnListing{}, accounts.ErrSuspended
@@ -178,43 +175,15 @@ func (s *Service) Withdraw(ctx context.Context, sellerID, id string) error {
 	return s.store.withdraw(ctx, sellerID, id)
 }
 
-// Waiting returns the listings an admin has to look at, oldest first.
-func (s *Service) Waiting(ctx context.Context, admin accounts.User) ([]Listing, error) {
-	if admin.Role != "admin" {
-		return nil, ErrNotAdmin
-	}
-	found, err := s.store.waiting(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return found, s.addNames(ctx, found)
-}
-
-// Review publishes a waiting listing, or rejects it with a reason the seller will read.
-func (s *Service) Review(ctx context.Context, admin accounts.User, id string, approve bool, note string) error {
-	if admin.Role != "admin" {
-		return ErrNotAdmin
-	}
-	note = strings.TrimSpace(note)
-	if utf8.RuneCountInString(note) > maxNoteRune || !approve && note == "" {
-		return &items.FieldError{Field: "note", Message: "must have 1 to 500 characters"}
-	}
-	if approve {
-		return s.store.review(ctx, admin.ID, id, published, "")
-	}
-	return s.store.review(ctx, admin.ID, id, rejected, note)
-}
-
 // Photo returns a photo of a listing and whether everyone may see it.
-// Before it is published only the seller and admins may. viewer is nil for a guest.
+// Once it is no longer for sale only admins may, for reports. viewer is nil for a guest.
 func (s *Service) Photo(ctx context.Context, viewer *accounts.User, id, photoID string) (data []byte, public bool, err error) {
 	l, err := s.store.get(ctx, id)
 	if err != nil {
 		return nil, false, err
 	}
 	public = l.status == published
-	// The seller only while it waits: later the item, and its photos, may belong to someone else.
-	mayLook := public || viewer != nil && (viewer.Role == "admin" || viewer.ID == l.sellerID && l.status == inReview)
+	mayLook := public || viewer != nil && viewer.Role == "admin"
 	if !mayLook || !slices.Contains(l.Item.Photos, photoID) {
 		return nil, false, items.ErrNotFound
 	}

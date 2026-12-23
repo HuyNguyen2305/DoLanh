@@ -63,21 +63,29 @@ test('a buyer blocks and reports a seller, and an admin reads, takes down and su
   await expect(seller.getByText(vi.chat.stopped)).toBeVisible();
   await expect(seller.getByLabel(vi.chat.message)).toHaveCount(0);
 
+  const wide = () =>
+    admin.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
   await signIn(admin, adminPhone, 'Quản trị');
-  expect((await admin.goto('/quan-tri/bao-cao'))?.status()).toBe(404);
+  for (const page of ['/quan-tri', '/quan-tri/bao-cao']) {
+    expect((await admin.goto(page))?.status()).toBe(404);
+  }
   sql(`UPDATE users SET role = 'admin' WHERE phone = '${international(adminPhone)}'`);
   await admin.goto('/tai-khoan');
-  await admin.getByRole('link', { name: vi.report.list }).click();
+  await admin.getByRole('main').getByRole('link', { name: vi.admin.title }).click();
+  await expect(admin.getByRole('link', { name })).toHaveAttribute(
+    'href',
+    new URL(listing).pathname,
+  );
+  expect(await wide()).toBe(0);
+  await admin.getByRole('link', { name: vi.admin.open }).click();
   await admin
     .getByRole('listitem')
     .filter({ hasText: vi.report.kinds.conversation })
     .getByRole('link', { name })
     .click();
   await expect(admin.getByText('Sao phải cọc trước?')).toBeVisible();
-  const wide = () =>
-    admin.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
   expect(await wide()).toBe(0);
   await admin.getByRole('radio', { name: vi.report.actions.dismiss.label }).check();
   await admin
@@ -99,6 +107,7 @@ test('a buyer blocks and reports a seller, and an admin reads, takes down and su
   await expect(
     seller.getByRole('link', { name: vi.news.kinds.listing_removed(name) }),
   ).toBeVisible();
+  await admin.goto('/quan-tri');
   await admin
     .getByRole('listitem')
     .filter({ hasText: 'Đòi cọc trước khi xem' })
@@ -114,6 +123,11 @@ test('a buyer blocks and reports a seller, and an admin reads, takes down and su
   await expect(buyer.getByText(vi.block.none)).toBeVisible();
   await seller.context().close();
   await admin.context().close();
+});
+
+test('a guest signs in before the admin pages', async ({ page }) => {
+  await page.goto('/quan-tri');
+  await expect(page).toHaveURL(signInPath('/quan-tri'));
 });
 
 test('a report form needs an account and a thing to report', async ({ page }) => {

@@ -32,7 +32,7 @@ func draft(itemID string) body {
 
 // listingTests share the database that TestSignIn starts.
 func listingTests(run func(string, func(client, string))) {
-	run("a listing goes from review to the shop and back", func(c client, phone string) {
+	run("a listing is public at once, until the seller takes it down", func(c client, phone string) {
 		mark := "Mã" + phone[len(phone)-6:] // Finds only this test's listing.
 		item := sofa()
 		item["name"] = "Sofa vải " + mark
@@ -44,23 +44,9 @@ func listingTests(run func(string, func(client, string))) {
 		l := c.want(201, "POST", "/listings", token, draft(itemID))
 		id := l["id"].(string)
 		photo := "/listings/" + id + "/photos/" + l["item"].(map[string]any)["photos"].([]any)[0].(string)
-		if l["status"] != "in_review" {
+		if l["status"] != "published" {
 			c.t.Fatalf("got %v", l)
 		}
-		// Waiting: hidden from everyone but the seller and the admin.
-		c.want(404, "GET", "/listings/"+id, "", nil)
-		c.want(404, "GET", photo, "", nil)
-		if got := c.want(200, "GET", find, "", nil); got["total"] != 0.0 {
-			c.t.Fatalf("public before review: %v", got)
-		}
-		for _, who := range []string{token, admin} {
-			if rec := c.download(photo, who); rec.Code != 200 || rec.Header().Get("Cache-Control") != "private, no-store" {
-				c.t.Fatalf("got %d %v", rec.Code, rec.Header())
-			}
-		}
-
-		c.want(204, "POST", "/admin/listings/"+id+"/review", admin, body{"approve": true})
-		c.want(409, "POST", "/admin/listings/"+id+"/review", admin, body{"approve": false, "note": "late"})
 		status, got, raw := c.call("GET", "/listings/"+id, "", nil)
 		if status != 200 || got["sellerName"] != "Chị Hoa" || got["publishedAt"] == nil {
 			c.t.Fatalf("got %d %s", status, raw)
@@ -77,7 +63,7 @@ func listingTests(run func(string, func(client, string))) {
 			c.t.Fatalf("got %d %v", rec.Code, rec.Header())
 		}
 
-		// For sale means the item stays as it was reviewed.
+		// For sale means the item stays as buyers saw it.
 		stored := c.want(200, "GET", "/items/"+itemID, token, nil)
 		file := stored["files"].([]any)[0].(map[string]any)["id"].(string)
 		c.want(409, "PUT", "/items/"+itemID, token, item)
@@ -90,8 +76,16 @@ func listingTests(run func(string, func(client, string))) {
 		c.want(404, "POST", "/listings/"+id+"/withdraw", token, nil)
 		c.want(404, "GET", "/listings/"+id, "", nil)
 		c.want(404, "GET", photo, "", nil)
+		c.want(404, "GET", photo, token, nil)
+		// Admins still see it, for reports.
+		if rec := c.download(photo, admin); rec.Code != 200 || rec.Header().Get("Cache-Control") != "private, no-store" {
+			c.t.Fatalf("got %d %v", rec.Code, rec.Header())
+		}
 		c.want(200, "PUT", "/items/"+itemID, token, item)
-		c.want(201, "POST", "/listings", token, draft(itemID))
+		again := c.want(201, "POST", "/listings", token, draft(itemID))["id"].(string)
+		if _, _, raw := c.call("GET", "/me/listings", token, nil); !strings.Contains(raw, again) || strings.Contains(raw, id) {
+			c.t.Fatalf("not only the latest: %s", raw)
+		}
 	})
 
 	run("only verified sellers with a name can sell", func(c client, phone string) {
@@ -101,35 +95,6 @@ func listingTests(run func(string, func(client, string))) {
 		c.want(403, "POST", "/listings", token, draft(itemID))
 		c.exec("UPDATE users SET verified_at = now(), display_name = NULL WHERE phone = $1", phone)
 		c.want(403, "POST", "/listings", token, draft(itemID))
-	})
-
-	run("only admins review, and a seller cannot approve their own", func(c client, phone string) {
-		token, itemID := c.seller(phone, sofa())
-		id := c.want(201, "POST", "/listings", token, draft(itemID))["id"].(string)
-		c.want(403, "GET", "/admin/listings", token, nil)
-		c.want(403, "POST", "/admin/listings/"+id+"/review", token, body{"approve": true})
-		c.want(401, "POST", "/admin/listings/"+id+"/review", "", body{"approve": true})
-	})
-
-	run("a rejection says why and lets the seller try again", func(c client, phone string) {
-		token, itemID := c.seller(phone, sofa())
-		admin := c.admin(phone)
-		id := c.want(201, "POST", "/listings", token, draft(itemID))["id"].(string)
-		if _, _, raw := c.call("GET", "/admin/listings", admin, nil); !strings.Contains(raw, id) {
-			c.t.Fatal("the admin does not see it")
-		}
-		c.want(422, "POST", "/admin/listings/"+id+"/review", admin, body{"approve": false})
-		c.want(204, "POST", "/admin/listings/"+id+"/review", admin, body{"approve": false, "note": "Ảnh mờ"})
-		c.want(404, "GET", "/listings/"+id, "", nil)
-		_, _, raw := c.call("GET", "/me/listings", token, nil)
-		if !strings.Contains(raw, `"rejected"`) || !strings.Contains(raw, "Ảnh mờ") {
-			c.t.Fatalf("got %s", raw)
-		}
-		c.want(200, "PUT", "/items/"+itemID, token, sofa())
-		again := c.want(201, "POST", "/listings", token, draft(itemID))["id"].(string)
-		if _, _, raw := c.call("GET", "/me/listings", token, nil); !strings.Contains(raw, again) || strings.Contains(raw, id) {
-			c.t.Fatalf("not only the latest: %s", raw)
-		}
 	})
 
 	run("an item needs a photo and an owner", func(c client, phone string) {
@@ -173,7 +138,6 @@ func listingTests(run func(string, func(client, string))) {
 			d := draft(id)
 			d["price"] = price
 			listing := c.want(201, "POST", "/listings", token, d)["id"].(string)
-			c.exec("UPDATE listings SET status = 'published', published_at = now() WHERE id = $1", listing)
 			return listing
 		}
 		covered := add("Sofa", "sofa", day(1), 3000000)

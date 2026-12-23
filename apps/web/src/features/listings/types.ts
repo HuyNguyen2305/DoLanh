@@ -28,6 +28,7 @@ export type Listing = {
   ward: string;
   city: string;
   mustGoBy: Date;
+  publishedAt?: string;
   sellerName: string;
   /** Someone is about to collect it. */
   held: boolean;

@@ -19,12 +19,6 @@ type page struct {
 	}
 }
 
-type waitingOutput struct {
-	Body struct {
-		Listings []Listing `json:"listings" nullable:"false"`
-	}
-}
-
 type ownOutput struct {
 	Body struct {
 		Listings []OwnListing `json:"listings" nullable:"false"`
@@ -41,7 +35,6 @@ type photoOutput struct {
 func (s *Service) Routes(api huma.API) {
 	s.routePublic(api)
 	s.routeSeller(api)
-	s.routeAdmin(api)
 }
 
 func (s *Service) routePublic(api huma.API) {
@@ -81,7 +74,7 @@ func (s *Service) routePublic(api huma.API) {
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-listing-photo", Method: http.MethodGet, Path: "/listings/{id}/photos/{photoId}",
-		Summary: "Get a photo. A session is needed only before the listing is published", Errors: []int{http.StatusNotFound},
+		Summary: "Get a photo. Admins also see those of listings that are no longer for sale", Errors: []int{http.StatusNotFound},
 	}, func(ctx context.Context, in *struct {
 		accounts.SessionInput
 		ID      string `path:"id" format:"uuid"`
@@ -109,7 +102,7 @@ func (s *Service) routePublic(api huma.API) {
 }
 
 func (s *Service) routeSeller(api huma.API) {
-	submit := operation("submit-listing", http.MethodPost, "/listings", "Put my item up for review",
+	submit := operation("submit-listing", http.MethodPost, "/listings", "Put my item up for sale",
 		http.StatusForbidden, http.StatusNotFound, http.StatusConflict)
 	submit.DefaultStatus = http.StatusCreated
 	huma.Register(api, submit, func(ctx context.Context, in *struct {
@@ -158,43 +151,6 @@ func (s *Service) routeSeller(api huma.API) {
 		})
 }
 
-func (s *Service) routeAdmin(api huma.API) {
-	huma.Register(api, operation("list-waiting-listings", http.MethodGet, "/admin/listings", "Get the listings that wait for review", http.StatusForbidden),
-		func(ctx context.Context, in *accounts.SessionInput) (*waitingOutput, error) {
-			user, err := s.accounts.Authenticate(ctx, in.Token())
-			if err != nil {
-				return nil, httpError(ctx, err)
-			}
-			found, err := s.Waiting(ctx, user)
-			if err != nil {
-				return nil, httpError(ctx, err)
-			}
-			out := &waitingOutput{}
-			out.Body.Listings = found
-			return out, nil
-		})
-
-	huma.Register(api, operation("review-listing", http.MethodPost, "/admin/listings/{id}/review", "Publish or reject a listing",
-		http.StatusForbidden, http.StatusConflict),
-		func(ctx context.Context, in *struct {
-			accounts.SessionInput
-			ID   string `path:"id" format:"uuid"`
-			Body struct {
-				Approve bool   `json:"approve"`
-				Note    string `json:"note,omitempty" maxLength:"1000" doc:"Why it is rejected. The seller reads this"`
-			}
-		}) (*struct{}, error) {
-			user, err := s.accounts.Authenticate(ctx, in.Token())
-			if err != nil {
-				return nil, httpError(ctx, err)
-			}
-			if err := s.Review(ctx, user, in.ID, in.Body.Approve, in.Body.Note); err != nil {
-				return nil, httpError(ctx, err)
-			}
-			return nil, nil
-		})
-}
-
 func operation(id, method, path, summary string, errors ...int) huma.Operation {
 	return huma.Operation{
 		OperationID: id, Method: method, Path: path, Summary: summary,
@@ -207,7 +163,7 @@ func httpError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, ErrNotVerified), errors.Is(err, ErrNotAdmin):
 		return huma.Error403Forbidden(err.Error())
-	case errors.Is(err, ErrNotWaiting), errors.Is(err, ErrHeld):
+	case errors.Is(err, ErrHeld):
 		return huma.Error409Conflict(err.Error())
 	default:
 		return items.HTTPError(ctx, err)

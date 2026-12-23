@@ -31,6 +31,10 @@ export async function signIn(
   name: string,
   from = signInPath('/tai-khoan'),
 ) {
+  // Codes are limited per visitor too, so each person gets an own address.
+  await page.setExtraHTTPHeaders({
+    'X-Forwarded-For': `198.18.${randomInt(256)}.${randomInt(256)}`,
+  });
   await page.goto(from);
   await page.getByLabel(vi.signIn.phone, { exact: true }).fill(phone);
   await page.getByRole('button', { name: vi.signIn.sendCode }).click();

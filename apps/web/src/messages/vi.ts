@@ -147,7 +147,7 @@ export const vi = {
   sell: {
     title: 'Đăng bán món đồ',
     intro:
-      'Chúng tôi xem lại tin trước khi hiện công khai. Thông tin và ảnh của món đồ sẽ được khóa cho đến khi bạn gỡ tin.',
+      'Tin hiện công khai ngay khi bạn đăng. Thông tin và ảnh của món đồ sẽ được khóa cho đến khi bạn gỡ tin.',
     ready: 'Kiểm tra ảnh và thông tin bên dưới, rồi đặt giá bán.',
     needsPhoto: 'Hãy thêm ít nhất một ảnh trước khi đăng bán.',
     start: 'Đặt giá và đăng bán',
@@ -170,23 +170,21 @@ export const vi = {
       itemId: 'Hãy thêm ít nhất một ảnh cho món đồ.',
     },
     failed: 'Thông tin này chưa đúng.',
-    submit: 'Gửi để duyệt',
+    submit: 'Đăng bán',
     sending: 'Đang gửi…',
     withdraw: 'Gỡ tin',
     heldFirst: 'Đang có người giữ món này. Muốn gỡ tin, hãy hủy giữ trước.',
     view: 'Xem tin',
-    rejected: (note: string) => `Tin trước không được đăng: ${note}`,
+    rejected: (note: string) => `Tin trước đã bị gỡ: ${note}`,
     status: {
-      in_review: 'Đang chờ duyệt',
       published: 'Đang bán',
       expired: 'Đã hết hạn',
-      rejected: 'Không được đăng',
+      rejected: 'Đã bị gỡ',
       withdrawn: 'Đã gỡ',
       sold: 'Đã bán',
     },
     explain: {
-      in_review: 'Chúng tôi đang xem tin của bạn. Muốn sửa, hãy gỡ tin rồi gửi lại.',
-      published: 'Mọi người đang thấy tin này. Muốn sửa, hãy gỡ tin rồi gửi lại.',
+      published: 'Mọi người đang thấy tin này. Muốn sửa, hãy gỡ tin rồi đăng lại.',
       expired: 'Tin đã ẩn vì qua ngày cần chuyển đi. Gỡ tin để đăng lại với ngày mới.',
       rejected: '',
       withdrawn: '',
@@ -263,7 +261,6 @@ export const vi = {
     youAreSuspended: (reason: string) =>
       `Tài khoản đang bị khóa giao dịch: ${reason}. Bạn vẫn xem được đồ và tin cũ, và hoàn tất lần giao nhận dở dang, nhưng chưa đăng bán, đặt giữ hay nhắn tin được.`,
 
-    admin: 'Trang quản trị',
     list: 'Báo cáo',
     listIntro: 'Báo cáo chờ lâu nhất ở trên.',
     none: 'Không có báo cáo nào đang chờ.',
@@ -294,7 +291,7 @@ export const vi = {
       dismiss: { label: 'Đóng báo cáo, giữ nguyên mọi thứ', hint: '' },
       take_down: {
         label: 'Gỡ tin',
-        hint: 'Yêu cầu và lần giữ đang mở bị hủy. Người bán có thể sửa rồi gửi duyệt lại.',
+        hint: 'Yêu cầu và lần giữ đang mở bị hủy. Người bán đăng lại được ngay, nên hãy khóa giao dịch nếu là lừa đảo.',
       },
       complete_hold: {
         label: 'Đã giao nhận: món đồ thuộc về người mua',
@@ -302,7 +299,7 @@ export const vi = {
       },
       cancel_hold: {
         label: 'Chưa giao nhận: hủy giữ và gỡ tin',
-        hint: 'Món đồ vẫn của người bán, và phải duyệt lại trước khi bán tiếp.',
+        hint: 'Món đồ vẫn của người bán, và họ có thể đăng bán lại.',
       },
     },
     suspend: 'Khóa giao dịch',
@@ -320,14 +317,22 @@ export const vi = {
     suspended: 'Tài khoản đang bị khóa giao dịch',
     restore: 'Mở khóa',
   },
+  admin: {
+    title: 'Quản trị',
+    waiting: (n: number, since: string) => `${n} báo cáo đang chờ. Lâu nhất từ ${since}.`,
+    open: 'Xem báo cáo',
+    newest: 'Tin mới đăng',
+    newestHint:
+      'Thấy tin không ổn? Mở tin, chọn “Báo cáo tin này”, rồi quay lại phần báo cáo để gỡ tin hoặc khóa người bán.',
+    none: 'Chưa có tin nào đang bán.',
+    all: 'Xem tất cả tin',
+  },
   news: {
     title: 'Thông báo',
     link: (n: number) => (n > 0 ? `Thông báo (${n})` : 'Thông báo'),
     empty: 'Chưa có thông báo nào.',
     unread: 'Mới.',
     kinds: {
-      listing_approved: (item: string) => `Tin “${item}” đã được duyệt và đang hiện công khai.`,
-      listing_rejected: (item: string) => `Tin “${item}” chưa được duyệt. Mở món đồ để xem lý do.`,
       listing_removed: (item: string) => `Tin “${item}” đã bị gỡ. Mở món đồ để xem lý do.`,
       hold_requested: (item: string) => `Có người muốn giữ “${item}”. Hãy trả lời trước giờ hẹn.`,
       hold_accepted: (item: string) =>
@@ -402,15 +407,6 @@ export const vi = {
       expired: 'Đã hết hạn',
       completed: 'Đã giao nhận xong',
     },
-  },
-  review: {
-    title: 'Duyệt tin',
-    intro: 'Tin cũ nhất ở trên. Người bán sẽ đọc được lý do khi tin bị từ chối.',
-    none: 'Không có tin nào đang chờ.',
-    note: 'Lý do từ chối',
-    noteNeeded: 'Hãy viết lý do, để người bán biết cần sửa gì.',
-    approve: 'Duyệt và đăng',
-    reject: 'Từ chối',
   },
   items: {
     title: 'Đồ của tôi',
@@ -518,7 +514,7 @@ export const vi = {
     saveName: 'Lưu tên',
     saving: 'Đang lưu…',
     invalidPhone: 'Số điện thoại chưa đúng. Nhập số di động Việt Nam, ví dụ 0901 234 567.',
-    tooManyCodes: 'Bạn vừa yêu cầu mã. Vui lòng chờ ít nhất một phút rồi thử lại.',
+    tooManyCodes: 'Có quá nhiều yêu cầu gửi mã. Vui lòng chờ ít nhất một phút rồi thử lại.',
     sendFailed: 'Chưa gửi được mã. Vui lòng thử lại sau một phút.',
     wrongCode: 'Mã không đúng hoặc đã hết hạn. Kiểm tra lại hoặc yêu cầu mã mới.',
     invalidName: 'Tên cần có từ 1 đến 60 ký tự.',

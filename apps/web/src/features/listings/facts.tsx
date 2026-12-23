@@ -4,7 +4,7 @@ import styles from './listings.module.css';
 import { Timeline } from './timeline';
 import type { Listing } from './types';
 
-/** The timeline and every detail of an item, for its page and for the review. */
+/** The timeline and every detail of an item, for its page. */
 export function Facts({ listing }: { listing: Listing }) {
   const { insurance } = listing;
   const facts = [

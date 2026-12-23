@@ -135,6 +135,7 @@ type LoginCode struct {
 	CreatedAt     time.Time
 	ExpiresAt     time.Time
 	UsedAt        pgtype.Timestamptz
+	Visitor       string
 }
 
 type Message struct {

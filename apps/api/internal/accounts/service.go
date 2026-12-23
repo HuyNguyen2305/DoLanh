@@ -24,7 +24,8 @@ import (
 var (
 	ErrInvalidPhone = errors.New("not a Vietnamese mobile number")
 	ErrInvalidName  = errors.New("name must have 1 to 60 characters")
-	ErrTooManyCodes = errors.New("too many codes requested for this phone")
+	ErrTooManyCodes = errors.New("too many codes requested")
+	ErrDailyTotal   = errors.New("no more codes can be sent today")
 	ErrSendFailed   = errors.New("code could not be sent")
 	ErrWrongCode    = errors.New("code is wrong, used or expired")
 	ErrSignedOut    = errors.New("not signed in")
@@ -60,9 +61,8 @@ func NewService(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.
 }
 
 // RequestCode sends a sign-in code and returns the challenge to present with it.
-//
-// shortcut: limits are per phone only, add per-visitor and daily total limits before a paid sender is connected.
-func (s *Service) RequestCode(ctx context.Context, rawPhone string) (challenge string, err error) {
+// visitor is the network address that asked.
+func (s *Service) RequestCode(ctx context.Context, rawPhone, visitor string) (challenge string, err error) {
 	phone, err := normalizePhone(rawPhone)
 	if err != nil {
 		return "", err
@@ -73,7 +73,7 @@ func (s *Service) RequestCode(ctx context.Context, rawPhone string) (challenge s
 	}
 	code := fmt.Sprintf("%06d", n)
 	challenge = rand.Text()
-	if err := s.store.saveCode(ctx, phone, hash(challenge), hash(challenge+code)); err != nil {
+	if err := s.store.saveCode(ctx, phone, visitor, hash(challenge), hash(challenge+code)); err != nil {
 		return "", err
 	}
 	// Sent here and not as a job, because a job would keep the readable code in the database.
