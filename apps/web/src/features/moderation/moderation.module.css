@@ -1,24 +1,4 @@
 /* Between the admin pages */
-.nav {
-  display: flex;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.nav a {
-  padding: 0.625rem 0;
-  color: var(--muted);
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-}
-
-.nav a[aria-current] {
-  font-weight: 600;
-  color: var(--brand);
-  border-bottom-color: var(--brand);
-}
-
 /* One choice on each line, because the answers are sentences */
 .choices {
   min-width: 0;
@@ -100,10 +80,4 @@
 
 .case h2 {
   font-size: 1.25rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nav a:hover {
-    color: var(--brand);
-  }
 }

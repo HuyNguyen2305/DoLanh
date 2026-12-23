@@ -22,12 +22,3 @@ export function statusOf(listing: OwnListing, now = new Date()): OwnListing['sta
     ? 'expired'
     : listing.status;
 }
-
-/** Listings that wait for an admin, oldest first. Check for an admin first. */
-export async function getWaitingListings() {
-  const { data, response } = await apiClient(await getSessionToken()).GET('/admin/listings', {
-    signal: signal(),
-  });
-  if (data) return data.listings;
-  throw new Error(`GET /admin/listings returned ${response.status}`);
-}

@@ -92,16 +92,4 @@ func notificationTests(run func(string, func(client, string))) {
 		c.want(401, "POST", "/me/notifications/read", "", body{"upTo": seen})
 		c.want(422, "POST", "/me/notifications/read", seller, body{"upTo": "x"})
 	})
-
-	run("a seller hears about the review", func(c client, phone string) {
-		token, itemID := c.seller(phone, sofa())
-		admin := c.admin(phone)
-		for _, answer := range []body{{"approve": false, "note": "Ảnh mờ"}, {"approve": true}} {
-			id := c.want(201, "POST", "/listings", token, draft(itemID))["id"].(string)
-			c.want(204, "POST", "/admin/listings/"+id+"/review", admin, answer)
-		}
-		if got := c.news(token); got != "listing_approved* listing_rejected*" {
-			c.t.Fatalf("got %q", got)
-		}
-	})
 }

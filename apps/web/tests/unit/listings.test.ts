@@ -44,7 +44,7 @@ test('a listing past its last day has expired', () => {
   const own = { status: 'published', mustGoBy: '2026-12-22' } as OwnListing;
   expect(statusOf(own, new Date('2026-12-22T16:00:00Z'))).toBe('published');
   expect(statusOf(own, new Date('2026-12-22T17:30:00Z'))).toBe('expired');
-  expect(statusOf({ ...own, status: 'in_review' }, new Date('2027-01-01'))).toBe('in_review');
+  expect(statusOf({ ...own, status: 'withdrawn' }, new Date('2027-01-01'))).toBe('withdrawn');
 });
 
 test('filters survive the address, and unknown values are ignored', () => {

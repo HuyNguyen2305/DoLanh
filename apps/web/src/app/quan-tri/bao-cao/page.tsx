@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { AdminNav } from '@/features/moderation/admin-nav';
 import { RestoreForm } from '@/features/moderation/forms';
 import styles from '@/features/moderation/moderation.module.css';
 import { getReports, getSuspended } from '@/features/moderation/reports';
@@ -19,7 +18,6 @@ export default async function ReportsPage() {
   const [reports, suspended] = await Promise.all([getReports(), getSuspended()]);
   return (
     <div className={`form-page page ${styles.case}`}>
-      <AdminNav here="/quan-tri/bao-cao" />
       <h1>{vi.report.list}</h1>
       <p>{reports.length > 0 ? vi.report.listIntro : vi.report.none}</p>
       {reports.length > 0 && (

@@ -13,7 +13,6 @@ func (c client) published(phone string) (seller, itemID, listing string) {
 	seller, itemID = c.seller(phone, sofa())
 	c.upload(201, itemID, "receipt", "a.pdf", seller, pdf)
 	listing = c.want(201, "POST", "/listings", seller, draft(itemID))["id"].(string)
-	c.exec("UPDATE listings SET status = 'published', published_at = now() WHERE id = $1", listing)
 	return seller, itemID, listing
 }
 
@@ -59,7 +58,6 @@ func handoverTests(run func(string, func(client, string))) {
 		}
 		c.upload(409, itemID, "receipt", "c.pdf", seller, pdf)
 		listing := c.want(201, "POST", "/listings", seller, draft(itemID))["id"].(string)
-		c.exec("UPDATE listings SET status = 'published', published_at = now() WHERE id = $1", listing)
 		buyer := c.buyer(one, phone)
 		id := c.request(buyer, listing)
 		private := []string{address, phone, one + phone[len(phone)-6:]}
@@ -260,7 +258,7 @@ func handoverTests(run func(string, func(client, string))) {
 		if got[201] != 1 || got[409] != 3 {
 			c.t.Fatalf("got %v", got)
 		}
-		c.exec("UPDATE listings SET status = 'in_review' WHERE id = $1", listing)
+		c.exec("UPDATE listings SET status = 'withdrawn' WHERE id = $1", listing)
 		c.want(404, "POST", path, c.buyer("+84333", phone), pickup(time.Hour))
 	})
 }

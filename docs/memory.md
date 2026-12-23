@@ -5,6 +5,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 ## Product
 
 - Name: Đồ Lành. In code: `dolanh`.
+- One kind of account: everyone can buy and sell. It is a marketplace, not social media. The admin role is only for the owner (decided 2026-12-23).
 - Sellers are landlords with furniture that a new tenant or buyer does not want.
 - An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
 - The first version covers Ho Chi Minh City, with listings, messages and payment in person.
@@ -19,7 +20,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - Sellers must pass one identity check before publishing. The service is a fake until one is chosen. See [seller verification](decisions/0005-seller-verification.md).
 - Anyone signed in can record items, and only the owner sees them. See [item records](decisions/0007-item-records.md).
 - Photos lose their hidden location when uploaded. Papers are private. Files are on the local disk until a host is chosen. See [photos and papers](decisions/0008-photos-and-papers.md).
-- An admin approves every listing before it appears, and a listed item cannot change. See [listings](decisions/0009-listings.md).
+- A verified seller's listing appears at once, and a listed item cannot change. Admins act only on reports (changed 2026-12-23). See [listings](decisions/0009-listings.md).
 - A hold lasts until 24 hours after the pickup time. When both confirm the handover, the item and its papers become the buyer's. See [holds and handovers](decisions/0010-holds-and-handovers.md).
 - After a handover the item's details and older papers are locked. News is shown on the website first, then by Zalo or SMS. See [notifications and locked records](decisions/0011-notifications-and-locked-records.md).
 - Only the buyer can start a conversation, and an accepted buyer can read the item's papers. See [messages and papers](decisions/0012-messages-and-papers-during-a-hold.md).

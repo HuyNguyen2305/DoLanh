@@ -27,10 +27,7 @@ test('a buyer reserves, the seller accepts, and the item changes hands', async (
   await seller.getByLabel(vi.sell.ward).fill('Phường Thử Nghiệm');
   await seller.getByLabel(vi.sell.mustGoBy).fill(inDays(10));
   await seller.getByRole('button', { name: vi.sell.submit }).click();
-  await expect(seller.getByRole('heading', { name: vi.sell.status.in_review })).toBeVisible();
-  sql(
-    `UPDATE listings SET status = 'published', published_at = now() WHERE item->>'name' = '${name}'`,
-  );
+  await expect(seller.getByRole('heading', { name: vi.sell.status.published })).toBeVisible();
 
   const context = await browser.newContext({ viewport: info.project.use.viewport });
   const buyer = await context.newPage();

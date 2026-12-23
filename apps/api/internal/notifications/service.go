@@ -17,8 +17,6 @@ type Kind string
 
 // Everything a person can be told.
 const (
-	ListingApproved Kind = "listing_approved"
-	ListingRejected Kind = "listing_rejected"
 	ListingRemoved  Kind = "listing_removed"
 	HoldRequested   Kind = "hold_requested"
 	HoldAccepted    Kind = "hold_accepted"
@@ -32,7 +30,7 @@ const (
 // Notification is one piece of news.
 type Notification struct {
 	ID        string    `json:"id" format:"uuid"`
-	Kind      string    `json:"kind" enum:"listing_approved,listing_rejected,listing_removed,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed,message_received"`
+	Kind      string    `json:"kind" enum:"listing_removed,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed,message_received"`
 	ItemName  string    `json:"itemName"`
 	CreatedAt time.Time `json:"createdAt"`
 	Read      bool      `json:"read"`

@@ -30,9 +30,7 @@ export function actionsFor({ hold, listing }: Case): Action[] {
   const actions: Action[] = ['dismiss'];
   if (running && confirmed) actions.push('complete_hold');
   if (running) actions.push('cancel_hold');
-  else if (listing?.status === 'in_review' || listing?.status === 'published') {
-    actions.push('take_down');
-  }
+  else if (listing?.status === 'published') actions.push('take_down');
   return actions;
 }
 

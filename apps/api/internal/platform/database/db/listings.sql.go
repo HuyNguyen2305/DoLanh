@@ -150,51 +150,6 @@ func (q *Queries) ListAvailable(ctx context.Context, ids []pgtype.UUID) ([]pgtyp
 	return items, nil
 }
 
-const listForReview = `-- name: ListForReview :many
-SELECT id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until FROM listings WHERE status = 'in_review' ORDER BY created_at LIMIT 50
-`
-
-func (q *Queries) ListForReview(ctx context.Context) ([]Listing, error) {
-	rows, err := q.db.Query(ctx, listForReview)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Listing
-	for rows.Next() {
-		var i Listing
-		if err := rows.Scan(
-			&i.ID,
-			&i.ItemID,
-			&i.SellerID,
-			&i.Status,
-			&i.Price,
-			&i.Condition,
-			&i.Flaws,
-			&i.Ward,
-			&i.City,
-			&i.MustGoBy,
-			&i.Item,
-			&i.Category,
-			&i.WarrantyEndsOn,
-			&i.SearchText,
-			&i.CreatedAt,
-			&i.PublishedAt,
-			&i.ReviewedBy,
-			&i.ReviewedAt,
-			&i.ReviewNote,
-			&i.HeldUntil,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listOwnListings = `-- name: ListOwnListings :many
 SELECT DISTINCT ON (item_id) id, item_id, seller_id, status, price, condition, flaws, ward, city, must_go_by, item, category, warranty_ends_on, search_text, created_at, published_at, reviewed_by, reviewed_at, review_note, held_until FROM listings WHERE seller_id = $1 ORDER BY item_id, id DESC
 `
@@ -250,39 +205,6 @@ func (q *Queries) MarkSold(ctx context.Context, id pgtype.UUID) (pgtype.UUID, er
 	var item_id pgtype.UUID
 	err := row.Scan(&item_id)
 	return item_id, err
-}
-
-const reviewListing = `-- name: ReviewListing :one
-UPDATE listings
-SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(),
-    published_at = CASE WHEN $1 = 'published' THEN now() END
-WHERE id = $4 AND status = 'in_review'
-RETURNING item_id, seller_id, (item->>'name')::text AS item_name
-`
-
-type ReviewListingParams struct {
-	Status   string
-	Note     pgtype.Text
-	Reviewer pgtype.UUID
-	ID       pgtype.UUID
-}
-
-type ReviewListingRow struct {
-	ItemID   pgtype.UUID
-	SellerID pgtype.UUID
-	ItemName string
-}
-
-func (q *Queries) ReviewListing(ctx context.Context, arg ReviewListingParams) (ReviewListingRow, error) {
-	row := q.db.QueryRow(ctx, reviewListing,
-		arg.Status,
-		arg.Note,
-		arg.Reviewer,
-		arg.ID,
-	)
-	var i ReviewListingRow
-	err := row.Scan(&i.ItemID, &i.SellerID, &i.ItemName)
-	return i, err
 }
 
 const searchListings = `-- name: SearchListings :many
@@ -387,7 +309,7 @@ func (q *Queries) SetHeldUntil(ctx context.Context, arg SetHeldUntilParams) erro
 const takeDownListings = `-- name: TakeDownListings :many
 UPDATE listings SET status = 'rejected', review_note = $1, held_until = NULL,
     reviewed_by = coalesce($2, reviewed_by), reviewed_at = now()
-WHERE (id = $3 OR seller_id = $4) AND status IN ('in_review', 'published')
+WHERE (id = $3 OR seller_id = $4) AND status = 'published'
     AND (held_until IS NULL OR held_until <= now())
 RETURNING id, item_id, seller_id, (item->>'name')::text AS item_name
 `
@@ -440,7 +362,7 @@ func (q *Queries) TakeDownListings(ctx context.Context, arg TakeDownListingsPara
 
 const withdrawListing = `-- name: WithdrawListing :one
 UPDATE listings SET status = 'withdrawn'
-WHERE id = $1 AND seller_id = $2 AND status IN ('in_review', 'published')
+WHERE id = $1 AND seller_id = $2 AND status = 'published'
     AND (held_until IS NULL OR held_until <= now())
 RETURNING item_id
 `

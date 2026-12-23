@@ -21,6 +21,7 @@
 - 2026-12-22: blocking, reporting, and an admin page that takes listings down, settles handovers and suspends accounts.
 - 2026-12-23: sign-in codes are limited per visitor and by a daily total, not only per phone.
 - 2026-12-23: moved the Obsidian settings to `docs`, so the project notes open as the vault.
+- 2026-12-23: listings appear at once, without an admin approving them first.
 
 ## Next
 

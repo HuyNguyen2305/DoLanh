@@ -27,21 +27,11 @@ SELECT * FROM listings WHERE id = $1;
 -- name: ListOwnListings :many
 SELECT DISTINCT ON (item_id) * FROM listings WHERE seller_id = $1 ORDER BY item_id, id DESC;
 
--- name: ListForReview :many
-SELECT * FROM listings WHERE status = 'in_review' ORDER BY created_at LIMIT 50;
-
 -- name: WithdrawListing :one
 UPDATE listings SET status = 'withdrawn'
-WHERE id = $1 AND seller_id = $2 AND status IN ('in_review', 'published')
+WHERE id = $1 AND seller_id = $2 AND status = 'published'
     AND (held_until IS NULL OR held_until <= now())
 RETURNING item_id;
-
--- name: ReviewListing :one
-UPDATE listings
-SET status = sqlc.arg(status), review_note = sqlc.arg(note), reviewed_by = sqlc.arg(reviewer), reviewed_at = now(),
-    published_at = CASE WHEN sqlc.arg(status) = 'published' THEN now() END
-WHERE id = sqlc.arg(id) AND status = 'in_review'
-RETURNING item_id, seller_id, (item->>'name')::text AS item_name;
 
 -- Only one buyer can win, because the row changes only while nobody holds it.
 -- name: HoldListing :execrows
@@ -63,6 +53,6 @@ WHERE id = ANY (sqlc.arg(ids)::uuid[]) AND status = 'published' AND (held_until 
 -- name: TakeDownListings :many
 UPDATE listings SET status = 'rejected', review_note = sqlc.arg(note), held_until = NULL,
     reviewed_by = coalesce(sqlc.narg(reviewer), reviewed_by), reviewed_at = now()
-WHERE (id = sqlc.narg(id) OR seller_id = sqlc.narg(seller_id)) AND status IN ('in_review', 'published')
+WHERE (id = sqlc.narg(id) OR seller_id = sqlc.narg(seller_id)) AND status = 'published'
     AND (held_until IS NULL OR held_until <= now())
 RETURNING id, item_id, seller_id, (item->>'name')::text AS item_name;

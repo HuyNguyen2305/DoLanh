@@ -60,7 +60,7 @@ export async function submitListing(
     console.error('Submitting a listing failed', status);
     return { error: vi.systemDown };
   }
-  revalidatePath('/do-cua-toi', 'layout');
+  revalidatePath('/', 'layout'); // The shop shows it at once.
   redirect(`/do-cua-toi/${itemId}`);
 }
 
@@ -82,41 +82,6 @@ export async function withdrawListing(id: string): Promise<string | undefined> {
   // 404 means it is no longer up, which is what the seller wanted.
   if (status !== 204 && status !== 404) {
     console.error('Withdrawing a listing failed', status);
-    return vi.systemDown;
-  }
-  revalidatePath('/', 'layout');
-  return undefined;
-}
-
-/** Publishes a listing, or rejects it with a reason. Returns what went wrong, or nothing. */
-export async function reviewListing(
-  id: string,
-  _prev: string | undefined,
-  form: FormData,
-): Promise<string | undefined> {
-  const approve = form.get('decision') === 'approve';
-  const note = text(form, 'note');
-  if (!approve && !note) return vi.review.noteNeeded;
-  let status: number;
-  try {
-    const { response } = await apiClient(await getSessionToken()).POST(
-      '/admin/listings/{id}/review',
-      {
-        params: { path: { id } },
-        body: { approve, note: approve ? undefined : note },
-        signal: signal(),
-      },
-    );
-    status = response.status;
-  } catch (error) {
-    console.error('Reviewing a listing failed', error);
-    return vi.systemDown;
-  }
-  if (status === 401) redirect(signInPath('/quan-tri'));
-  if (status === 422) return vi.review.noteNeeded;
-  // 409 means the seller withdrew it or another admin was faster. The new list shows that.
-  if (status !== 204 && status !== 409) {
-    console.error('Reviewing a listing failed', status);
     return vi.systemDown;
   }
   revalidatePath('/', 'layout');
