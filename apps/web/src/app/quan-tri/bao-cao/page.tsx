@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { RestoreForm } from '@/features/moderation/forms';
 import styles from '@/features/moderation/moderation.module.css';
-import { getReports, getSuspended } from '@/features/moderation/reports';
-import { formatDateTime, localPhone } from '@/lib/format';
+import { getReports } from '@/features/moderation/reports';
+import { formatDateTime } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getUser } from '@/lib/session';
 import { vi } from '@/messages/vi';
@@ -15,9 +14,12 @@ export default async function ReportsPage() {
   const user = await getUser();
   if (!user) redirect(signInPath('/quan-tri/bao-cao'));
   if (user.role !== 'admin') notFound();
-  const [reports, suspended] = await Promise.all([getReports(), getSuspended()]);
+  const reports = await getReports();
   return (
     <div className={`form-page page ${styles.case}`}>
+      <nav className="breadcrumb" aria-label={vi.listing.path}>
+        <Link href="/quan-tri">{vi.admin.title}</Link>
+      </nav>
       <h1>{vi.report.list}</h1>
       <p>{reports.length > 0 ? vi.report.listIntro : vi.report.none}</p>
       {reports.length > 0 && (
@@ -39,20 +41,6 @@ export default async function ReportsPage() {
             </li>
           ))}
         </ul>
-      )}
-      {suspended.length > 0 && (
-        <section>
-          <h2>{vi.report.suspended}</h2>
-          <ul className={styles.list}>
-            {suspended.map((person) => (
-              <li key={person.id}>
-                <strong>{person.name}</strong>, {localPhone(person.phone)}
-                <p>{person.suspension}</p>
-                <RestoreForm id={person.id} />
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
     </div>
   );

@@ -18,6 +18,8 @@
 
 ## What an admin can do
 
+The admin home page, `/quan-tri`, shows how many reports wait, the newest listings and who is suspended. Only admins see a link to it. Guests are asked to sign in, and everyone else gets "not found". To take down a listing nobody reported, the admin reports it first, so there is always a record.
+
 One decision closes every open report about the same thing. Admins see who sells, and both phone numbers, so they can call. The reason is written down, and read by the seller whose listing goes or by the suspended person.
 
 - **Close** the report and change nothing.

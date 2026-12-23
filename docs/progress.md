@@ -22,6 +22,7 @@
 - 2026-12-23: sign-in codes are limited per visitor and by a daily total, not only per phone.
 - 2026-12-23: moved the Obsidian settings to `docs`, so the project notes open as the vault.
 - 2026-12-23: listings appear at once, without an admin approving them first.
+- 2026-12-23: an admin home page at `/quan-tri` with waiting reports, the newest listings and suspended accounts.
 
 ## Next
 

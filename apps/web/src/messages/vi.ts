@@ -317,6 +317,16 @@ export const vi = {
     suspended: 'Tài khoản đang bị khóa giao dịch',
     restore: 'Mở khóa',
   },
+  admin: {
+    title: 'Quản trị',
+    waiting: (n: number, since: string) => `${n} báo cáo đang chờ. Lâu nhất từ ${since}.`,
+    open: 'Xem báo cáo',
+    newest: 'Tin mới đăng',
+    newestHint:
+      'Thấy tin không ổn? Mở tin, chọn “Báo cáo tin này”, rồi quay lại phần báo cáo để gỡ tin hoặc khóa người bán.',
+    none: 'Chưa có tin nào đang bán.',
+    all: 'Xem tất cả tin',
+  },
   news: {
     title: 'Thông báo',
     link: (n: number) => (n > 0 ? `Thông báo (${n})` : 'Thông báo'),

@@ -14,6 +14,7 @@ test('what the API sends becomes what the pages show', () => {
     ward: 'Phường Bình Thạnh',
     city: 'TP. Hồ Chí Minh',
     mustGoBy: '2026-12-31',
+    publishedAt: '2026-12-23T03:00:00Z',
     sellerName: 'Chị Hoa',
     held: false,
     item: {
@@ -28,6 +29,7 @@ test('what the API sends becomes what the pages show', () => {
   });
   expect(listing).toMatchObject({
     title: 'Sofa vải',
+    publishedAt: '2026-12-23T03:00:00Z',
     condition: 'Như mới',
     photos: ['/do/l1/anh/p1', '/do/l1/anh/p2'],
     papers: ['Hóa đơn'],

@@ -58,7 +58,7 @@ A new listing appears at once. Admins decide on reports. To make yourself an adm
 docker compose exec db psql -U dolanh dolanh -c "UPDATE users SET role = 'admin' WHERE phone = '+84901234567'"
 ```
 
-Then open http://localhost:2305/quan-tri/bao-cao, which only admins can open.
+Then open http://localhost:2305/quan-tri, which only admins can open.
 
 To try reserving you need two accounts, because the made-up sellers cannot sign in. Use a private window for the second one, with any other mobile number.
 
