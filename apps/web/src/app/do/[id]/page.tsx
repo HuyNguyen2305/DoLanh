@@ -2,6 +2,7 @@ import { MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { RequestForm } from '@/features/handovers/forms';
 import { Facts, Gallery } from '@/features/listings/facts';
 import styles from '@/features/listings/listings.module.css';
@@ -10,6 +11,7 @@ import { Photo } from '@/features/listings/photo';
 import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
+import { Similar } from '@/features/listings/similar';
 import { formatDate, formatDong, todayInVietnam } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getViewer } from '@/lib/session';
@@ -45,7 +47,8 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
     if (!down && !viewer?.displayName) redirect(signInPath(reservePath));
   }
 
-  const saved = (await getSavedIds()).includes(listing.id);
+  const savedIds = await getSavedIds();
+  const saved = savedIds.includes(listing.id);
   return (
     <div className="wrap">
       <nav aria-label={vi.listing.path} className="breadcrumb">
@@ -117,6 +120,10 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
           <Facts listing={listing} />
         </section>
       </article>
+      {/* The item itself never waits for the others. */}
+      <Suspense>
+        <Similar listing={listing} savedIds={savedIds} />
+      </Suspense>
     </div>
   );
 }

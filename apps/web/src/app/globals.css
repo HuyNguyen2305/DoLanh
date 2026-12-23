@@ -329,9 +329,35 @@ main {
 }
 
 /* Home */
+/* A green wall. Its floor is the timeline: used so far, then what is still ahead. */
 .intro {
-  padding: 3.5rem 0;
-  background: var(--field);
+  padding: 2.5rem 0 0.875rem;
+  color: #fff;
+  background: linear-gradient(90deg, var(--deep) 38%, var(--sun) 38%) bottom / 100% 0.875rem
+    no-repeat var(--brand);
+}
+
+.intro :focus-visible {
+  outline-color: var(--sun);
+}
+
+.intro-scene {
+  display: grid;
+  gap: 1.5rem;
+  align-self: end;
+}
+
+.intro-scene aside {
+  color: var(--ink);
+}
+
+.intro-scene aside :focus-visible {
+  outline-color: var(--brand);
+}
+
+.room {
+  display: block;
+  width: 100%;
 }
 
 .intro > .wrap {
@@ -353,6 +379,7 @@ main {
   display: inline-block;
   padding: 0.6rem 1rem;
   font-weight: 600;
+  color: inherit;
 }
 
 .results {
@@ -417,7 +444,7 @@ main {
 
 @media (width < 48rem) {
   .intro {
-    padding: 2rem 0;
+    padding-top: 2rem;
   }
 
   .results {
@@ -491,6 +518,10 @@ main {
 
 .site-footer .button {
   margin: 0;
+}
+
+.site-footer .button,
+.intro .button {
   color: var(--deep);
   background: #fff;
   border-color: #fff;
@@ -535,7 +566,8 @@ main {
     text-decoration: underline;
   }
 
-  .site-footer .button:hover {
+  .site-footer .button:hover,
+  .intro .button:hover {
     background: var(--field);
   }
 }

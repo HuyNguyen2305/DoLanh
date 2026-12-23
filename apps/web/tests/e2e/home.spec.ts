@@ -44,6 +44,27 @@ test('filters narrow the list and can be cleared', async ({ page }) => {
   await expect(page.locator('summary', { hasText: vi.search.anyPrice })).toBeVisible();
 });
 
+test('every made-up item has a photo, on its card and its own page', async ({ page }) => {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const src = `/do/00000000-0000-4000-8000-00000000000${n}/anh/00000000-0000-4000-9000-00000000000${n}`;
+    await page.goto(src.split('/anh/')[0]);
+    await expect(page.getByRole('main').locator(`img[src="${src}"]`)).not.toHaveJSProperty(
+      'naturalWidth',
+      0,
+    );
+  }
+  await page.goto('/?q=may+giat+cua+truoc');
+  await expect(page.locator('main li img')).toHaveJSProperty('complete', true);
+  await expect(page.locator('main li img')).not.toHaveJSProperty('naturalWidth', 0);
+});
+
+test('the drawing in the banner leaves the text free', async ({ page }) => {
+  await page.goto('/');
+  const box = async (part: string) => (await page.locator(`.intro ${part}`).boundingBox())!;
+  const [text, scene] = [await box('.wrap > div:first-child'), await box('.room')];
+  expect(scene.x >= text.x + text.width || scene.y >= text.y + text.height).toBe(true);
+});
+
 test('the filter menus apply a choice at once and close', async ({ page }) => {
   await page.goto('/');
   const price = page.locator('summary', { hasText: vi.search.price }).first();
@@ -82,6 +103,17 @@ test('reserving asks for sign-in and returns to the same item', async ({ page })
   await signIn(page, newPhone(), 'Chị Mai', page.url());
   await expect(page).toHaveURL('/do/00000000-0000-4000-8000-000000000001?giu=1');
   await expect(page.getByRole('heading', { name: vi.hold.when })).toBeVisible();
+});
+
+test('an item page leads on to similar items', async ({ page }) => {
+  await page.goto('/do/00000000-0000-4000-8000-000000000001');
+  const similar = page.getByRole('region', { name: vi.listing.similar });
+  await expect(similar.getByRole('listitem')).toHaveCount(4);
+  // The other sofa comes first, and the open one is not repeated.
+  await expect(similar.getByRole('link').first()).toHaveText('Sofa góc bọc da màu nâu');
+  await expect(similar.getByRole('link', { name: 'Sofa vải 3 chỗ màu xám' })).toHaveCount(0);
+  await similar.getByRole('link').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sofa góc bọc da màu nâu');
 });
 
 test('selling leads through sign-in and verification', async ({ page }) => {

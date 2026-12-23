@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.join(import.meta.dirname, '../../../..');
@@ -17,7 +17,7 @@ const inContainer = (args, input) =>
 export const sql = (text) =>
   inContainer(['psql', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'dolanh', database], text);
 
-/** A new database with the same tables as the development one, and the made-up items. */
+/** A new database with the same tables as the development one, and the made-up items with their photos. */
 export function prepare() {
   const steps = [
     `dropdb --if-exists --force -U dolanh ${database}`,
@@ -26,6 +26,7 @@ export function prepare() {
   ];
   inContainer(['sh', '-c', steps.join(' && ')]);
   sql(readFileSync(path.join(root, 'db/seed.sql')));
+  cpSync(path.join(root, 'db/seed-files'), process.env.STORAGE_DIR, { recursive: true });
 }
 
 if (process.argv[1] === import.meta.filename) prepare();

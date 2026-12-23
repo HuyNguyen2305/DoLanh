@@ -1,0 +1,84 @@
+.who {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone {
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.verified {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0.75rem 0 0;
+  color: var(--brand);
+}
+
+.verify {
+  margin: 1.5rem 0 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--field);
+  border-radius: 0.75rem;
+}
+
+.verify p {
+  margin: 0;
+}
+
+.menu ul {
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.menu li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.menu svg {
+  color: var(--brand);
+}
+
+.menu a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The whole row can be pressed, while its link keeps a short name. */
+.menu a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.menu a:focus-visible {
+  outline: none;
+}
+
+.menu a:focus-visible::after {
+  outline: 3px solid var(--brand);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu li:hover a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+}

@@ -11,6 +11,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - The first version covers Ho Chi Minh City, with listings, messages and payment in person.
 - The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Messaging a seller also needs an account.
 - The website design was approved on 2026-12-22. New pages should match it.
+- For now this is a portfolio project on GitHub. Going live, with a server and real Zalo codes, is on hold (decided 2026-12-23).
 
 ## Technical
 

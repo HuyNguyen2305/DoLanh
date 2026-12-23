@@ -88,6 +88,7 @@ export const vi = {
     saveNamed: (title: string) => `Lưu ${title}`,
     share: 'Chia sẻ',
     linkCopied: 'Đã chép liên kết.',
+    similar: 'Có thể bạn cũng thích',
     path: 'Vị trí trang',
     backToList: 'Tất cả món đồ',
     addressLater: 'Địa chỉ chính xác chỉ được gửi cho người đã đặt giữ.',
@@ -480,6 +481,18 @@ export const vi = {
   },
   systemDown: 'Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau.',
   hello: (name: string) => `Xin chào, ${name}!`,
+  account: {
+    phone: 'Người mua hoặc người bán chỉ thấy số này khi hai bên đã đồng ý giữ đồ.',
+    rename: 'Đổi tên hiển thị',
+    menu: 'Mục trong tài khoản',
+    hints: {
+      items: 'Ghi lại món đồ, thêm giấy tờ và đăng bán.',
+      holds: 'Yêu cầu giữ đồ, giờ hẹn và địa chỉ lấy.',
+      chat: 'Trao đổi với người mua và người bán.',
+      blocks: 'Xem và bỏ chặn.',
+      admin: 'Báo cáo, tin mới và tài khoản bị khóa.',
+    },
+  },
   signOut: 'Đăng xuất',
   backHome: 'Về trang chủ',
   verify: {

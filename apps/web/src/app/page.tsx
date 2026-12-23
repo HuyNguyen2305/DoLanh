@@ -1,3 +1,4 @@
+import { RoomScene } from '@/components/room-scene';
 import { CategoryLinks, FilterBar } from '@/features/listings/filter-bar';
 import { ListingGrid } from '@/features/listings/listing-grid';
 import { filtersHref, findListings, parseFilters } from '@/features/listings/listings';
@@ -31,7 +32,10 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
                 {vi.how.title}
               </a>
             </div>
-            {listings[0] && <RecordPreview listing={listings[0]} />}
+            <div className="intro-scene">
+              {listings[0] && <RecordPreview listing={listings[0]} />}
+              <RoomScene />
+            </div>
           </div>
         </section>
       )}

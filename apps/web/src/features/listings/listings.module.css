@@ -173,9 +173,13 @@
 
 /* One record on the home page */
 .preview {
-  padding: 1.75rem;
+  padding: 1.25rem 1.5rem;
   background: #fff;
   border-radius: 0.75rem;
+}
+
+.preview > :last-child {
+  margin-bottom: 0;
 }
 
 .previewTitle {
@@ -183,29 +187,9 @@
   flex-wrap: wrap;
   gap: 0 1rem;
   justify-content: space-between;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
   font-size: 1.125rem;
   font-weight: 600;
-}
-
-.preview dl {
-  margin: 1.25rem 0 0;
-}
-
-.preview dl div {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 1rem;
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.preview dt {
-  color: var(--muted);
-}
-
-.preview dd {
-  margin: 0;
 }
 
 /* Cards */
@@ -451,6 +435,10 @@ img.photo {
   gap: 1.5rem 3rem;
 }
 
+.similar {
+  margin-top: 3.5rem;
+}
+
 .detail h1 {
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
 }
@@ -567,14 +555,6 @@ img.photo {
     right: 0;
     left: auto;
     transform-origin: top right;
-  }
-
-  .preview {
-    padding: 1.25rem;
-  }
-
-  .preview dl div {
-    grid-template-columns: 7rem 1fr;
   }
 
   .grid {

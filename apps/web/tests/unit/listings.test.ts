@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { filtersHref, parseFilters, toListing, type Filters } from '@/features/listings/listings';
+import {
+  filtersHref,
+  parseFilters,
+  pickSimilar,
+  toListing,
+  type Filters,
+} from '@/features/listings/listings';
+import type { Listing } from '@/features/listings/types';
 import { statusOf, type OwnListing } from '@/features/selling/selling';
 import { formatDate, formatDong, monthsBetween } from '@/lib/format';
 import { safeNextPath, signInPath } from '@/lib/next-path';
@@ -40,6 +47,25 @@ test('what the API sends becomes what the pages show', () => {
   expect(listing.mustGoBy.toISOString()).toBe('2026-12-31T16:59:59.000Z');
   expect(listing.warranty?.endsAt.toISOString()).toBe('2028-03-14T16:59:59.000Z');
   expect(listing.purchasedAt.toISOString()).toBe('2026-03-14T05:00:00.000Z');
+});
+
+test('similar items are the same kind at the nearest price, then the newest of any kind', () => {
+  const item = (id: string, price: number, held = false) => ({ id, price, held }) as Listing;
+  const [sofa, far, near, held] = [
+    item('sofa', 5),
+    item('far', 9),
+    item('near', 6),
+    item('held', 5, true),
+  ];
+  const newest = [item('new', 1), near, sofa, item('old', 2), item('older', 3)];
+  const ids = (listings: Listing[]) => listings.map((l) => l.id);
+  expect(ids(pickSimilar(sofa, [sofa, far, held, near], newest))).toEqual([
+    'near',
+    'far',
+    'new',
+    'old',
+  ]);
+  expect(pickSimilar(sofa, [sofa], [sofa])).toEqual([]);
 });
 
 test('a listing past its last day has expired', () => {

@@ -108,6 +108,20 @@ const apiSorts = { moi: 'newest', 'gia-tang': 'cheapest', 'gia-giam': 'dearest' 
 export const findListings = ({ q, category, maxPrice, warranty, sort, page }: Filters) =>
   find({ q, category, maxPrice, warranty, sort: apiSorts[sort], page });
 
+/** The same kind at the nearest price, then the newest of any kind. Never the item itself or a held one. */
+export function pickSimilar(listing: Listing, sameKind: Listing[], newest: Listing[]): Listing[] {
+  const distance = (l: Listing) => Math.abs(l.price - listing.price);
+  const all = [...sameKind.toSorted((a, b) => distance(a) - distance(b)), ...newest];
+  const unique = new Map(all.map((l) => [l.id, l]));
+  return [...unique.values()].filter((l) => l.id !== listing.id && !l.held).slice(0, 4);
+}
+
+// shortcut: looks at the 24 newest of a kind, let the database compare when kinds hold hundreds.
+export async function findSimilar(listing: Listing): Promise<Listing[]> {
+  const [sameKind, newest] = await Promise.all([find({ category: listing.category }), find({})]);
+  return pickSimilar(listing, sameKind.listings, newest.listings);
+}
+
 /** One listing, or undefined if it is not for sale. */
 export const getListing = cache(async (id: string): Promise<Listing | undefined> => {
   const { data, response } = await apiClient().GET('/listings/{id}', {
