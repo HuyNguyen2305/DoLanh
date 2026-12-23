@@ -121,6 +121,9 @@ export const vi = {
     photos: 'Ảnh',
     photosHint: 'Tối đa 12 ảnh. Chúng tôi xóa vị trí chụp được lưu ẩn trong ảnh.',
     addPhotos: 'Thêm ảnh',
+    chosen: (n: number) => `Ảnh đã chọn ${n}`,
+    someFailed: 'Đã lưu món đồ, nhưng có ảnh chưa gửi được:',
+    toItem: 'Mở món đồ để thêm lại',
     photoOf: (n: number, name: string) => `Ảnh ${n} của ${name}`,
     papers: 'Giấy tờ',
     papersHint:
