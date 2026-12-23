@@ -13,8 +13,6 @@ export async function SiteHeader() {
       <a href="#noi-dung" className="skip-link">
         {vi.nav.skip}
       </a>
-      {/* Remove at launch, together with robots in layout.tsx. */}
-      <p className="sample-strip">{vi.trial}</p>
       <header className="site-header">
         <div className="wrap">
           <Logo />

@@ -7,7 +7,6 @@ test('a guest searches, opens, saves and finds an item again', async ({ page }) 
   // A second one would replace the first while someone types in it.
   expect(sent.match(/type="search"/g)).toHaveLength(1);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByText(vi.trial)).toBeVisible();
 
   await page.getByLabel(vi.search.label).fill('tu lanh');
   await page.getByRole('button', { name: vi.search.submit, exact: true }).click();
@@ -103,6 +102,27 @@ test('reserving asks for sign-in and returns to the same item', async ({ page })
   await signIn(page, newPhone(), 'Chị Mai', page.url());
   await expect(page).toHaveURL('/do/00000000-0000-4000-8000-000000000001?giu=1');
   await expect(page.getByRole('heading', { name: vi.hold.when })).toBeVisible();
+});
+
+test('a reservation can be cancelled before and after it is sent', async ({ page }) => {
+  const item = '/do/00000000-0000-4000-8000-000000000006';
+  await signIn(page, newPhone(), 'Chị Mai');
+  await page.goto(`${item}?giu=1`);
+  await page.getByRole('link', { name: vi.hold.back, exact: true }).click();
+  await expect(page).toHaveURL(item);
+  await expect(page.getByRole('heading', { name: vi.hold.when })).toHaveCount(0);
+
+  await page.getByRole('link', { name: vi.listing.reserve }).click();
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await page.getByLabel(vi.hold.day).fill(tomorrow);
+  await page.getByLabel(vi.hold.time).fill('18:30');
+  await page.getByRole('button', { name: vi.hold.send }).click();
+  await expect(page).toHaveURL('/dat-giu');
+  await page.goto(item);
+  await expect(page.getByText(vi.hold.waiting)).toBeVisible();
+  await expect(page.getByRole('link', { name: vi.listing.reserve })).toHaveCount(0);
+  await page.getByRole('button', { name: vi.hold.takeBack }).click();
+  await expect(page.getByRole('link', { name: vi.listing.reserve })).toBeVisible();
 });
 
 test('an item page leads on to similar items', async ({ page }) => {

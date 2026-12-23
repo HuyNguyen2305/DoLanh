@@ -8,6 +8,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // No Next.js button on the page while developing, so screenshots stay clean. Errors still show.
+  devIndicators: false,
   // Both stop Next.js writing an AGENTS.md. Our CLAUDE.md files hold those rules.
   agentRules: false,
   experimental: {

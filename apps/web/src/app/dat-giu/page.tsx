@@ -48,7 +48,7 @@ export default async function HoldsPage() {
             <p>{vi.hold.pickup(formatDateTime(hold.pickupAt))}</p>
             {hold.role === 'buyer' && isPublic(hold) && (
               <p>
-                <Link href={`/tin-nhan/ve/${hold.listingId}`}>{vi.chat.start}</Link>
+                <Link href={`/do/${hold.listingId}?nhan=1`}>{vi.chat.start}</Link>
               </p>
             )}
             {hold.status === 'accepted' ? <Accepted hold={hold} /> : <Requested hold={hold} />}

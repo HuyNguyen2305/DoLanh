@@ -27,6 +27,8 @@
 - 2026-12-23: real photos for the made-up items, and screenshots in the README for the portfolio.
 - 2026-12-23: a green home page banner with our own drawing of furniture.
 - 2026-12-23: a finished account page with a way to change your name, and similar items on every item page.
+- 2026-12-23: removed the demo notices and the Next.js button, for clean screenshots.
+- 2026-12-23: writing to a seller opens a chat window on the item's page, and a reservation can be cancelled there.
 
 ## Next
 

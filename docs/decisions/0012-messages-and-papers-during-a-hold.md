@@ -7,6 +7,7 @@
 **Decision:** a buyer can write to the seller of a public listing, and both can go on from there. Writing needs an account.
 
 - **One conversation** for each buyer and listing. Only the buyer can start it.
+- **A window** on the item's page, opened by a bubble, is where a buyer writes. The same chat has its own page under Tin nhắn (added 2026-12-23).
 - **Plain text,** 1 to 1000 characters. No pictures, and links cannot be clicked.
 - **Limits:** 100 messages an hour, and 30 new conversations a day.
 - **Private:** only the two people can read it. They see each other's display name, not the phone number.

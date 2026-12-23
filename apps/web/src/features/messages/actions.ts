@@ -9,23 +9,28 @@ import { vi } from '@/messages/vi';
 
 const signal = () => AbortSignal.timeout(10_000);
 
-/** Sends the first message about a listing and opens the conversation. Returns what went wrong. */
-export async function startConversation(listingId: string, body: string): Promise<string> {
+/** Sends the first message about a listing. Returns what went wrong, or nothing. */
+export async function startConversation(
+  listingId: string,
+  body: string,
+): Promise<string | undefined> {
   let status: number;
-  let id: string | undefined;
   try {
-    const { data, response } = await apiClient(await getSessionToken()).POST(
-      '/listings/{id}/messages',
-      { params: { path: { id: listingId } }, body: { body }, signal: signal() },
-    );
+    const { response } = await apiClient(await getSessionToken()).POST('/listings/{id}/messages', {
+      params: { path: { id: listingId } },
+      body: { body },
+      signal: signal(),
+    });
     status = response.status;
-    id = data?.conversationId;
   } catch (error) {
     console.error('Starting a conversation failed', error);
     return vi.systemDown;
   }
-  if (id) redirect(`/tin-nhan/${id}`);
-  if (status === 401) redirect(signInPath(`/tin-nhan/ve/${listingId}`));
+  if (status === 201) {
+    revalidatePath('/', 'layout');
+    return undefined;
+  }
+  if (status === 401) redirect(signInPath(`/do/${listingId}?nhan=1`));
   if (status === 404) return vi.hold.gone;
   return explain(status);
 }
@@ -45,7 +50,7 @@ export async function sendMessage(id: string, body: string): Promise<string | un
   }
   if (status === 401) redirect(signInPath(`/tin-nhan/${id}`));
   if (status !== 204) return explain(status);
-  revalidatePath('/tin-nhan', 'layout');
+  revalidatePath('/', 'layout');
   return undefined;
 }
 

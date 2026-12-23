@@ -2,7 +2,7 @@
 
 Everyone can browse, search, save and share without an account. Only posting, reserving and writing to a seller ask for sign-in, and `signInPath` in `src/lib/next-path.ts` brings people back to where they were.
 
-The site is still being tested: before launch, remove the `sample-strip` line from `src/app/site-header.tsx` and `robots` from `src/app/layout.tsx`. Browser tests make their own database, `dolanh_e2e`, filled from `db/seed.sql`.
+The pages no longer say that this is a demo, so that screenshots look finished (decided 2026-12-23). The items, codes and identity checks are still fakes: before launch, replace them and remove `robots` from `src/app/layout.tsx`. Browser tests make their own database, `dolanh_e2e`, filled from `db/seed.sql`.
 
 - `src/app` - routes and layouts. Pages only put features together.
 - `src/features/<name>` - one folder per feature, named after the API modules: accounts, items, listings, notifications, messages, handovers, moderation.

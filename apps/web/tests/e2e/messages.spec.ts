@@ -32,6 +32,9 @@ test('a buyer and a seller write to each other without reloading', async ({
   await buyer.getByLabel(vi.chat.message).fill('Ghế còn không ạ?\nEm ở <b>Tân Bình</b>');
   await buyer.getByRole('button', { name: vi.chat.send }).click();
   await expect(buyer.getByText('Em ở <b>Tân Bình</b>')).toBeVisible();
+  // It all happens in a window on the item's page.
+  await expect(buyer).toHaveURL(/\/do\/[0-9a-f-]+\?nhan=1$/);
+  await expect(buyer.getByRole('heading', { level: 1 })).toHaveText(name);
 
   await seller.goto('/');
   await seller.getByRole('link', { name: vi.news.link(1) }).click();
@@ -71,12 +74,16 @@ test('a buyer and a seller write to each other without reloading', async ({
     )
     .toBe(true);
 
-  // Asking again opens the same conversation. A stranger cannot open it.
-  const chat = buyer.url();
-  await buyer.goto(`/?q=${encodeURIComponent(name)}`);
-  await buyer.getByRole('link', { name }).click();
+  // Closed and opened again, it is the same conversation. A stranger cannot open it.
+  const chatWindow = buyer.getByRole('complementary', { name: vi.chat.start });
+  await buyer.getByRole('link', { name: vi.chat.close }).click();
+  await expect(chatWindow).toHaveCount(0);
   await buyer.getByRole('link', { name: vi.chat.start }).click();
-  await expect(buyer).toHaveURL(chat);
+  await expect(chatWindow.getByText('Còn nhé')).toBeVisible();
+  await chatWindow.getByRole('link', { name: vi.chat.full }).click();
+  await buyer.waitForURL(/\/tin-nhan\/[0-9a-f-]+$/);
+  await expect(buyer.getByText('Còn nhé')).toBeVisible();
+  const chat = buyer.url();
   await context.close();
   const stranger = await (await browser.newContext()).newPage();
   await signIn(stranger, newPhone(), 'Người lạ');

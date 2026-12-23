@@ -5,7 +5,13 @@ import { vi } from '@/messages/vi';
 import styles from './messages.module.css';
 
 /** send returns what went wrong. The text stays in the field until it was really sent. */
-export function MessageForm({ send }: { send: (body: string) => Promise<string | undefined> }) {
+export function MessageForm({
+  send,
+  autoFocus,
+}: {
+  send: (body: string) => Promise<string | undefined>;
+  autoFocus?: boolean;
+}) {
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   return (
@@ -30,6 +36,7 @@ export function MessageForm({ send }: { send: (body: string) => Promise<string |
         rows={3}
         maxLength={1000}
         required
+        autoFocus={autoFocus}
         readOnly={pending}
         aria-invalid={!!error}
       />
