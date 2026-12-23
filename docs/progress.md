@@ -19,6 +19,7 @@
 - 2026-12-22: notifications on the website, and item records that are locked after a handover.
 - 2026-12-22: messages between buyers and sellers, and papers that an accepted buyer can read before confirming.
 - 2026-12-22: blocking, reporting, and an admin page that takes listings down, settles handovers and suspends accounts.
+- 2026-12-23: sign-in codes are limited per visitor and by a daily total, not only per phone.
 
 ## Next
 
@@ -30,6 +31,6 @@
 
 - Company and registration
 - Identity-check provider
-- Zalo and SMS accounts for sign-in codes. Before connecting them, add limits per visitor and a daily total.
+- Zalo and SMS accounts for sign-in codes. Before connecting them, follow the list in [sign-in](decisions/0004-sign-in.md).
 - File hosting in Vietnam, before anyone else uses the site
 - How the app earns money

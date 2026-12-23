@@ -5,7 +5,7 @@ An item keeps its record for life. A listing is one attempt to pass it on.
 | Table             | Holds                                                                                               | Module        |
 | ----------------- | --------------------------------------------------------------------------------------------------- | ------------- |
 | `users`           | phone, display name, role, verified at, why suspended                                               | accounts      |
-| `login_codes`     | hashed sign-in code, phone, attempts, expires at                                                    | accounts      |
+| `login_codes`     | hashed sign-in code, phone, visitor address, attempts, expires at                                   | accounts      |
 | `sessions`        | hashed token, user, expires at                                                                      | accounts      |
 | `identity_checks` | method, provider reference, result, created and finished at. No ID numbers or photos                | accounts      |
 | `items`           | owner, category, name, brand, model, size, material, purchase date, purchase time, price paid       | items         |

@@ -745,6 +745,15 @@ export interface components {
             /** @enum {string} */
             result: "verified" | "refused";
         };
+        CodeInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CodeInputBody.json
+             */
+            readonly $schema?: string;
+            phone: string;
+        };
         CodeOutputBody: {
             /**
              * Format: uri
@@ -1295,15 +1304,6 @@ export interface components {
             readonly $schema?: string;
             /** @description At most 100, the longest waiting first */
             reports: components["schemas"]["Summary"][];
-        };
-        "Request-codeRequest": {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/schemas/Request-codeRequest.json
-             */
-            readonly $schema?: string;
-            phone: string;
         };
         "Request-holdRequest": {
             /**
@@ -1906,7 +1906,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Request-codeRequest"];
+                "application/json": components["schemas"]["CodeInputBody"];
             };
         };
         responses: {

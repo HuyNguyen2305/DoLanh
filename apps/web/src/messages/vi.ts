@@ -518,7 +518,7 @@ export const vi = {
     saveName: 'Lưu tên',
     saving: 'Đang lưu…',
     invalidPhone: 'Số điện thoại chưa đúng. Nhập số di động Việt Nam, ví dụ 0901 234 567.',
-    tooManyCodes: 'Bạn vừa yêu cầu mã. Vui lòng chờ ít nhất một phút rồi thử lại.',
+    tooManyCodes: 'Có quá nhiều yêu cầu gửi mã. Vui lòng chờ ít nhất một phút rồi thử lại.',
     sendFailed: 'Chưa gửi được mã. Vui lòng thử lại sau một phút.',
     wrongCode: 'Mã không đúng hoặc đã hết hạn. Kiểm tra lại hoặc yêu cầu mã mới.',
     invalidName: 'Tên cần có từ 1 đến 60 ký tự.',

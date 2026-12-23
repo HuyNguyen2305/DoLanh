@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { apiClient } from '@/lib/api';
 import { safeNextPath, signInPath } from '@/lib/next-path';
@@ -40,6 +41,8 @@ async function sendCode(phone: string): Promise<SignInState> {
   try {
     const { data, response } = await apiClient().POST('/auth/codes', {
       body: { phone },
+      // The API limits codes per visitor, and would otherwise see only this server.
+      headers: { 'X-Forwarded-For': (await headers()).get('x-forwarded-for') },
       signal: timeout(),
     });
     if (data) return { phone, challenge: data.challenge };
