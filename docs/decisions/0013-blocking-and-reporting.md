@@ -29,4 +29,4 @@ One decision closes every open report about the same thing. Admins see who sells
 
 **Changed rule:** once one side has confirmed a handover, the other side can no longer cancel. They report it instead. Before, they could cancel and put the item back on sale. The side that confirmed can still cancel, which is the way out of a mistake.
 
-**Left out for now:** telling the reporter the result, appeals, a page with old reports and the log, undoing a completed handover, and warning admins about new reports. An admin who is part of a case is not stopped from deciding it. A decision also closes reports about the same thing that arrived while the admin was reading.
+**Left out for now:** telling the reporter the result, appeals, a page with old reports and the log, undoing a completed handover, and telling admins about reports by Zalo or SMS. They hear on the website, once for each item until they read it. An admin who is part of a case is not stopped from deciding it. A decision also closes reports about the same thing that arrived while the admin was reading.

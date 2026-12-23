@@ -25,12 +25,13 @@ const (
 	HoldConfirmed   Kind = "hold_confirmed"
 	HoldCompleted   Kind = "hold_completed"
 	MessageReceived Kind = "message_received"
+	ReportReceived  Kind = "report_received"
 )
 
 // Notification is one piece of news.
 type Notification struct {
 	ID        string    `json:"id" format:"uuid"`
-	Kind      string    `json:"kind" enum:"listing_removed,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed,message_received"`
+	Kind      string    `json:"kind" enum:"listing_removed,hold_requested,hold_accepted,hold_declined,hold_cancelled,hold_confirmed,hold_completed,message_received,report_received"`
 	ItemName  string    `json:"itemName"`
 	CreatedAt time.Time `json:"createdAt"`
 	Read      bool      `json:"read"`

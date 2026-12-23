@@ -333,6 +333,7 @@ export const vi = {
     empty: 'Chưa có thông báo nào.',
     unread: 'Mới.',
     kinds: {
+      report_received: (item: string) => `Có báo cáo mới về “${item}”.`,
       listing_removed: (item: string) => `Tin “${item}” đã bị gỡ. Mở món đồ để xem lý do.`,
       hold_requested: (item: string) => `Có người muốn giữ “${item}”. Hãy trả lời trước giờ hẹn.`,
       hold_accepted: (item: string) =>

@@ -28,5 +28,5 @@ func New(pool *pgxpool.Pool, sender notify.CodeSender, provider identity.Provide
 	holds := handovers.NewService(pool, users, shop, news)
 	chats := messages.NewService(pool, users, shop, news)
 	return httpserver.New(pool.Ping, users.Routes, things.Routes, shop.Routes, news.Routes, holds.Routes, chats.Routes,
-		moderation.NewService(pool, users, shop, holds, chats).Routes)
+		moderation.NewService(pool, users, shop, holds, chats, news).Routes)
 }

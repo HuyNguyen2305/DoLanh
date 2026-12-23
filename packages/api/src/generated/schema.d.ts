@@ -1129,7 +1129,7 @@ export interface components {
             id: string;
             itemName: string;
             /** @enum {string} */
-            kind: "listing_removed" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received";
+            kind: "listing_removed" | "hold_requested" | "hold_accepted" | "hold_declined" | "hold_cancelled" | "hold_confirmed" | "hold_completed" | "message_received" | "report_received";
             read: boolean;
         };
         OwnListing: {

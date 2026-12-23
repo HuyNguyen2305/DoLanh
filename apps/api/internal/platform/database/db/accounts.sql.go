@@ -256,6 +256,31 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (User, e
 	return i, err
 }
 
+const listAdmins = `-- name: ListAdmins :many
+SELECT id FROM users WHERE role = 'admin' ORDER BY id
+`
+
+// Always in the same order, so two reports at once cannot block each other.
+func (q *Queries) ListAdmins(ctx context.Context) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, listAdmins)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pgtype.UUID
+	for rows.Next() {
+		var id pgtype.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listBlocked = `-- name: ListBlocked :many
 SELECT users.id, users.display_name FROM blocks JOIN users ON users.id = blocked_id
 WHERE blocker_id = $1 ORDER BY blocks.created_at DESC

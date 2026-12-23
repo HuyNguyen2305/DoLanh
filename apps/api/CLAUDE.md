@@ -30,7 +30,7 @@ An endpoint for signed-in users embeds `accounts.SessionInput` and calls `accoun
 | notifications | notifications | accounts, items (only its error helper) |
 | messages | conversations, messages | accounts, items (only its errors), listings, notifications |
 | handovers | holds | accounts, items, listings, notifications |
-| moderation | reports, audit_log | accounts, items (only its errors), listings, messages, handovers |
+| moderation | reports, audit_log | accounts, items (only its errors), listings, messages, handovers, notifications |
 
 Go does not allow import circles. Nothing may use moderation, because it uses the others. If a new link would create a circle, define a small interface in the module that needs it.
 

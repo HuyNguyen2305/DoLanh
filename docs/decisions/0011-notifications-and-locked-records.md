@@ -11,6 +11,7 @@
 | Seller           | an admin takes their listing down, someone asks to hold an item                             |
 | Buyer            | the seller accepts or declines                                                              |
 | The other person | a request or hold is cancelled, the first side confirms a handover, a handover is completed |
+| Admins           | someone else sends a report                                                                 |
 
 - News is saved in the same transaction as the event, so there is never one without the other.
 - It holds only a kind and the item's name. The website writes the sentence. Addresses and phone numbers are never in it.
