@@ -21,7 +21,7 @@ test('a buyer and a seller write to each other without reloading', async ({
     )
     INSERT INTO listings (item_id, seller_id, status, price, condition, ward, city, must_go_by, item, category, search_text, published_at)
     SELECT thing.id, thing.owner_id, 'published', price, condition, ward, city, must_go_by,
-      item || jsonb_build_object('name', '${name}'), category, 'ghe nhan ${info.project.name}', now()
+      item || jsonb_build_object('name', '${name}', 'photos', '[]'::jsonb), category, 'ghe nhan ${info.project.name}', now()
     FROM thing, listings WHERE listings.id = '00000000-0000-4000-8000-000000000007'`);
 
   await buyer.goto(`/?q=${encodeURIComponent(name)}`);

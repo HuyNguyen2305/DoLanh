@@ -19,6 +19,8 @@ const env = {
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
+  // More at once compete for the computer, and the long tests run out of time.
+  workers: process.env.CI ? undefined : 4,
   use: { baseURL: 'http://localhost:3100', trace: 'off' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },

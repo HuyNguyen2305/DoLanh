@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { vi } from '../../src/messages/vi';
-import { codeFor, newPhone } from './helpers';
+import { codeFor, newPhone, signIn } from './helpers';
 
 test('a new user signs in, gives a name and signs out', async ({ page, context }) => {
   const phone = newPhone();
@@ -45,4 +45,29 @@ test('a new user signs in, gives a name and signs out', async ({ page, context }
   await page.getByRole('button', { name: vi.signOut }).click();
   await expect(page.getByRole('link', { name: vi.signIn.title })).toBeVisible();
   expect((await context.cookies()).find((c) => c.name === 'session')).toBeUndefined();
+});
+
+test('the account page shows who you are and changes your name', async ({ page }) => {
+  const phone = newPhone();
+  await signIn(page, phone, 'Chị Hoa');
+  await expect(page.getByText(phone)).toBeVisible();
+  const menu = page.getByRole('navigation', { name: vi.account.menu });
+  await expect(menu.getByRole('link')).toHaveText([
+    vi.items.title,
+    vi.hold.link(0),
+    vi.chat.title,
+    vi.block.title,
+  ]);
+
+  await page.getByText(vi.account.rename).click();
+  const name = page.getByLabel(vi.signIn.name);
+  await expect(name).toHaveValue('Chị Hoa');
+  await name.fill(' ');
+  await page.getByRole('button', { name: vi.signIn.saveName }).click();
+  await expect(page.locator('#error')).toHaveText(vi.signIn.invalidName);
+  await name.fill('Hoa Nguyễn');
+  await page.getByRole('button', { name: vi.signIn.saveName }).click();
+  await expect(page.getByRole('heading', { name: vi.hello('Hoa Nguyễn') })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Hoa Nguyễn' })).toBeVisible();
+  await expect(name).toBeHidden();
 });

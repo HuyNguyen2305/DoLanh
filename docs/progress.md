@@ -24,6 +24,9 @@
 - 2026-12-23: listings appear at once, without an admin approving them first.
 - 2026-12-23: an admin home page at `/quan-tri` with waiting reports, the newest listings and suspended accounts.
 - 2026-12-23: admins get a notification on the website when someone sends a report.
+- 2026-12-23: real photos for the made-up items, and screenshots in the README for the portfolio.
+- 2026-12-23: a green home page banner with our own drawing of furniture.
+- 2026-12-23: a finished account page with a way to change your name, and similar items on every item page.
 
 ## Next
 
