@@ -2,5 +2,3 @@
 *.png binary
 *.jpg binary
 *.webp binary
-# Generated files: left out of the language count on GitHub.
-graphify-out/** linguist-generated
