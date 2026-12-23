@@ -27,7 +27,7 @@
 
 ## Next
 
-1. Check demand: ask 5 to 10 landlords whether they would use this.
+1. Check demand: ask 5 to 10 people who recently sold or bought used furniture whether they would use this.
 2. News by Zalo or SMS, which needs the accounts below.
 
 ## Blocked or waiting

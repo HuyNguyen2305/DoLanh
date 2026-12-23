@@ -1,10 +1,11 @@
 export const vi = {
   name: 'Đồ Lành',
-  description: 'Nơi chủ nhà cho thuê sang lại nội thất còn mới, kèm đầy đủ giấy tờ và bảo hành.',
+  description:
+    'Nơi mọi người mua bán nội thất còn mới, kèm thông tin mua hàng, giấy tờ và bảo hành nếu có.',
   trial: 'Trang web đang thử nghiệm: các món đồ chưa phải đồ bán thật.',
   optional: '(không bắt buộc)',
   home: {
-    title: 'Nội thất còn mới từ chủ nhà cho thuê',
+    title: 'Mua bán nội thất còn mới, rõ nguồn gốc',
     text: 'Món nào cũng có lý lịch: ngày mua, giá gốc, bảo hành còn lại và những điểm cần lưu ý. Bạn xem rõ trước khi quyết định.',
     browse: 'Xem món đồ',
     newest: 'Món đồ mới đăng',
@@ -28,8 +29,8 @@ export const vi = {
     ],
   },
   footer: {
-    closeTitle: 'Khách mới có sẵn nội thất riêng?',
-    closeText: 'Chuyển lại đồ còn mới trong căn hộ của bạn cho người đang cần, kèm đủ giấy tờ.',
+    closeTitle: 'Có món đồ không còn dùng?',
+    closeText: 'Đăng bán cho người đang cần, kèm hóa đơn và giấy tờ nếu còn.',
     closeButton: 'Đăng bán món đồ',
     buy: 'Mua đồ',
     sell: 'Bán đồ',

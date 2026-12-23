@@ -6,7 +6,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 
 - Name: Đồ Lành. In code: `dolanh`.
 - One kind of account: everyone can buy and sell. It is a marketplace, not social media. The admin role is only for the owner (decided 2026-12-23).
-- Sellers are landlords with furniture that a new tenant or buyer does not want.
+- Anyone can sell a piece of furniture to anyone else. Two people agree on one item. It is not about homes, and not only for landlords (decided 2026-12-23).
 - An item record includes purchase date and time, price paid, warranty, insurance, papers and flaws.
 - The first version covers Ho Chi Minh City, with listings, messages and payment in person.
 - The website and the app work without signing in. Only posting and purchasing need an account (decided 2026-12-22). Messaging a seller also needs an account.
