@@ -2,7 +2,6 @@ export const vi = {
   name: 'Đồ Lành',
   description:
     'Nơi mọi người mua bán nội thất còn mới, kèm thông tin mua hàng, giấy tờ và bảo hành nếu có.',
-  trial: 'Trang web đang thử nghiệm: các món đồ chưa phải đồ bán thật.',
   optional: '(không bắt buộc)',
   home: {
     title: 'Mua bán nội thất còn mới, rõ nguồn gốc',
@@ -35,7 +34,7 @@ export const vi = {
     buy: 'Mua đồ',
     sell: 'Bán đồ',
     help: 'Đồ Lành',
-    legal: (year: number) => `© ${year} Đồ Lành. Trang web đang trong giai đoạn thử nghiệm.`,
+    legal: (year: number) => `© ${year} Đồ Lành.`,
   },
   nav: {
     label: 'Điều hướng chính',
@@ -122,6 +121,9 @@ export const vi = {
     photos: 'Ảnh',
     photosHint: 'Tối đa 12 ảnh. Chúng tôi xóa vị trí chụp được lưu ẩn trong ảnh.',
     addPhotos: 'Thêm ảnh',
+    chosen: (n: number) => `Ảnh đã chọn ${n}`,
+    someFailed: 'Đã lưu món đồ, nhưng có ảnh chưa gửi được:',
+    toItem: 'Mở món đồ để thêm lại',
     photoOf: (n: number, name: string) => `Ảnh ${n} của ${name}`,
     papers: 'Giấy tờ',
     papersHint:
@@ -196,6 +198,11 @@ export const vi = {
   chat: {
     title: 'Tin nhắn',
     start: 'Nhắn người bán',
+    close: 'Đóng cửa sổ tin nhắn',
+    full: 'Mở trang tin nhắn',
+    open: (n: number) => (n > 0 ? `Tin nhắn (${n} chưa đọc)` : 'Tin nhắn'),
+    all: 'Tất cả tin nhắn',
+    loading: 'Đang tải…',
     empty: 'Chưa có tin nhắn nào. Mở một món đồ và bấm “Nhắn người bán” để hỏi thêm.',
     about: {
       buyer: (item: string) => `Bạn hỏi mua: ${item}`,
@@ -374,7 +381,10 @@ export const vi = {
     unavailable:
       'Món này đang được giữ cho người khác hoặc không còn bán. Yêu cầu của bạn tự hết khi đến giờ hẹn.',
     alreadyHeld: 'Bạn đang giữ món này cho người khác, hoặc tin đã được gỡ.',
-    takeBack: 'Rút yêu cầu',
+    takeBack: 'Hủy yêu cầu giữ',
+    back: 'Hủy',
+    mine: 'Bạn đang giữ món này.',
+    details: 'Xem chi tiết đặt giữ',
     address: 'Địa chỉ lấy đồ',
     addressNeeded: 'Hãy nhập địa chỉ, tối đa 200 ký tự.',
     acceptNote:
@@ -501,7 +511,6 @@ export const vi = {
     badge: 'Người bán đã xác minh',
     why: 'Bạn cần xác minh danh tính một lần trước khi đăng bán, để người mua yên tâm.',
     stored: 'Đồ Lành chỉ lưu kết quả và thời điểm xác minh, không lưu số giấy tờ hay ảnh của bạn.',
-    trial: 'Bản dùng thử: chưa kết nối dịch vụ xác minh thật.',
     start: 'Bắt đầu xác minh',
     checking: 'Đang xác minh…',
     done: 'Bạn đã được xác minh và có thể đăng bán.',

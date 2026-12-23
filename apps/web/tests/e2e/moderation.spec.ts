@@ -46,6 +46,7 @@ test('a buyer blocks and reports a seller, and an admin reads, takes down and su
   await buyer.getByRole('link', { name: vi.chat.start }).click();
   await buyer.getByLabel(vi.chat.message).fill('Sao phải cọc trước?');
   await buyer.getByRole('button', { name: vi.chat.send }).click();
+  await buyer.getByRole('link', { name: vi.chat.full }).click();
   await buyer.waitForURL(/\/tin-nhan\/[0-9a-f-]+$/);
   const chat = buyer.url();
   await buyer.getByRole('link', { name: vi.report.links.conversation }).click();

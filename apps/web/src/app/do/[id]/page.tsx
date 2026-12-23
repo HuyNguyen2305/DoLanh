@@ -1,9 +1,10 @@
-import { MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
+import { MapPin, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { RequestForm } from '@/features/handovers/forms';
+import { RequestForm, StepForm } from '@/features/handovers/forms';
+import { getHolds, isOpen } from '@/features/handovers/holds';
 import { Facts, Gallery } from '@/features/listings/facts';
 import styles from '@/features/listings/listings.module.css';
 import { categoryHref, getListing } from '@/features/listings/listings';
@@ -12,7 +13,7 @@ import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
 import { Similar } from '@/features/listings/similar';
-import { formatDate, formatDong, todayInVietnam } from '@/lib/format';
+import { formatDate, formatDateTime, formatDong, todayInVietnam } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getViewer } from '@/lib/session';
 import { vi } from '@/messages/vi';
@@ -38,14 +39,22 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
   const listing = await getListing((await params).id);
   if (!listing) notFound();
 
-  const reserving = (await searchParams).giu === '1';
-  const reservePath = `/do/${listing.id}?giu=1`;
-  let down = false;
-  if (reserving) {
-    const viewer = await getViewer();
-    down = viewer === undefined;
-    if (!down && !viewer?.displayName) redirect(signInPath(reservePath));
+  const { giu, nhan } = await searchParams;
+  const [wantsToReserve, chatting] = [giu === '1', nhan === '1'];
+  // Opening one of the two leaves the other as it is.
+  const here = (reserve: boolean, chat: boolean) => {
+    const open = [reserve && 'giu=1', chat && 'nhan=1'].filter(Boolean).join('&');
+    return `/do/${listing.id}${open && `?${open}`}`;
+  };
+  const viewer = await getViewer();
+  const down = viewer === undefined && (wantsToReserve || chatting);
+  if ((wantsToReserve || chatting) && !down && !viewer?.displayName) {
+    redirect(signInPath(here(wantsToReserve, chatting)));
   }
+  // The item must show even when this fails.
+  const holds = viewer ? await getHolds().catch(() => []) : [];
+  const mine = holds.find((h) => h.listingId === listing.id && h.role === 'buyer' && isOpen(h));
+  const reserving = wantsToReserve && !mine;
 
   const savedIds = await getSavedIds();
   const saved = savedIds.includes(listing.id);
@@ -70,7 +79,21 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
           </p>
           <p className={styles.meta}>{vi.listing.addressLater}</p>
           <p className={styles.deadline}>{vi.listing.mustGoBy(formatDate(listing.mustGoBy))}</p>
-          {listing.held || down ? (
+          {mine ? (
+            <div className={styles.notice}>
+              <p>{mine.status === 'accepted' ? vi.hold.mine : vi.hold.waiting}</p>
+              <p>{vi.hold.pickup(formatDateTime(mine.pickupAt))}</p>
+              <Link href="/dat-giu">{vi.hold.details}</Link>
+              {!mine.otherConfirmed && (
+                <StepForm
+                  id={mine.id}
+                  step="cancel"
+                  label={mine.status === 'accepted' ? vi.hold.cancel : vi.hold.takeBack}
+                  warning={mine.status === 'accepted' ? vi.hold.cancelWarning : undefined}
+                />
+              )}
+            </div>
+          ) : listing.held || down ? (
             <p role={down ? 'alert' : undefined} className={styles.notice}>
               {listing.held ? vi.listing.heldNote : vi.systemDown}
             </p>
@@ -80,24 +103,15 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
                 listingId={listing.id}
                 firstDay={todayInVietnam()}
                 lastDay={todayInVietnam(listing.mustGoBy)}
+                backHref={here(false, chatting)}
               />
             )
           )}
-          <div className="secondary">
-            {!listing.held && !down && !reserving && (
-              <Link href={reservePath} className="button" prefetch={false}>
-                {vi.listing.reserve}
-              </Link>
-            )}
-            <Link
-              href={`/tin-nhan/ve/${listing.id}`}
-              className="button button-plain"
-              prefetch={false}
-            >
-              <MessageCircle aria-hidden size={20} />
-              {vi.chat.start}
+          {!mine && !listing.held && !down && !reserving && (
+            <Link href={here(true, chatting)} className="button" prefetch={false}>
+              {vi.listing.reserve}
             </Link>
-          </div>
+          )}
           <div className={styles.actions}>
             <SaveButton listing={listing} saved={saved} label />
             <ShareButton title={listing.title} />

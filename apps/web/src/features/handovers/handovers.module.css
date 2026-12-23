@@ -19,6 +19,20 @@
   margin: 0.75rem 0 0;
 }
 
+/* The first of two buttons keeps the main colour. */
+.request .send {
+  color: #fff;
+  background: var(--brand);
+}
+
+.step summary {
+  list-style: none;
+}
+
+.step summary::-webkit-details-marker {
+  display: none;
+}
+
 .contact {
   margin: 0.75rem 0 0;
 }

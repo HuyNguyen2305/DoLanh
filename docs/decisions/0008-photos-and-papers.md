@@ -5,6 +5,7 @@
 **Decision:** photos and papers belong to the item and pass through the API. This replaces the first plan, in which the browser would upload straight to storage and photos would belong to a listing.
 
 - **Why through the API:** phone photos often hide the place where they were taken, which would reveal a landlord's address. The API draws every photo again, at most 1600 pixels wide or high, so only the picture is left.
+- **While adding an item,** photos can be chosen in the form. The browser sends them once the item is saved, because a photo belongs to an item (added 2026-12-23).
 - **Papers** are kept exactly as they arrive, including anything hidden in them. Only the owner can open them, and they must never be published.
 - **Accepted:** JPG, PNG and WebP, and PDF for papers. The API looks at the content, not the file name. At most 10 MB for each file, with 12 photos and 12 papers for each item.
 - **PDFs are downloaded,** not opened inside our site, because they can hold scripts.

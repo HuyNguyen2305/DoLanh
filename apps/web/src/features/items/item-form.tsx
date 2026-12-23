@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { Field as LabelledField } from '@/components/field';
 import { categories } from '@/features/listings/types';
@@ -7,18 +9,48 @@ import { vi } from '@/messages/vi';
 import { saveItem, type ItemState } from './actions';
 import type { Item } from './items';
 import styles from './items.module.css';
+import { NewPhotos, type NewPhoto } from './new-photos';
+import { Problems } from './file-upload';
+import { sendFiles } from './send-files';
 
 type Errors = NonNullable<ItemState['fields']>;
 
 /** Adds an item, or changes the one it is given. today is the date in Vietnam. */
 export function ItemForm({ item, today }: { item?: Item; today: string }) {
-  const [state, save, pending] = useActionState(saveItem.bind(null, item?.id), {});
+  const router = useRouter();
+  const [photos, setPhotos] = useState<NewPhoto[]>([]);
+  const [progress, setProgress] = useState('');
+  const [state, save, pending] = useActionState(
+    async (prev: ItemState, data: FormData): Promise<ItemState> => {
+      const result = await saveItem(item?.id, prev, data);
+      if (!result?.savedId) return result ?? {};
+      // Photos belong to an item, so they can only follow once it exists.
+      const files = photos.map((photo) => photo.file);
+      const problems = await sendFiles(result.savedId, 'photo', files, setProgress);
+      if (problems.length === 0) router.push(`/do-cua-toi/${result.savedId}`);
+      return { ...result, problems };
+    },
+    {},
+  );
   const form = useRef<HTMLFormElement>(null);
   const errors = state.fields ?? {};
 
   useEffect(() => {
     if (state.fields) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [state]);
+
+  // The item exists now. Sending the form again would make a second one.
+  if (state.savedId && state.problems?.length) {
+    return (
+      <div>
+        <p>{vi.files.someFailed}</p>
+        <Problems list={state.problems} />
+        <Link href={`/do-cua-toi/${state.savedId}`} className="button">
+          {vi.files.toItem}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -32,6 +64,7 @@ export function ItemForm({ item, today }: { item?: Item; today: string }) {
         startTransition(() => save(data));
       }}
     >
+      {!item && <NewPhotos photos={photos} onChange={setPhotos} pending={pending} />}
       <fieldset>
         <legend>{vi.items.category}</legend>
         <div className={styles.choices}>
@@ -99,7 +132,9 @@ export function ItemForm({ item, today }: { item?: Item; today: string }) {
           {state.error}
         </p>
       )}
-      <button disabled={pending}>{pending ? vi.items.saving : vi.items.save}</button>
+      <button disabled={pending || !!state.savedId}>
+        {pending || state.savedId ? progress || vi.items.saving : vi.items.save}
+      </button>
     </form>
   );
 }

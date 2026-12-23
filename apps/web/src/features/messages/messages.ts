@@ -1,5 +1,8 @@
+import type { components } from '@dolanh/api';
 import { apiClient } from '@/lib/api';
 import { getSessionToken } from '@/lib/session';
+
+export type Conversation = components['schemas']['Conversation'];
 
 const signal = () => AbortSignal.timeout(5000);
 

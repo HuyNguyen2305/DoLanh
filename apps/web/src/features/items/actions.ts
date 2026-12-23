@@ -13,12 +13,16 @@ export type ItemState = {
   /** A message for each wrong field, by the name of its input. */
   fields?: Record<string, string>;
   error?: string;
+  /** The new item, so that the form can send its photos and open it. */
+  savedId?: string;
+  /** What went wrong with its photos, added by the form. */
+  problems?: string[];
 };
 
 const list = '/do-cua-toi';
 const signal = () => AbortSignal.timeout(10_000);
 
-/** Saves a new item, or replaces the details of the item with this id. */
+/** Saves a new item and returns its id, or replaces the details of the item with this id. */
 export async function saveItem(
   id: string | undefined,
   _prev: ItemState,
@@ -56,8 +60,8 @@ export async function saveItem(
     return { error: vi.systemDown };
   }
   revalidatePath(list);
-  // A new item opens, so its photos and papers can follow.
-  redirect(id ? list : `${list}/${savedId}`);
+  if (!id) return { savedId };
+  redirect(list);
 }
 
 /** Adds one photo or paper. Returns what went wrong, or nothing. */

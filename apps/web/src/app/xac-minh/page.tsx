@@ -21,7 +21,6 @@ export default async function VerifyPage() {
         <>
           <p>{vi.verify.why}</p>
           <p>{vi.verify.stored}</p>
-          <p>{vi.verify.trial}</p>
           <VerifyForm />
         </>
       )}

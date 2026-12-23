@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { Field } from '@/components/field';
 import itemStyles from '@/features/items/items.module.css';
@@ -20,10 +21,12 @@ export function RequestForm({
   listingId,
   firstDay,
   lastDay,
+  backHref,
 }: {
   listingId: string;
   firstDay: string;
   lastDay: string;
+  backHref: string;
 }) {
   const [error, submit, pending] = useActionState(requestHold.bind(null, listingId), undefined);
   return (
@@ -35,7 +38,14 @@ export function RequestForm({
       </div>
       <p>{vi.hold.requestNote}</p>
       <Problem text={error} />
-      <button disabled={pending}>{pending ? vi.sell.sending : vi.hold.send}</button>
+      <div className="secondary">
+        <button className={styles.send} disabled={pending}>
+          {pending ? vi.sell.sending : vi.hold.send}
+        </button>
+        <Link href={backHref} className="button button-plain" replace scroll={false}>
+          {vi.hold.back}
+        </Link>
+      </div>
     </form>
   );
 }
@@ -84,8 +94,8 @@ export function StepForm({
   );
   if (!warning) return form;
   return (
-    <details className="more">
-      <summary>{label}</summary>
+    <details className={styles.step}>
+      <summary className="button button-plain">{label}</summary>
       {form}
     </details>
   );

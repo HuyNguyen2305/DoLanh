@@ -2,12 +2,11 @@
 
 import { Upload } from 'lucide-react';
 import { useState, useTransition } from 'react';
-import { vi } from '@/messages/vi';
-import { addFile } from './actions';
-import { maxFileBytes, type FileKind } from './file-rules';
+import type { FileKind } from './file-rules';
 import styles from './items.module.css';
+import { sendFiles } from './send-files';
 
-/** Sends files one after another, so one bad file does not stop the others. */
+/** Sends files as soon as they are chosen. */
 export function FileUpload({
   itemId,
   kind,
@@ -24,47 +23,53 @@ export function FileUpload({
   function send(files: File[]) {
     setProblems([]);
     startTransition(async () => {
-      for (const [i, file] of files.entries()) {
-        setProgress(vi.files.sending(i + 1, files.length));
-        let problem: string | undefined = vi.files.tooLarge;
-        if (file.size <= maxFileBytes) {
-          const form = new FormData();
-          form.set('file', file);
-          try {
-            problem = await addFile(itemId, kind, form);
-          } catch {
-            problem = vi.files.failed; // The connection was lost.
-          }
-        }
-        if (problem) setProblems((all) => [...all, `${file.name}: ${problem}`]);
-      }
-      setProgress('');
+      setProblems(await sendFiles(itemId, kind, files, setProgress));
     });
   }
 
   return (
     <div>
-      <label className={styles.upload} data-pending={pending}>
-        <Upload aria-hidden size={20} />
-        {pending ? progress : label}
-        <input
-          type="file"
-          multiple
-          disabled={pending}
-          accept={`image/jpeg,image/png,image/webp${kind === 'photo' ? '' : ',application/pdf'}`}
-          onChange={(event) => {
-            send([...(event.target.files ?? [])]);
-            event.target.value = ''; // So the same file can be chosen again.
-          }}
-        />
-      </label>
-      <div role="alert">
-        {problems.map((problem, i) => (
-          <p key={i} className="status-down">
-            {problem}
-          </p>
-        ))}
-      </div>
+      <FilePicker kind={kind} label={pending ? progress : label} pending={pending} onPick={send} />
+      <Problems list={problems} />
     </div>
   );
 }
+
+export function FilePicker({
+  kind,
+  label,
+  pending,
+  onPick,
+}: {
+  kind: FileKind;
+  label: string;
+  pending: boolean;
+  onPick: (files: File[]) => void;
+}) {
+  return (
+    <label className={styles.upload} data-pending={pending}>
+      <Upload aria-hidden size={20} />
+      {label}
+      <input
+        type="file"
+        multiple
+        disabled={pending}
+        accept={`image/jpeg,image/png,image/webp${kind === 'photo' ? '' : ',application/pdf'}`}
+        onChange={(event) => {
+          onPick([...(event.target.files ?? [])]);
+          event.target.value = ''; // So the same file can be chosen again.
+        }}
+      />
+    </label>
+  );
+}
+
+export const Problems = ({ list }: { list: string[] }) => (
+  <div role="alert">
+    {list.map((problem, i) => (
+      <p key={i} className="status-down">
+        {problem}
+      </p>
+    ))}
+  </div>
+);

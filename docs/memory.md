@@ -25,6 +25,7 @@ Decisions and facts that stay true. Keep it short, and put daily progress in [pr
 - A hold lasts until 24 hours after the pickup time. When both confirm the handover, the item and its papers become the buyer's. See [holds and handovers](decisions/0010-holds-and-handovers.md).
 - After a handover the item's details and older papers are locked. News is shown on the website first, then by Zalo or SMS. See [notifications and locked records](decisions/0011-notifications-and-locked-records.md).
 - Only the buyer can start a conversation, and an accepted buyer can read the item's papers. See [messages and papers](decisions/0012-messages-and-papers-during-a-hold.md).
+- The chat window belongs to the root layout, not to a page, so it is on every page and stays open while people move around. A new chat is only for the item on screen.
 - Admins read a conversation only after someone in it reports it, up to the report, and each reading is logged. See [blocking and reporting](decisions/0013-blocking-and-reporting.md).
 
 ## Working style
