@@ -6,11 +6,11 @@ A marketplace where people in Vietnam sell nearly new furniture and appliances t
 
 ![The shop, with photos, prices and the warranty left on each item](docs/screenshots/shop.jpg)
 
-|                                                                              |                                                                              |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ![The home page](docs/screenshots/home.jpg)                                  | ![An item with its purchase and warranty history](docs/screenshots/item.jpg) |
-| ![A buyer and a seller writing to each other](docs/screenshots/messages.jpg) | ![The admin page with reports and new listings](docs/screenshots/admin.jpg)  |
-| ![The shop on a phone](docs/screenshots/phone-shop.jpg)                      | ![An item on a phone](docs/screenshots/phone-item.jpg)                       |
+|                                                                                                  |                                                                              |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| ![The home page](docs/screenshots/home.jpg)                                                      | ![An item with its purchase and warranty history](docs/screenshots/item.jpg) |
+| ![The chat window, open on the home page, with all conversations](docs/screenshots/messages.jpg) | ![The admin page with reports and new listings](docs/screenshots/admin.jpg)  |
+| ![The shop on a phone](docs/screenshots/phone-shop.jpg)                                          | ![An item on a phone](docs/screenshots/phone-item.jpg)                       |
 
 | Folder         | What goes there                            |
 | -------------- | ------------------------------------------ |

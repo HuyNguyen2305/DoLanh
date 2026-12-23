@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { BlockForm } from '@/features/accounts/block-form';
 import { getBlocks } from '@/features/accounts/blocks';
 import { Chat } from '@/features/messages/chat';
+import { KeepFresh } from '@/features/messages/live';
 import { getConversation } from '@/features/messages/messages';
 import { signInPath } from '@/lib/next-path';
 import { getUser } from '@/lib/session';
@@ -27,6 +28,7 @@ export default async function ConversationPage({ params }: PageProps<'/tin-nhan/
       <h1>{conversation.otherName}</h1>
       <p>{vi.chat.about[conversation.role](conversation.itemName)}</p>
       <Chat found={found} stopped={blocked ? vi.block.done : undefined} />
+      <KeepFresh />
       <div className="trouble">
         <Link href={`/bao-cao/tin-nhan/${id}`}>{vi.report.links.conversation}</Link>
         <BlockForm id={conversation.otherId} name={conversation.otherName} blocked={blocked} />

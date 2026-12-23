@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getConversations } from '@/features/messages/messages';
 import styles from '@/features/messages/messages.module.css';
-import { formatDateTime } from '@/lib/format';
+import { Preview } from '@/features/messages/preview';
 import { signInPath } from '@/lib/next-path';
 import { getUser } from '@/lib/session';
 import { vi } from '@/messages/vi';
@@ -23,13 +23,7 @@ export default async function ConversationsPage() {
           {conversations.map((c) => (
             <li key={c.id} className={c.unread ? styles.unread : undefined}>
               <Link href={`/tin-nhan/${c.id}`}>
-                <strong>{c.otherName}</strong>
-                <small>{c.itemName}</small>
-                <p>
-                  {c.unread && `${vi.news.unread} `}
-                  {c.lastMessage}
-                </p>
-                <small>{formatDateTime(c.lastAt)}</small>
+                <Preview of={c} />
               </Link>
             </li>
           ))}

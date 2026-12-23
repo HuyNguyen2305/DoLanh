@@ -6,7 +6,7 @@ import { MessageForm } from './message-form';
 import type { getConversation } from './messages';
 import styles from './messages.module.css';
 
-type Found = NonNullable<Awaited<ReturnType<typeof getConversation>>>;
+export type Found = NonNullable<Awaited<ReturnType<typeof getConversation>>>;
 
 /** What was said and the form to go on, for the chat's own page and for the window. */
 export function Chat({

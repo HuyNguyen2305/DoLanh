@@ -4,7 +4,7 @@ import { Bell, Heart, Plus, Search, UserRound, type LucideIcon } from 'lucide-re
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { vi } from '@/messages/vi';
-import { useUnread } from './use-unread';
+import { useFresh } from './use-fresh';
 
 type NavLink = {
   href: string;
@@ -17,7 +17,7 @@ type NavLink = {
 /** Links in the header on wide screens, and a tab bar at the bottom on phones. */
 export function SiteNav({ userName, savedCount }: { userName?: string; savedCount: number }) {
   const path = usePathname();
-  const unread = useUnread(!!userName);
+  const news = useFresh<{ unread: number }>(userName ? '/thong-bao/so' : undefined);
   const links: NavLink[] = [
     // The logo and the search field already lead there on wide screens.
     { href: '/', label: vi.nav.browse, Icon: Search, className: 'phone-only' },
@@ -29,7 +29,7 @@ export function SiteNav({ userName, savedCount }: { userName?: string; savedCoun
             label: vi.news.title,
             Icon: Bell,
             className: 'nav-news',
-            unread,
+            unread: news.data?.unread,
           },
         ]
       : []),

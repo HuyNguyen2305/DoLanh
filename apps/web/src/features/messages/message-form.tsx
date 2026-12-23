@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
+import { newsChanged } from '@/components/use-fresh';
 import { vi } from '@/messages/vi';
 import styles from './messages.module.css';
 
@@ -12,6 +13,7 @@ export function MessageForm({
   send: (body: string) => Promise<string | undefined>;
   autoFocus?: boolean;
 }) {
+  const id = useId();
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   return (
@@ -24,14 +26,16 @@ export function MessageForm({
         startTransition(async () => {
           const problem = await send(typeof body === 'string' ? body : '');
           setError(problem);
-          if (!problem) form.reset();
+          if (problem) return;
+          form.reset();
+          newsChanged();
         });
       }}
     >
       <p>{vi.chat.safety}</p>
-      <label htmlFor="body">{vi.chat.message}</label>
+      <label htmlFor={id}>{vi.chat.message}</label>
       <textarea
-        id="body"
+        id={id}
         name="body"
         rows={3}
         maxLength={1000}

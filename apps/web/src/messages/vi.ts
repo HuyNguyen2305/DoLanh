@@ -197,6 +197,9 @@ export const vi = {
     start: 'Nhắn người bán',
     close: 'Đóng cửa sổ tin nhắn',
     full: 'Mở trang tin nhắn',
+    open: (n: number) => (n > 0 ? `Tin nhắn (${n} chưa đọc)` : 'Tin nhắn'),
+    all: 'Tất cả tin nhắn',
+    loading: 'Đang tải…',
     empty: 'Chưa có tin nhắn nào. Mở một món đồ và bấm “Nhắn người bán” để hỏi thêm.',
     about: {
       buyer: (item: string) => `Bạn hỏi mua: ${item}`,

@@ -13,7 +13,6 @@ import { SaveButton } from '@/features/listings/save-button';
 import { getSavedIds } from '@/features/listings/saved';
 import { ShareButton } from '@/features/listings/share-button';
 import { Similar } from '@/features/listings/similar';
-import { ChatBubble, ChatWindow } from '@/features/messages/chat-window';
 import { formatDate, formatDateTime, formatDong, todayInVietnam } from '@/lib/format';
 import { signInPath } from '@/lib/next-path';
 import { getViewer } from '@/lib/session';
@@ -139,15 +138,6 @@ export default async function ListingPage({ params, searchParams }: PageProps<'/
       <Suspense>
         <Similar listing={listing} savedIds={savedIds} />
       </Suspense>
-      {chatting && viewer ? (
-        <ChatWindow
-          listingId={listing.id}
-          sellerName={listing.sellerName}
-          closeHref={here(wantsToReserve, false)}
-        />
-      ) : (
-        <ChatBubble href={here(wantsToReserve, true)} />
-      )}
     </div>
   );
 }
